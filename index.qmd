@@ -1,0 +1,39 @@
+---
+title: "預測式 AI：時序預測的原理與實作"
+subtitle: "**Predictive AI: Principles and Practice of Forecasting**"
+toc: false
+---
+
+::: {.lead}
+The course is built around one question: **what does a robot have to predict in order to act — how far ahead, how confidently, and who pays when the prediction is wrong?**
+:::
+
+| | |
+|:-------------|:-----------------------------------------------------|
+| **Lecturer** | [Hung-Shin Lee (李鴻欣)](https://web.ntnu.edu.tw/~hslee/), Assistant Professor at [NTNU](https://www.ntnu.edu.tw/) |
+| **Semester** | Spring 2027 (115 學年度第 2 學期) |
+| **Audience** | Master's / PhD students |
+| **Format** | 14 weeks × 3 hours of lectures, plus an optional hands-on exercise each week (bonus credit) |
+| **Language** | Lectures in Mandarin, slides in English |
+| **Assessment** | Midterm report (40%), final paper (60%) — see the [Syllabus](syllabus.qmd) |
+
+::: {.callout-note}
+## The site is being built
+Week pages open one at a time, once each week's English version is ready. Until then the course map and the schedule below list every week by title, without a link.
+:::
+
+## Three Threads Through the Course
+
+Every week comes back to these three questions. They are the coordinate system of the course.
+
+| Thread | Question |
+|:-----------|:--------------------------------------------|
+| **Horizon** | How far ahead does this forecast have to look, in physical time? How does its error grow with the lead $h$ — constant, $\sqrt{h}$, linear, exponential? Where does the usable horizon $h^\ast$ end? |
+| **Uncertainty** | Is the output a point, quantiles, a distribution, a set or samples? Is the uncertainty noise (aleatoric) or the unseen (epistemic)? Is it calibrated — when it says 90%, is it right 90% of the time? |
+| **Decision** | Who consumes this forecast, to decide what? Are over- and under-prediction equally costly? When the forecast gets better, does the decision? |
+
+{{< include _includes/coursemap.md >}}
+
+## Weekly Schedule
+
+{{< include _includes/week-index.md >}}

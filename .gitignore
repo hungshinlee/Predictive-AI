@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+._*
+
+# Python / notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# 模型權重與大型資料（不進版控，改用下載腳本）
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+data/
+weights/
+
+# 投影片建置產物
+slides/*.pdf
+slides/*.html
+
+# Quarto
+/_site/
+/.quarto/
+*_files/
+
+# Cowork/Claude 桌面版存放輸出用（截圖等），不進版控
+/Claude outputs/
+
+**/*.quarto_ipynb
+
+# 課程大綱正本在 private repo（Course-Hub）。萬一有人把它複製回來，先擋住。
+docs/course-outline.md
+
+# 投影片的中文講稿正本也在 private repo。這裡的 slides/*.qmd 是剝除講稿後的產物，要進版控；
+# 保險絲由 private repo 的 bin/publish.py 執行：產物含 ::: {.notes} 就中止發佈。
+notes/

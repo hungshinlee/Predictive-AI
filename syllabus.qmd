@@ -1,0 +1,58 @@
+---
+title: "Syllabus"
+subtitle: "Course setup, structure, and the forecast ledger"
+---
+
+## Course Setup
+
+| Item | Setting |
+|:------------|:--------------------------------------|
+| Course | 預測式 AI：時序預測的原理與實作 · Predictive AI: Principles and Practice of Forecasting |
+| Lecturer | [Hung-Shin Lee (李鴻欣)](https://web.ntnu.edu.tw/~hslee/), Assistant Professor at [NTNU](https://www.ntnu.edu.tw/) |
+| Semester | Spring 2027 (115 學年度第 2 學期) |
+| Audience | Master's / PhD students |
+| Prerequisites | None required; linear algebra, probability and Python are soft expectations |
+| Format | 14 weeks × 3 hours of lectures; every week also has an optional hands-on exercise |
+| Language | Lectures in Mandarin, slides in English |
+| Demos | Run live in class on the lecturer's machine |
+| Hands-on exercises | Optional, in four platform layers (see [Resources](resources.qmd)); they count as **bonus credit** — how much is still to be announced |
+| Project hardware | Planned around a single 16 GB CUDA GPU that you provide yourself — a planning baseline, not a cap. Most projects in this course can be done on a CPU: classical models, Kalman filters, conformal prediction, inference with small foundation models |
+| Assessment | Midterm report (40%), final paper (60%) |
+| Depth | Graduate — derivations, the literature behind each idea, open problems |
+
+## What the Course Is About
+
+The principles of time-series forecasting — classical models, state space and the Kalman filter, probabilistic forecasts, honest evaluation, conformal prediction, deep models and foundation models — are general. A robot gives them a reason: every forecast it makes feeds a decision, and its errors accumulate in the physical world. So each method starts from the part of the robot that needs that forecast, and each one first has to beat a naive baseline.
+
+A robot that works among people also listens and speaks. Three weeks (W6, W10 and W12, marked ♪ on the course map) apply the same principles to sound: the robot's own voice and motor noise, the sounds of contact, and the person talking to it.
+
+## Course Structure
+
+| Part | Weeks | Content |
+|:---------------------|:--------|:-----------------------------------|
+| **Part I — Foundations of Forecasting** | W1–W6 | Anatomy of a forecast and naive baselines; structure and classical models; state space and the Kalman filter; probabilistic forecasts and honest evaluation; conformal prediction; the same tools applied to the robot's microphone |
+| **Part II — Learned Forecasters and Decisions** | W7–W10 | Deep architectures and time-series foundation models, and how to read their benchmarks; learned dynamics and compounding error; deciding with forecasts (MPC, MPPI, model-based RL); prediction as a training signal for representations |
+| **Part III — The World, Others, and Failure** | W11–W14 | World models as forecasters; forecasting the conversational partner; forecasting failure; the limits of predictability, and the whole course in one ledger |
+
+W3 and W4 are the hinges: every model from W8 on is a state-space model with inputs, and every number from W7 on is measured with W4's methods.
+
+## Five Questions for Reading a Forecasting Paper
+
+Handed out in week 1 and used every week after.
+
+1. **Did it beat naive?** Persistence, seasonal naive, constant velocity — by how much, and at which horizon.
+2. **Does its split leak the future?** Normalising with statistics of the whole series, overlapping windows, the same episode in training and test; for foundation models, whether the test set was in the pre-training data.
+3. **Was the baseline tuned? How were the lookback and the settings chosen?**
+4. **Which horizon and which metric does it report — and is that what the decision cares about?**
+5. **Is the number open-loop, or the result after the forecast was connected to a decision?**
+
+## Term Projects
+
+The midterm report and the final paper follow one of two shapes.
+
+- **Forecast your robot.** Pick one time series tied to a robot — public data or simulation is enough — and go all the way: a naive baseline → a classical model → a learned model → a probabilistic output and its calibration → connect the forecast to a decision and report the closed-loop result.
+- **Forecast for the robot you talk to.** Pick one forecast in spoken human–robot interaction — the end of a spoken command, voice activity in a conversation, the robot's own echo or motor noise — and take the same path: a naive baseline (a silence threshold, persistence, zero-filling) → a classical method (linear prediction, an adaptive filter) → a learned model → a probabilistic output and its calibration → a decision (when to speak, when to start moving, what to subtract), with the closed-loop result. Recording other people requires their consent.
+
+Detailed requirements and templates are not out yet.
+
+{{< include _includes/ledger.md >}}

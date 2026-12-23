@@ -1,0 +1,14 @@
+---
+title: "Materials and Resources"
+subtitle: "Textbooks, one paper per week, platforms and toolchain"
+---
+
+{{< include _includes/textbooks.md >}}
+
+{{< include _includes/reading-table.md >}}
+
+{{< include _includes/toolchain.md >}}
+
+## Code
+
+Everything public lives in one repository: [github.com/hungshinlee/Predictive-AI](https://github.com/hungshinlee/Predictive-AI) (the GitHub icon in the top-right corner goes there too). Slides and demo code will appear there as each week opens. The weekly pages are generated from the course outline; the outline itself is not published.
