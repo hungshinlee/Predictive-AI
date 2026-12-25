@@ -17,7 +17,7 @@ The lab project is **optional and counts as bonus credit**. It follows the lectu
 | # | Week | What you build | Notebook |
 |:--|:----|:--------------------------------------------|:-------------------------|
 | 1 | W2 | Record episodes into a table; three naive forecasters and their error curves $e(h)$; what sensor noise and delay do to them | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hungshinlee/Predictive-AI/blob/main/labs/m1_record_and_naive.ipynb)<br>[view on GitHub](https://github.com/hungshinlee/Predictive-AI/blob/main/labs/m1_record_and_naive.ipynb) |
-| 2 | W4 | A Kalman filter on one joint; using its predict step to compensate a delay | *Not yet available* |
+| 2 | W4 | A Kalman filter on one joint and a check of whether it is honest about its uncertainty; using its predict step to answer "where is the arm now?" when readings are late; what knowing the command adds; the same code on a recording from a real arm | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hungshinlee/Predictive-AI/blob/main/labs/m2_kalman_and_delay.ipynb)<br>[view on GitHub](https://github.com/hungshinlee/Predictive-AI/blob/main/labs/m2_kalman_and_delay.ipynb) |
 | 3 | W5–W6 | Splits that do not leak; a probabilistic forecast and its calibration; a conformal band, before and after the payload changes | *Not yet available* |
 | 4 | W9 | A dynamics model learned from your own data; one-step error against rollout error; the usable horizon | *Not yet available* |
 | 5 | W10 | Model-predictive control (MPPI) with the learned model; closed-loop cost against prediction error | *Not yet available* |
@@ -32,4 +32,4 @@ The notebooks run unchanged in Jupyter once `mujoco`, `numpy`, `pandas`, `pyarro
 
 ## Versions
 
-The notebooks are written for `mujoco` 4.2.0 and pin that version when they run on Colab. The arm model is the `robotstudio_so101` folder of the [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), at commit `0b8773a` (Apache-2.0 licence). Colab updates its own Python from time to time; if a notebook stops working, please report it.
+The notebooks are written for `mujoco` 4.2.0 and pin that version when they run on Colab. The arm model is the `robotstudio_so101` folder of the [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), at commit `0b8773a` (Apache-2.0 licence). Milestone 2 also reads one file of the public dataset [`lerobot/svla_so101_pickplace`](https://huggingface.co/datasets/lerobot/svla_so101_pickplace) (Apache-2.0 licence), pinned at revision `f641879`. Colab updates its own Python from time to time; if a notebook stops working, please report it.

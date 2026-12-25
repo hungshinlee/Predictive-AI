@@ -131,4 +131,100 @@ def segments(episodes, which, noise=0.0, seed=123):
         y = ep["q"][ep["segment"] == which]
         out.append(y + r.normal(0, noise, y.shape))
     return out
+# --- [add_sensor]
+def add_sensor(q, sigma=0.0, delay=0, seed=0):
+    """What a sensor reports: the true value `delay` steps late, plus white noise.
+
+    y[t] = q[t - delay] + noise. The first `delay` samples repeat the first value.
+    """
+    r = np.random.default_rng(seed)
+    idx = np.maximum(np.arange(len(q)) - delay, 0)
+    return q[idx] + r.normal(0, sigma, np.shape(q))
+
+# --- [cv_model]
+def cv_model(dt, q_a, sigma):
+    """Constant-velocity model of one joint. State x = [angle, angular velocity].
+
+    The angle moves on at the current velocity; the velocity is pushed around by an
+    unknown acceleration with variance q_a. Only the angle is measured, with noise sigma.
+    """
+    A = np.array([[1.0, dt], [0.0, 1.0]])
+    Q = q_a * np.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]])
+    C = np.array([[1.0, 0.0]])
+    R = np.array([[sigma ** 2]])
+    return A, Q, C, R
+
+# --- [kf]
+def kf_predict(x, P, A, Q, B=None, u=None):
+    """Predict: move the estimate one step ahead and let its uncertainty grow."""
+    x = A @ x if B is None else A @ x + B @ u
+    return x, A @ P @ A.T + Q
+
+def kf_update(x, P, y, C, R):
+    """Update: pull the prediction towards the measurement y, by the gain K."""
+    innovation = y - C @ x                       # what the measurement says that the prediction did not
+    S = C @ P @ C.T + R                          # how large the innovation should be
+    K = P @ C.T @ np.linalg.inv(S)
+    return x + K @ innovation, (np.eye(len(x)) - K @ C) @ P, innovation, S
+
+def run_kf(y, A, Q, C, R, B=None, U=None, x0=None, P0=None):
+    """Filter a whole series. Returns the estimates X (T, n), the normalised innovation
+    squared NIS (T,), and the covariances P (T, n, n).
+    """
+    n = A.shape[0]
+    x = np.zeros(n) if x0 is None else np.array(x0, dtype=float)
+    P = np.eye(n) if P0 is None else np.array(P0, dtype=float)
+    X, NIS, Ps = np.zeros((len(y), n)), np.zeros(len(y)), np.zeros((len(y), n, n))
+    for t in range(len(y)):
+        if t > 0:
+            x, P = kf_predict(x, P, A, Q, B, None if U is None else U[t - 1])
+        x, P, innovation, S = kf_update(x, P, np.atleast_1d(y[t]), C, R)
+        X[t], Ps[t] = x, P
+        NIS[t] = float(innovation @ np.linalg.inv(S) @ innovation)
+    return X, NIS, Ps
+
+# --- [forecast_ahead]
+def forecast_ahead(X, A, C, d, B=None, U=None):
+    """From each filtered state X[s], predict the measured quantity d steps ahead.
+
+    Returns yhat with yhat[s] = the forecast of step s + d made at step s. With an input
+    model, the commands U[s], ..., U[s + d - 1] are used: the robot already knows them.
+    """
+    T = len(X) - d
+    x = X[:T].copy()
+    for j in range(d):
+        x = x @ A.T if B is None else x @ A.T + U[j:j + T] @ B.T
+    return (x @ C.T)[:, 0]
+
+# --- [fit_arx]
+def fit_arx(series, commands):
+    """Fit y[t+1] = a1*y[t] + a2*y[t-1] + b*u[t] + c by least squares, over a list of series.
+
+    Returns the model in state-space form, with state x = [y[t], y[t-1]] and input [u[t], 1],
+    and the variance of the one-step residual.
+    """
+    rows, target = [], []
+    for y, u in zip(series, commands):
+        rows.append(np.column_stack([y[1:-1], y[:-2], u[1:-1], np.ones(len(y) - 2)]))
+        target.append(y[2:])
+    rows, target = np.concatenate(rows), np.concatenate(target)
+    (a1, a2, b, c), *_ = np.linalg.lstsq(rows, target, rcond=None)
+    A = np.array([[a1, a2], [1.0, 0.0]])
+    B = np.array([[b, c], [0.0, 0.0]])
+    C = np.array([[1.0, 0.0]])
+    return A, B, C, float(np.var(target - rows @ np.array([a1, a2, b, c])))
+
+# --- [load_lerobot_episodes]
+def load_lerobot_episodes(parquet):
+    """Read a LeRobotDataset parquet file (a path or a URL) into a list of episodes.
+
+    Each episode has t, q (observation.state) and u (action), in the units of the dataset.
+    """
+    df = pd.read_parquet(parquet)
+    out = []
+    for _, g in df.sort_values(["episode_index", "frame_index"]).groupby("episode_index"):
+        out.append(dict(t=g["timestamp"].to_numpy(dtype=float),
+                        q=np.stack(g["observation.state"].to_numpy()).astype(float),
+                        u=np.stack(g["action"].to_numpy()).astype(float)))
+    return out
 # --- [end]
