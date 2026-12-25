@@ -64,7 +64,7 @@ No single book covers the second half of Part II or Part III; from W9 on, each w
 | W5 | Probabilistic forecasts and honest evaluation | Hewamalage, Ackermann & Bergmeir, **Forecast evaluation for data scientists: common pitfalls and best practices**, Data Mining and Knowledge Discovery 37, 2023 (arXiv:2203.10716) |
 | W6 | Conformal prediction | Gibbs & Candès, **Adaptive Conformal Inference Under Distribution Shift**, NeurIPS 2021 (arXiv:2106.00170) |
 | W7 | Deep forecasting architectures | Zeng et al., **Are Transformers Effective for Time Series Forecasting?**, AAAI 2023 (arXiv:2205.13504) |
-| W8 | Time-series foundation models | Meyer et al., **Rethinking Evaluation in the Era of Time Series Foundation Models: (Un)known Information Leakage Challenges**, arXiv:2510.13654 — a preprint, not peer reviewed |
+| W8 | Foundation models for forecasting (TSFMs and LLMs) | Meyer et al., **Rethinking Evaluation in the Era of Time Series Foundation Models: (Un)known Information Leakage Challenges**, arXiv:2510.13654 — a preprint, not peer reviewed |
 | W9 | Learned dynamics | Lambert et al., **Investigating Compounding Prediction Errors in Learned Dynamics Models**, arXiv:2203.09637, 2022 — a preprint |
 | W10 | Deciding with forecasts | Lambert et al., **Objective Mismatch in Model-based Reinforcement Learning**, arXiv:2002.04523, 2020 |
 | W11 | Predicting in representation space | Hansen et al., **TD-MPC2: Scalable, Robust World Models for Continuous Control**, ICLR 2024 (arXiv:2310.16828) |

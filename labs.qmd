@@ -23,6 +23,7 @@ The lab project is **optional and counts as bonus credit**. It follows the lectu
 | 5 | W10 | Model-predictive control (MPPI) with the learned model; closed-loop cost against prediction error | *Not yet available* |
 | 6 | W15 | A failure monitor: forecast residuals as an anomaly score, with a threshold fixed in advance | *Not yet available* |
 | optional | W8 | A zero-shot time-series foundation model on your own series, next to the naive baselines | *Not yet available* |
+| optional | W14 | When to speak: score a turn-taking predictor's output as a probability at decision points, then decide when to respond from the cost of interrupting against the cost of waiting | *Not yet available* |
 
 Each notebook ends with a short list of what to keep. How the bonus credit is counted is announced in class.
 

@@ -9,7 +9,7 @@
 | **W5** | Probabilistic Forecasts and Honest Evaluation<br>[機率式預測與評估：不要騙自己]{.wk-zh} | Foundations of Forecasting | — |
 | **W6** | Conformal Prediction and Online Calibration<br>[Conformal prediction：不靠分布假設的保證，與線上校準]{.wk-zh} | Foundations of Forecasting | — |
 | **W7** | Deep Forecasting Architectures and the DLinear Lesson<br>[深度預測架構：從 DeepAR 到 PatchTST，以及 DLinear 的教訓]{.wk-zh} | Learned Forecasters and Decisions | — |
-| **W8** | Time-Series Foundation Models: Zero-Shot, In-Context, and What They Cannot See<br>[Time-series foundation models：zero-shot、in-context 與它們看不到的東西]{.wk-zh} | Learned Forecasters and Decisions | — |
+| **W8** | Foundation Models for Forecasting: TSFMs, LLMs, and What They Cannot See<br>[預測用的 foundation model：TSFM、LLM 與它們看不到的東西]{.wk-zh} | Learned Forecasters and Decisions | — |
 | **W9** | Learning Dynamics and Compounding Error<br>[學習動力學：system identification、neural dynamics 與複合誤差]{.wk-zh} | Learned Forecasters and Decisions | — |
 | **W10** | Deciding with Forecasts: MPC, MPPI, and Model-Based RL<br>[用預測做決策：MPC、MPPI 與 model-based RL]{.wk-zh} | Learned Forecasters and Decisions | — |
 | **W11** | Predicting in Representation Space: From CPC to JEPA and Latent World Models<br>[在表徵空間裡預測：從 CPC 到 JEPA 與 latent world model]{.wk-zh} | The World and Others | — |
