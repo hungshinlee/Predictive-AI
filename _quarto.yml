@@ -80,11 +80,12 @@ website:
       #   contents:
       #     - href: weeks/w01.qmd
       # Part II — Learned Forecasters and Decisions（W7–W10）
-      # Part III — The World, Others, and Failure（W11–W14）
+      # Part III — The World and Others（W11–W14）
+      # Part IV — Failure and Limits（W15–W16）
       - href: resources.qmd
         text: Resources
   page-footer:
-    left: "預測式 AI · Predictive AI: Principles and Practice of Forecasting · 14 weeks"
+    left: "預測式 AI · Predictive AI: Principles and Practice of Forecasting · 16 weeks"
     right: "Built with [Quarto](https://quarto.org)"
 
 format:

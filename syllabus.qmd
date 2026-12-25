@@ -12,7 +12,7 @@ subtitle: "Course setup, structure, and the forecast ledger"
 | Semester | Spring 2027 (115 學年度第 2 學期) |
 | Audience | Master's / PhD students |
 | Prerequisites | None required; linear algebra, probability and Python are soft expectations |
-| Format | 14 weeks × 3 hours of lectures; every week also has an optional hands-on exercise |
+| Format | 16 weeks × 3 hours: 15 lectures and one hands-on lab (W2); an optional lab project runs alongside and counts as bonus credit |
 | Language | Lectures in Mandarin, slides in English |
 | Demos | Run live in class on the lecturer's machine |
 | Hands-on exercises | Optional, in four platform layers (see [Resources](resources.qmd)); they count as **bonus credit** — how much is still to be announced |
@@ -24,17 +24,28 @@ subtitle: "Course setup, structure, and the forecast ledger"
 
 The principles of time-series forecasting — classical models, state space and the Kalman filter, probabilistic forecasts, honest evaluation, conformal prediction, deep models and foundation models — are general. A robot gives them a reason: every forecast it makes feeds a decision, and its errors accumulate in the physical world. So each method starts from the part of the robot that needs that forecast, and each one first has to beat a naive baseline.
 
-A robot that works among people also listens and speaks. Three weeks (W6, W10 and W12, marked ♪ on the course map) apply the same principles to sound: the robot's own voice and motor noise, the sounds of contact, and the person talking to it.
+"Robot" is meant broadly. The main character is a simulated arm; cars and pedestrians, legged and humanoid robots, and voice agents appear as second examples. A robot that works among people also listens and speaks, so one week (W14, marked ♪ on the course map) applies the same principles to conversation: predicting when the person talking to the robot will finish, and deciding when to speak. Short examples from speech also appear in W3, W4, W5 and W11.
 
+## What You Take Away
+
+The course teaches principles and methods; tools are only the vehicle. What should still be useful after the libraries have changed:
+
+- writing a vague need down as a forecasting problem — what is predicted, how far ahead, in what form, and for whom (the forecast ledger);
+- comparing against a naive baseline, splitting data without leaking the future, and reporting skill rather than raw error;
+- the language of classical and state-space models, probabilistic forecasts, calibration and conformal prediction;
+- learning dynamics from data, measuring how rollout error grows, and judging a forecast by the decision it feeds;
+- reading benchmark and foundation-model claims critically, and knowing where prediction stops being possible.
+
+The lab project is built on the slowest-moving layer of the toolchain (the core MuJoCo interface, NumPy and PyTorch), so the code you write keeps working, and what you finish with is a repository of your own: data, six milestones of code, and a filled-in ledger.
 ## Course Structure
 
 | Part | Weeks | Content |
 |:---------------------|:--------|:-----------------------------------|
-| **Part I — Foundations of Forecasting** | W1–W6 | Anatomy of a forecast and naive baselines; structure and classical models; state space and the Kalman filter; probabilistic forecasts and honest evaluation; conformal prediction; the same tools applied to the robot's microphone |
-| **Part II — Learned Forecasters and Decisions** | W7–W10 | Deep architectures and time-series foundation models, and how to read their benchmarks; learned dynamics and compounding error; deciding with forecasts (MPC, MPPI, model-based RL); prediction as a training signal for representations |
-| **Part III — The World, Others, and Failure** | W11–W14 | World models as forecasters; forecasting the conversational partner; forecasting failure; the limits of predictability, and the whole course in one ledger |
-
-W3 and W4 are the hinges: every model from W8 on is a state-space model with inputs, and every number from W7 on is measured with W4's methods.
+| **Part I — Foundations of Forecasting** | W1–W6 | Anatomy of a forecast and naive baselines; a hands-on lab that records your first time series in simulation; structure and classical models; state space and the Kalman filter; probabilistic forecasts and honest evaluation; conformal prediction |
+| **Part II — Learned Forecasters and Decisions** | W7–W10 | Deep forecasting architectures and how to read their benchmarks; time-series foundation models; learned dynamics and compounding error; deciding with forecasts (MPC, MPPI, model-based RL) |
+| **Part III — The World and Others** | W11–W14 | Predicting in representation space, from predictive coding to latent world models; video world models as forecasters; forecasting other agents; forecasting the conversational partner |
+| **Part IV — Failure and Limits** | W15–W16 | Forecasting failure; the limits of predictability, and the whole course in one ledger |
+W4 and W5 are the hinges: every model from W9 on is a state-space model with inputs, and every number from W7 on is measured with W5's methods.
 
 ## Five Questions for Reading a Forecasting Paper
 

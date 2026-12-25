@@ -2,7 +2,7 @@
 
 **預測式 AI：時序預測的原理與實作**
 
-A graduate course (Master's / PhD): 14 weeks × 3 hours of lectures in Mandarin, with an optional hands-on exercise every week; slides and the course site are in English. Assessment is a midterm report (40%) and a final paper (60%); the weekly exercises count as bonus credit.
+A graduate course (Master's / PhD): 16 weeks × 3 hours in Mandarin (15 lectures and one hands-on lab), with an optional lab project that grows through the semester; slides and the course site are in English. Assessment is a midterm report (40%) and a final paper (60%); the lab project counts as bonus credit.
 
 **Course site:** <https://hungshinlee.github.io/Predictive-AI/>
 
@@ -18,16 +18,16 @@ The course is built around one question: **what does a robot have to predict in 
 
 ## Course map
 
-| Part I — Foundations of Forecasting | Part II — Learned Forecasters and Decisions | Part III — The World, Others, and Failure |
-|---|---|---|
-| W1 Anatomy of a Forecast: Why a Robot Must Predict | W7 Learned Forecasters: Deep Architectures, Foundation Models, and How to Read Their Benchmarks | W11 World Models as Forecasters: Latent and Video — Are the Predictions Right? |
-| W2 Structure and Classical Models: Autocorrelation, ETS, and ARIMA | W8 Learning Dynamics and Compounding Error | W12 ♪ Forecasting the Conversational Partner: Turn-Taking, Endpointing, and Timing in Human–Robot Interaction |
-| W3 State-Space Models and the Kalman Filter: Predict, Update, and Delay Compensation | W9 Deciding with Forecasts: MPC, MPPI, and Model-Based RL | W13 Forecasting Failure: Anomaly Detection, Runtime Monitors, and Predictive Maintenance |
-| W4 Probabilistic Forecasts and Honest Evaluation | W10 ♪ Prediction as a Training Signal: CPC, APC, Masked Prediction, and the Sounds of Contact | W14 Limits and Integration: Predictability, Distribution Shift, Closed-Loop Evaluation, and Open Problems |
-| W5 Conformal Prediction and Online Calibration | | |
-| W6 ♪ The Robot's Ears: Linear Prediction, Self-Generated Sound, and Packet Loss Concealment | | |
+| Part I — Foundations of Forecasting | Part II — Learned Forecasters and Decisions | Part III — The World and Others | Part IV — Failure and Limits |
+|---|---|---|---|
+| W1 Anatomy of a Forecast: Why a Robot Must Predict | W7 Deep Forecasting Architectures and the DLinear Lesson | W11 Predicting in Representation Space: From CPC to JEPA and Latent World Models | W15 Forecasting Failure: Anomaly Detection, Runtime Monitors, and Predictive Maintenance |
+| W2 ⚙ Platform Lab: Recording Your First Time Series in Simulation | W8 Time-Series Foundation Models: Zero-Shot, In-Context, and What They Cannot See | W12 Video World Models as Forecasters: Are the Predictions Right? | W16 Limits and Integration: Predictability, Distribution Shift, Closed-Loop Evaluation, and Open Problems |
+| W3 Structure and Classical Models: Autocorrelation, ETS, and ARIMA | W9 Learning Dynamics and Compounding Error | W13 Forecasting Other Agents: Trajectories, Multimodality, Interaction |  |
+| W4 State-Space Models and the Kalman Filter: Predict, Update, and Delay Compensation | W10 Deciding with Forecasts: MPC, MPPI, and Model-Based RL | W14 ♪ Forecasting the Conversational Partner: Turn-Taking, Endpointing, and Timing in Human–Robot Interaction |  |
+| W5 Probabilistic Forecasts and Honest Evaluation |  |  |  |
+| W6 Conformal Prediction and Online Calibration |  |  |  |
 
-♪ marks the three sound weeks.
+⚙ marks the hands-on lab week; ♪ marks the week on spoken interaction.
 
 ## What is published
 

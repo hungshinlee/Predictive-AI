@@ -54,7 +54,8 @@ SPECIAL_BANNER = ("<!-- 此檔由 scripts/build_weeks.py 自動產生，請勿�
 PART_OF = {}
 PARTS = [("Part I — Foundations of Forecasting", range(1, 7)),
          ("Part II — Learned Forecasters and Decisions", range(7, 11)),
-         ("Part III — The World, Others, and Failure", range(11, 15))]
+         ("Part III — The World and Others", range(11, 15)),
+         ("Part IV — Failure and Limits", range(15, 17))]
 for _name, _rng in PARTS:
     for w in _rng:
         PART_OF[w] = _name
@@ -65,16 +66,17 @@ for _name, _rng in PARTS:
 # 地圖上的短標籤。週次的完整英文標題太長，地圖需要另一組壓縮過的字。
 # **改動週次主題時這裡要一起改**，少一週腳本會 sys.exit。
 SHORT = {
-    1:  "Anatomy of a forecast",       2:  "Classical models",
-    3:  "State space &amp; Kalman",    4:  "Honest evaluation",
-    5:  "Conformal prediction",        6:  "The robot's ears",
-    7:  "Deep models &amp; TSFMs",     8:  "Learned dynamics",
-    9:  "MPC &amp; MPPI",              10: "Prediction as a training signal",
-    11: "World models",                12: "Turn-taking",
-    13: "Forecasting failure",         14: "Limits &amp; integration",
+    1:  "Anatomy of a forecast",       2:  "Platform lab",
+    3:  "Classical models",            4:  "State space &amp; Kalman",
+    5:  "Honest evaluation",           6:  "Conformal prediction",
+    7:  "Deep forecasters",            8:  "Foundation models",
+    9:  "Learned dynamics",            10: "MPC &amp; MPPI",
+    11: "Predicting in latent space",  12: "Video world models",
+    13: "Forecasting others",          14: "Turn-taking",
+    15: "Forecasting failure",         16: "Limits &amp; integration",
 }
-HINGE = (3, 4)      # 全課樞紐：W8 起的模型都是帶輸入的 state-space 模型（W3），W7 起的數字都用 W4 的方法量
-SOUND = (6, 10, 12)  # 三個語音週（2026-12-19 起）：地圖上加 .cm-sound 的記號
+HINGE = (4, 5)      # 全課樞紐：W9 起的模型都是帶輸入的 state-space 模型（W4），W7 起的數字都用 W5 的方法量
+SOUND = (14,)       # 語音週只有 W14（大綱 v1.2，2026-12-25；v1.1 是 W6、W10、W12 三週）：地圖上加 .cm-sound 的記號
 
 # 開放的週次。**與兩門舊課不同：未開放的週次不產生 weeks/wNN.qmd。**
 # 舊課的做法是每週都產生、只靠 _quarto.yml 不 render——但 .qmd 原始檔仍在公開 repo、
@@ -410,8 +412,8 @@ def main():
             week_heads.append((i, int(m.group(1)), m.group(2).strip(),
                                me.group(1).strip()))
 
-    if len(week_heads) != 14:
-        sys.exit("預期 14 個週次標題，實際找到 %d 個" % len(week_heads))
+    if len(week_heads) != 16:
+        sys.exit("預期 16 個週次標題，實際找到 %d 個" % len(week_heads))
 
     written = []
     # 分隔列的破折號長度決定欄寬比例（Topic 欄放雙語標題，需要最多空間）
@@ -514,9 +516,9 @@ def main():
                 h.append('<div class="%s cm-soon">%s</div>' % (cls, inner))
         h.append('</div>')
     h.append('</div>')
-    h.append('<p class="cm-note"><strong>W3 and W4 are the hinges.</strong> Every model '
-             'from W8 on is a state-space model with inputs, and every number from W7 on is '
-             'measured with W4\'s methods. Weeks marked ♪ apply the same principles to sound.</p>')
+    h.append('<p class="cm-note"><strong>W4 and W5 are the hinges.</strong> Every model '
+             'from W9 on is a state-space model with inputs, and every number from W7 on is '
+             'measured with W5\'s methods. W2 is a hands-on lab; the week marked ♪ applies the same principles to conversation.</p>')
     h.append('</div>')
     written.append(write(os.path.join(INC_DIR, "coursemap.md"),
                          BANNER + "\n\n" + "\n".join(h) + "\n"))
@@ -580,7 +582,7 @@ def main():
     written.append(write(os.path.join(ROOT, "slides.qmd"), "\n".join([
         "---",
         'title: "Slides"',
-        'subtitle: "English slides, Mandarin delivery — %d of 14 weeks ready"' % have,
+        'subtitle: "English slides, Mandarin delivery — %d of 16 weeks ready"' % have,
         "toc: false",
         "---",
         "",
@@ -597,7 +599,7 @@ def main():
         "",
     ] + rows + [
         "",
-        "Decks in the sound weeks (W6, W10, W12) embed audio, so check that sound is on.",
+        "The W14 deck embeds audio, so check that sound is on.",
         "",
     ])))
 

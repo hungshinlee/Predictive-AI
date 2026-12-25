@@ -197,7 +197,7 @@ html.present-mode {
 
 .cm-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -289,7 +289,7 @@ html.present-mode {
 }
 
 @media print {
-  .cm-grid { grid-template-columns: repeat(3, 1fr); }
+  .cm-grid { grid-template-columns: repeat(4, 1fr); }
   .cm-wk { break-inside: avoid; }
 }
 
