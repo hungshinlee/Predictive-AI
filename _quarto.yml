@@ -6,6 +6,7 @@ project:
     - syllabus.qmd
     - resources.qmd
     - slides.qmd
+    - labs.qmd
     # 逐週開放（2026-12-23 起還沒有任何一週開放）。
     # build_weeks.py 只產生 PUBLISHED_WEEKS 裡的 weeks/wNN.qmd（這門課與兩門舊課不同，
     # 未開放的週次連 .qmd 都不寫出去）。**要開放某一週：這裡加一行、下面 sidebar 加一行，
@@ -58,6 +59,8 @@ website:
         text: Syllabus
       - href: slides.qmd
         text: Slides
+      - href: labs.qmd
+        text: Lab
       - href: resources.qmd
         text: Resources
     right:
@@ -75,6 +78,8 @@ website:
         text: Syllabus
       - href: slides.qmd
         text: Slides
+      - href: labs.qmd
+        text: Lab Project
       # 尚未開放的週次不列在側欄。開放時把對應的 section 與那一行加回來，例如：
       # - section: "Part I — Foundations of Forecasting"
       #   contents:

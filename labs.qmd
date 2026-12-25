@@ -1,0 +1,35 @@
+---
+title: "Lab Project"
+subtitle: "One simulated arm, one codebase that grows, six milestones — in your browser"
+---
+
+The lab project is **optional and counts as bonus credit**. It follows the lectures: each milestone takes a method from the week it belongs to and makes you run it on data you recorded yourself. It is also the skeleton of the default term project, *forecast your robot*.
+
+## How it works
+
+- **Each milestone is one notebook.** Click *Open in Colab*, choose *File → Save a copy in Drive*, then *Runtime → Run all*. A school Google account is enough.
+- **Nothing to install, no GPU.** The notebooks run on Colab's default runtime. Opening one and reaching the first plot takes well under a minute.
+- **The robot is simulated.** It is the SO-101, a six-joint open-source arm, simulated in [MuJoCo](https://mujoco.org/). Your code depends only on the core MuJoCo interface (a model, a state and a step function) plus NumPy and pandas, so it keeps working when faster-moving robotics frameworks change.
+- **Nothing has to be carried from one milestone to the next.** Every notebook records its own data from fixed random seeds, which takes about a second. The helper functions you build in milestone 1 are collected in `labkit.py`, and later notebooks load that file.
+
+## Milestones
+
+| # | Week | What you build | Notebook |
+|:--|:----|:--------------------------------------------|:-------------------------|
+| 1 | W2 | Record episodes into a table; three naive forecasters and their error curves $e(h)$; what sensor noise and delay do to them | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hungshinlee/Predictive-AI/blob/main/labs/m1_record_and_naive.ipynb)<br>[view on GitHub](https://github.com/hungshinlee/Predictive-AI/blob/main/labs/m1_record_and_naive.ipynb) |
+| 2 | W4 | A Kalman filter on one joint; using its predict step to compensate a delay | *Not yet available* |
+| 3 | W5–W6 | Splits that do not leak; a probabilistic forecast and its calibration; a conformal band, before and after the payload changes | *Not yet available* |
+| 4 | W9 | A dynamics model learned from your own data; one-step error against rollout error; the usable horizon | *Not yet available* |
+| 5 | W10 | Model-predictive control (MPPI) with the learned model; closed-loop cost against prediction error | *Not yet available* |
+| 6 | W15 | A failure monitor: forecast residuals as an anomaly score, with a threshold fixed in advance | *Not yet available* |
+| optional | W8 | A zero-shot time-series foundation model on your own series, next to the naive baselines | *Not yet available* |
+
+Each notebook ends with a short list of what to keep. How the bonus credit is counted is announced in class.
+
+## On your own computer (optional)
+
+The notebooks run unchanged in Jupyter once `mujoco`, `numpy`, `pandas`, `pyarrow` and `matplotlib` are installed, and on your own computer you can also open MuJoCo's interactive viewer and move the arm by hand. Step-by-step instructions will be added here once they have been tested on macOS and Windows. Colab remains the reference environment: if a result differs, the Colab one counts.
+
+## Versions
+
+The notebooks are written for `mujoco` 4.2.0 and pin that version when they run on Colab. The arm model is the `robotstudio_so101` folder of the [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), at commit `0b8773a` (Apache-2.0 licence). Colab updates its own Python from time to time; if a notebook stops working, please report it.

@@ -31,7 +31,7 @@ The course is built around one question: **what does a robot have to predict in 
 
 ## What is published
 
-The site has its skeleton — home, syllabus, resources — and **no week is open yet**. Week pages open one at a time once each week's English version is ready; until a week opens, its page does not exist in this repository at all.
+The site has its skeleton — home, syllabus, resources — and **no week is open yet**. The first notebook of the lab project is in `labs/` and opens directly in Google Colab from the [Lab Project](https://hungshinlee.github.io/Predictive-AI/labs.html) page. Week pages open one at a time once each week's English version is ready; until a week opens, its page does not exist in this repository at all.
 
 ## Repository layout
 
@@ -40,7 +40,8 @@ Files marked ⚙︎ are generated and are overwritten on the next publish; do no
 | Path | What it is |
 |---|---|
 | `_quarto.yml` | Site configuration: navbar, sidebar, and the render list (which weeks are open) |
-| `index.qmd`, `syllabus.qmd`, `resources.qmd` | The site's own pages |
+| `index.qmd`, `syllabus.qmd`, `resources.qmd`, `labs.qmd` | The site's own pages |
+| `labs/` ⚙︎ | The lab notebooks and `labkit.py`, the helper module they share; copied from the lecturer's repository |
 | `slides.qmd` ⚙︎ | The slide index |
 | `weeks/wNN.qmd` ⚙︎ | One page per **open** week, filtered from the course outline |
 | `_includes/*.md` ⚙︎ | Fragments included by the pages: course map, weekly schedule, ledger, textbooks, reading table, toolchain |

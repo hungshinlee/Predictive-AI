@@ -36,7 +36,7 @@ The course teaches principles and methods; tools are only the vehicle. What shou
 - learning dynamics from data, measuring how rollout error grows, and judging a forecast by the decision it feeds;
 - reading benchmark and foundation-model claims critically, and knowing where prediction stops being possible.
 
-The lab project is built on the slowest-moving layer of the toolchain (the core MuJoCo interface, NumPy and PyTorch), so the code you write keeps working, and what you finish with is a repository of your own: data, six milestones of code, and a filled-in ledger.
+The lab project is built on the slowest-moving layer of the toolchain (the core MuJoCo interface, NumPy and PyTorch), so the code you write keeps working. It runs in a browser on Google Colab, with no GPU, and what you finish with is your own: six notebooks you have run and changed, and a filled-in ledger. See the [Lab Project](labs.qmd) page.
 ## Course Structure
 
 | Part | Weeks | Content |
