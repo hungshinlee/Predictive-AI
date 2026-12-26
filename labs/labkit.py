@@ -2,7 +2,8 @@
 """labkit: shared helpers for the lab project of *Predictive AI: Principles and Practice of Forecasting*.
 
 Milestone 1 builds these functions one by one in the notebook. From milestone 2 on, each
-notebook loads this file instead of repeating them. It depends only on mujoco, numpy and pandas.
+notebook loads this file instead of repeating them. It depends only on mujoco, numpy and pandas
+(and the Python standard library).
 
 An *episode* is a dict with keys
     t        (K,)     time stamps in seconds
@@ -11,6 +12,8 @@ An *episode* is a dict with keys
     u        (K, nu)  position targets sent to the actuators, in radians   -> action
     segment  (K,)     "periodic" or "random"
 """
+import time
+import urllib.request
 from types import SimpleNamespace
 
 import mujoco
@@ -60,11 +63,11 @@ def simulate(arm, u_fn, seconds, q0=None, T_C=0.02):
     return np.arange(K) * T_C, q, qd, u
 
 # --- [record_episode]
-def record_episode(arm, seed, seconds=12.0, f0=0.5, T_C=0.02):
+def record_episode(arm, seed, seconds=12.0, f0=0.5, T_C=0.02, sim=simulate):
     """One episode: a periodic motion in the first half, random targets in the second half.
 
     The start pose, amplitudes, phases and targets all depend on `seed`, so two episodes
-    are never the same recording.
+    are never the same recording. `sim` is the loop that does the recording.
     """
     r = np.random.default_rng(seed)
     K = int(round(seconds / T_C))
@@ -80,8 +83,8 @@ def record_episode(arm, seed, seconds=12.0, f0=0.5, T_C=0.02):
             return arm.home + amp * np.sin(2 * np.pi * f0 * k * T_C + phase)
         return goals[(k - half) // hold]
 
-    t, q, qd, u = simulate(arm, u_fn, seconds, q0=arm.home + r.normal(0, 0.03, arm.nu), T_C=T_C)
-    segment = np.where(np.arange(K) < half, "periodic", "random")
+    t, q, qd, u = sim(arm, u_fn, seconds, q0=arm.home + r.normal(0, 0.03, arm.nu), T_C=T_C)
+    segment = np.where(np.arange(len(t)) < half * (len(t) // K), "periodic", "random")
     return dict(t=t, q=q, qd=qd, u=u, segment=segment)
 
 # --- [to_table]
@@ -99,16 +102,24 @@ def to_table(episodes):
     return pd.DataFrame(rows)
 
 # --- [e_h]
-def e_h(Y, kind, h, m_season):
-    """Root-mean-square error at lead h of a naive forecaster, in radians.
+def e_h(Y, kind, h, m_season, start=None, U=None, lead=None):
+    """Root-mean-square error at lead h of a naive forecaster, in the units of Y.
 
     Y is a list of arrays of shape (T, nu), each one an unbroken stretch of recording.
     Errors are only computed inside a stretch, never across two of them.
-    kind: "persistence", "seasonal" or "cv" (constant velocity).
+    kind: "persistence", "seasonal", "cv" (constant velocity), "mean" (the mean so far) or
+    "command" (a command already sent). "command" also needs U, the commands of the same
+    stretches, and `lead`, the number of steps by which the command leads the report, per joint.
+    Forecasts are made from step `start` of each stretch on. The default is m_season, the
+    first step at which seasonal naive has a value one period back.
     """
+    start = m_season if start is None else start
+    first = {"cv": 1, "seasonal": m_season, "command": 0 if lead is None else max(lead)}.get(kind, 0)
+    if start < first:
+        raise ValueError("start = %d: this forecaster would look back past the beginning of the stretch" % start)
     err = []
-    for y in Y:
-        t = np.arange(m_season, len(y) - h)
+    for i, y in enumerate(Y):
+        t = np.arange(start, len(y) - h)
         if len(t) == 0:
             continue
         if kind == "persistence":
@@ -117,20 +128,64 @@ def e_h(Y, kind, h, m_season):
             yhat = y[t] + h * (y[t] - y[t - 1])
         elif kind == "seasonal":
             yhat = y[t + h - m_season * int(np.ceil(h / m_season))]
+        elif kind == "mean":
+            yhat = np.cumsum(y, axis=0)[t] / (t + 1)[:, None]     # rows 0..t only: nothing after the forecast is made
+        elif kind == "command":
+            # the command that takes effect at t + h, if it has been sent by step t; otherwise the newest one
+            yhat = np.column_stack([U[i][t + h - L if h <= L else t, j] for j, L in enumerate(lead)])
         else:
             raise ValueError(kind)
         err.append((y[t + h] - yhat) ** 2)
     return float(np.sqrt(np.mean(np.concatenate(err))))
 
 # --- [segments]
-def segments(episodes, which, noise=0.0, seed=123):
-    """The joint angles of one kind of segment from every episode, with optional sensor noise."""
+def segments(episodes, which, noise=0.0, seed=123, key="q", every=1):
+    """One kind of segment from every episode: the joint angles (key="q") or the commands (key="u").
+
+    `noise` adds white sensor noise to every sample; `every` keeps one sample in `every`.
+    """
     r = np.random.default_rng(seed)
     out = []
     for ep in episodes:
-        y = ep["q"][ep["segment"] == which]
+        y = ep[key][ep["segment"] == which][::every]
         out.append(y + r.normal(0, noise, y.shape))
     return out
+
+# --- [command_lead]
+def command_lead(U, Y, max_lead=30):
+    """By how many steps the command leads the report, joint by joint.
+
+    U and Y are lists of stretches (commands and reports), as in e_h. For each candidate
+    lead L the command is slid L steps later and correlated with the report; the lead with
+    the highest correlation, averaged over the stretches, is returned.
+    """
+    def corr(j, L):
+        c = [np.corrcoef(u[:len(u) - L, j], y[L:, j])[0, 1] for u, y in zip(U, Y) if np.std(u[:, j]) > 0 and np.std(y[:, j]) > 0]
+        return float(np.mean(c))
+    return [int(max(range(max_lead), key=lambda L: corr(j, L))) for j in range(Y[0].shape[1])]
+
+# --- [simulate_dense]
+def simulate_dense(arm, u_fn, seconds, q0=None, T_C=0.02):
+    """The same loop as `simulate`, but a sample is stored at every physics step.
+
+    The command still changes once per control period. Only the recording interval is
+    different: it is now the physics timestep. Returns t, q, qd, u.
+    """
+    m, d = arm.m, arm.d
+    n_sub = int(round(T_C / m.opt.timestep))
+    mujoco.mj_resetData(m, d)
+    d.qpos[arm.qadr] = arm.home if q0 is None else q0
+    mujoco.mj_forward(m, d)
+    K = int(round(seconds / T_C))
+    q, qd, u = np.zeros((K * n_sub, arm.nu)), np.zeros((K * n_sub, arm.nu)), np.zeros((K * n_sub, arm.nu))
+    for k in range(K):
+        d.ctrl[:] = np.clip(u_fn(k), arm.lo, arm.hi)
+        for s in range(n_sub):
+            i = k * n_sub + s
+            q[i], qd[i], u[i] = d.qpos[arm.qadr], d.qvel[arm.vadr], d.ctrl     # record first, then step
+            mujoco.mj_step(m, d)
+    return np.arange(K * n_sub) * m.opt.timestep, q, qd, u
+
 # --- [add_sensor]
 def add_sensor(q, sigma=0.0, delay=0, seed=0):
     """What a sensor reports: the true value `delay` steps late, plus white noise.
@@ -170,17 +225,21 @@ def kf_update(x, P, y, C, R):
 def run_kf(y, A, Q, C, R, B=None, U=None, x0=None, P0=None):
     """Filter a whole series. Returns the estimates X (T, n), the normalised innovation
     squared NIS (T,), and the covariances P (T, n, n).
+
+    A reading that is missing (NaN) is skipped: that step predicts and does not update,
+    and its NIS is NaN.
     """
     n = A.shape[0]
     x = np.zeros(n) if x0 is None else np.array(x0, dtype=float)
     P = np.eye(n) if P0 is None else np.array(P0, dtype=float)
-    X, NIS, Ps = np.zeros((len(y), n)), np.zeros(len(y)), np.zeros((len(y), n, n))
+    X, NIS, Ps = np.zeros((len(y), n)), np.full(len(y), np.nan), np.zeros((len(y), n, n))
     for t in range(len(y)):
         if t > 0:
             x, P = kf_predict(x, P, A, Q, B, None if U is None else U[t - 1])
-        x, P, innovation, S = kf_update(x, P, np.atleast_1d(y[t]), C, R)
+        if np.all(np.isfinite(y[t])):                # no reading, no update
+            x, P, innovation, S = kf_update(x, P, np.atleast_1d(y[t]), C, R)
+            NIS[t] = float(innovation @ np.linalg.inv(S) @ innovation)
         X[t], Ps[t] = x, P
-        NIS[t] = float(innovation @ np.linalg.inv(S) @ innovation)
     return X, NIS, Ps
 
 # --- [forecast_ahead]
@@ -214,6 +273,40 @@ def fit_arx(series, commands):
     C = np.array([[1.0, 0.0]])
     return A, B, C, float(np.var(target - rows @ np.array([a1, a2, b, c])))
 
+# --- [fit_lagged]
+def fit_lagged(series, commands, lags, p=2):
+    """Fit y[t+1] = a_1*y[t] + ... + a_p*y[t-p+1] + sum over k in lags of b_k*u[t-k] + c.
+
+    `lags` says which commands enter the model: k = 0 is the command sent at step t,
+    k = 3 the one sent three steps before. Returns the coefficients, in the order
+    (a_1, ..., a_p, b_k for each k in lags, c), and the standard deviation of the
+    one-step residual.
+    """
+    rows, target = [], []
+    k0 = max(max(lags), p - 1)
+    for y, u in zip(series, commands):
+        t = np.arange(k0, len(y) - 1)
+        rows.append(np.column_stack([y[t - i] for i in range(p)] + [u[t - k] for k in lags] + [np.ones(len(t))]))
+        target.append(y[t + 1])
+    rows, target = np.concatenate(rows), np.concatenate(target)
+    coef = np.linalg.lstsq(rows, target, rcond=None)[0]
+    return coef, float(np.std(target - rows @ coef))
+
+def lagged_forecast(y, u, d, coef, lags, p=2):
+    """Forecast y[s + d] from every step s with a model from fit_lagged.
+
+    Only commands sent up to step s are used. Where the model asks for a later one,
+    it gets the latest command that has been sent, u[s].
+    """
+    s = np.arange(len(y) - d)
+    hist = [y[np.maximum(s - i, 0)].copy() for i in range(p)]      # y[s], y[s-1], ...
+    for j in range(d):                                             # step j predicts y[s + j + 1]
+        nxt = sum(coef[i] * hist[i] for i in range(p)) + coef[-1]
+        for n, k in enumerate(lags):
+            nxt = nxt + coef[p + n] * u[np.clip(np.minimum(s + j - k, s), 0, None)]
+        hist = [nxt] + hist[:-1]
+    return hist[0]
+
 # --- [load_lerobot_episodes]
 def load_lerobot_episodes(parquet):
     """Read a LeRobotDataset parquet file (a path or a URL) into a list of episodes.
@@ -227,4 +320,16 @@ def load_lerobot_episodes(parquet):
                         q=np.stack(g["observation.state"].to_numpy()).astype(float),
                         u=np.stack(g["action"].to_numpy()).astype(float)))
     return out
+
+# --- [fetch]
+def fetch(url, path, tries=3):
+    """Download a file. The server sometimes answers "too many requests", so wait and try again."""
+    for k in range(tries):
+        try:
+            urllib.request.urlretrieve(url, path)
+            return True
+        except Exception as err:
+            print("download failed (%s), attempt %d of %d" % (err, k + 1, tries))
+            time.sleep(5 * (k + 1))
+    return False
 # --- [end]
