@@ -12,6 +12,7 @@ An *episode* is a dict with keys
     u        (K, nu)  position targets sent to the actuators, in radians   -> action
     segment  (K,)     "periodic" or "random"
 """
+import math
 import time
 import urllib.request
 from types import SimpleNamespace
@@ -332,4 +333,178 @@ def fetch(url, path, tries=3):
             print("download failed (%s), attempt %d of %d" % (err, k + 1, tries))
             time.sleep(5 * (k + 1))
     return False
+
+# --- [scores]
+def pinball(y, q, tau):
+    """Pinball loss of reporting q as the tau-quantile when y happens.
+
+    Each unit by which y ends up above q costs tau; each unit below costs 1 - tau.
+    """
+    diff = np.asarray(y, dtype=float) - q
+    return np.where(diff >= 0, tau * diff, (tau - 1) * diff)
+
+def interval_score(lo, hi, y, alpha=0.1):
+    """Score of an interval meant to hold y with probability 1 - alpha (lower is better):
+    its width, plus 2 / alpha times the distance by which y falls outside it."""
+    return (hi - lo) + 2 / alpha * np.maximum(lo - y, 0) + 2 / alpha * np.maximum(y - hi, 0)
+
+_erf = np.vectorize(math.erf, otypes=[float])
+
+def norm_cdf(z):
+    """Distribution function of the standard normal."""
+    return 0.5 * (1 + _erf(np.asarray(z, dtype=float) / math.sqrt(2)))
+
+def crps_gauss(mu, sd, y):
+    """CRPS of the forecast N(mu, sd^2) when y happens (a closed form)."""
+    z = (y - mu) / sd
+    pdf = np.exp(-z ** 2 / 2) / math.sqrt(2 * math.pi)
+    return sd * (z * (2 * norm_cdf(z) - 1) + 2 * pdf - 1 / math.sqrt(math.pi))
+
+def crps_errors(e, errors):
+    """CRPS of the forecast "my point forecast plus one of my past errors, each equally likely".
+
+    e = y - point for the cases to be scored; `errors` are the past errors. The CRPS equals
+    E|X - y| - E|X - X'| / 2, where X and X' are two independent draws from the forecast;
+    both means are computed exactly from the sorted errors.
+    """
+    r = np.sort(np.asarray(errors, dtype=float))
+    N = len(r)
+    cs = np.r_[0.0, np.cumsum(r)]
+    k = np.searchsorted(r, e)                                      # how many past errors lie below e
+    first = (e * k - cs[k] + (cs[N] - cs[k]) - e * (N - k)) / N    # E|X - y|
+    i = np.arange(1, N + 1)
+    return first - np.sum((2 * i - N - 1) * r) / N ** 2            # minus E|X - X'| / 2
+
+# --- [run_filters]
+def run_filters(ep, joint, y, cv, arx):
+    """Run the two Kalman filters of milestone 2 over the readings y of one joint of one episode.
+
+    cv = cv_model(...) is the constant-velocity model; arx = fit_arx(...) is the model that
+    has the command as an input. Returns what `late_forecasts` needs.
+    """
+    A, Q, C, R = cv
+    A2, B2, C2, resid_var = arx
+    u = ep["u"][:, joint]
+    X, _, P = run_kf(y, A, Q, C, R, x0=[y[0], 0.0], P0=np.diag([R[0, 0], 1.0]))
+    U = np.column_stack([u, np.ones(len(u))])                      # inputs of the second model: the command and a constant
+    Q2 = np.diag([resid_var, 0.0])
+    X2, _, P2 = run_kf(y, A2, Q2, C2, R, B=B2, U=U, x0=[y[0], y[0]], P0=np.eye(2) * R[0, 0])
+    return dict(q=ep["q"][:, joint], qd=ep["qd"][:, joint], u=u, y=y, segment=ep["segment"],
+                cv=(X, P, A, Q, C), cmd=(X2, P2, A2, Q2, C2, B2, U))
+
+# --- [late_forecasts]
+def late_forecasts(F, d, lead, skip=50, jump=0.05, window=15):
+    """Readings arrive d steps late. For every step s: what four forecasters say about the true
+    angle at step s + d ("now"), each using only what is known at that moment.
+
+      stale   the latest reading, taken as if it were current
+      sent    the command sent lead[segment] steps before now: no reading, no model
+      cv      the constant-velocity filter, pushed d steps ahead; cv_sd is the sd it claims
+      cmd     the filter with the command, pushed d steps ahead with the commands already sent;
+              cmd_sd is the sd it claims
+
+    F comes from `run_filters`. Returns {segment: columns}; a row is kept when steps s and s + d
+    both lie in that segment and s >= skip. `target` is the true angle now. Three more columns
+    describe the moment: `speed` (the true speed at step s), `since_jump` (steps since the
+    command last jumped by more than `jump`) and `feat` (the largest change among the last
+    `window` commands sent).
+    """
+    q, u, y, seg = F["q"], F["u"], F["y"], F["segment"]
+    T = len(q) - d
+    s = np.arange(T)
+    X, P, A, Q, C = F["cv"]
+    X2, P2, A2, Q2, C2, B2, U = F["cmd"]
+
+    def claimed_sd(P, A, Q):                                       # the predict step, d times, for the variance
+        for _ in range(d):
+            P = A @ P @ A.T + Q
+        return np.sqrt(P[:T, 0, 0])
+
+    du = np.abs(np.diff(u, prepend=u[0]))                          # how much each command differs from the one before
+    since = np.empty(len(u))
+    last = -10 ** 6
+    for k in range(len(u)):
+        if du[k] > jump:
+            last = k
+        since[k] = k - last
+    out = dict(
+        target=q[s + d],
+        stale=y[:T],
+        sent=np.where(seg[s] == "periodic", u[np.maximum(s + d - lead["periodic"], 0)],
+                      u[np.maximum(s + d - lead["random"], 0)]),
+        cv=forecast_ahead(X, A, C, d) if d else X[:, 0],
+        cv_sd=claimed_sd(P, A, Q),
+        cmd=forecast_ahead(X2, A2, C2, d, B=B2, U=U) if d else X2[:, 0],
+        cmd_sd=claimed_sd(P2, A2, Q2),
+        speed=np.abs(F["qd"][:T]),
+        since_jump=since[s + d],
+        feat=np.maximum.reduce([du[np.maximum(s + d - k, 0)] for k in range(window)]),
+    )
+    keep = {name: (seg[s] == name) & (seg[s + d] == name) & (s >= skip) for name in ("periodic", "random")}
+    return {name: {k: v[m] for k, v in out.items()} for name, m in keep.items()}
+
+# --- [windows]
+def windows(series, L, h, skip=0):
+    """Cut every series into pairs (the latest L values, the value h steps later).
+
+    Returns W with W[:, k] = y[t - k], the targets y[t + h], and `where` with one row
+    (index of the series, t) per window. Windows start at t = max(skip, L - 1).
+    """
+    Ws, targets, where = [], [], []
+    for j, y in enumerate(series):
+        t = np.arange(max(skip, L - 1), len(y) - h)
+        Ws.append(np.stack([y[t - k] for k in range(L)], axis=1))
+        targets.append(y[t + h])
+        where.append(np.column_stack([np.full(len(t), j), t]))
+    return np.concatenate(Ws), np.concatenate(targets), np.concatenate(where)
+
+# --- [knn_forecast]
+def knn_forecast(X_train, y_train, X_test, k=5):
+    """Nearest neighbours: for each row of X_test, the mean of y_train over the k most similar rows of X_train."""
+    out = np.empty(len(X_test))
+    sq = np.sum(X_train ** 2, axis=1)
+    for start in range(0, len(X_test), 2000):                      # in blocks, to keep the distance table small
+        Z = X_test[start:start + 2000]
+        dist2 = sq[None, :] - 2 * Z @ X_train.T                    # squared distance, up to a term that is the same for every candidate
+        nearest = np.argpartition(dist2, k - 1, axis=1)[:, :k]
+        out[start:start + 2000] = y_train[nearest].mean(axis=1)
+    return out
+
+# --- [conformal_quantile]
+def conformal_quantile(scores, alpha=0.1):
+    """The threshold of split conformal prediction: the k-th smallest of the n calibration
+    scores, with k = ceil((n + 1)(1 - alpha)). With too few scores (k > n) it is infinite."""
+    scores = np.asarray(scores, dtype=float)
+    n = len(scores)
+    k = math.ceil((n + 1) * (1 - alpha) - 1e-12)                   # the tiny number guards against rounding in (n + 1)(1 - alpha)
+    return float("inf") if k > n else float(np.partition(scores, k - 1)[k - 1])
+
+# --- [quantile_tracking]
+def quantile_tracking(scores, eta, q0, delay=0, alpha=0.1):
+    """Online calibration. q[t] is the threshold in use at step t. Whenever an answer arrives,
+    the threshold moves up by eta * (1 - alpha) if that step was a miss, and down by eta * alpha
+    if it was not.
+
+    The answer for step t exists only `delay` steps later, so step t can use the outcomes up
+    to step t - delay. With delay=0 the outcome of a step is used the moment the forecast is
+    made, which a system that forecasts `delay` steps ahead cannot do.
+    """
+    T = len(scores)
+    q = np.empty(T)
+    cur = q0
+    for t in range(T):
+        q[t] = cur
+        j = t - delay                                              # the newest step whose answer has arrived
+        if j >= 0:
+            cur = cur + eta * (float(scores[j] > q[j]) - alpha)
+    return q
+
+# --- [set_payload]
+def set_payload(arm, kg, body="gripper"):
+    """Add `kg` to the mass of one body of the model; kg = 0 restores the model as it was loaded."""
+    if not hasattr(arm, "mass0"):
+        arm.mass0 = arm.m.body_mass.copy()
+    arm.m.body_mass[:] = arm.mass0
+    arm.m.body_mass[mujoco.mj_name2id(arm.m, mujoco.mjtObj.mjOBJ_BODY, body)] += kg
+    mujoco.mj_setConst(arm.m, arm.d)                               # recompute the constants that depend on the masses
 # --- [end]
