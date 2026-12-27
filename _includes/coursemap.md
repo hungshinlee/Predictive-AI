@@ -22,16 +22,11 @@
 <div class="cm-wk cm-soon"><span class="cm-n">W10</span><span class="cm-t">MPC &amp; MPPI</span></div>
 </div>
 <div class="cm-col">
-<div class="cm-part">Part III — The World and Others</div>
-<div class="cm-wk cm-soon"><span class="cm-n">W11</span><span class="cm-t">Predicting in latent space</span></div>
-<div class="cm-wk cm-soon"><span class="cm-n">W12</span><span class="cm-t">Video world models</span></div>
-<div class="cm-wk cm-soon"><span class="cm-n">W13</span><span class="cm-t">Forecasting others</span></div>
-<div class="cm-wk cm-sound cm-soon"><span class="cm-n">W14</span><span class="cm-t">Turn-taking</span></div>
-</div>
-<div class="cm-col">
-<div class="cm-part">Part IV — Failure and Limits</div>
-<div class="cm-wk cm-soon"><span class="cm-n">W15</span><span class="cm-t">Forecasting failure</span></div>
-<div class="cm-wk cm-soon"><span class="cm-n">W16</span><span class="cm-t">Limits &amp; integration</span></div>
+<div class="cm-part">Part III — The World, Others, and the Limits</div>
+<div class="cm-wk cm-soon"><span class="cm-n">W11</span><span class="cm-t">World models as forecasters</span></div>
+<div class="cm-wk cm-soon"><span class="cm-n">W12</span><span class="cm-t">Forecasting others</span></div>
+<div class="cm-wk cm-sound cm-soon"><span class="cm-n">W13</span><span class="cm-t">Turn-taking</span></div>
+<div class="cm-wk cm-soon"><span class="cm-n">W14</span><span class="cm-t">Failure &amp; limits</span></div>
 </div>
 </div>
 <p class="cm-note"><strong>W4 and W5 are the hinges.</strong> Every model from W9 on is a state-space model with inputs, and every number from W7 on is measured with W5's methods. W2 is a hands-on lab; the week marked ♪ applies the same principles to conversation.</p>

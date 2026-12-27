@@ -14,9 +14,7 @@
 | W8 | Foundation models for forecasting (TSFMs and LLMs) | Meyer et al., **Rethinking Evaluation in the Era of Time Series Foundation Models: (Un)known Information Leakage Challenges**, arXiv:2510.13654 — a preprint, not peer reviewed |
 | W9 | Learned dynamics | Lambert et al., **Investigating Compounding Prediction Errors in Learned Dynamics Models**, arXiv:2203.09637, 2022 — a preprint |
 | W10 | Deciding with forecasts | Lambert et al., **Objective Mismatch in Model-based Reinforcement Learning**, arXiv:2002.04523, 2020 |
-| W11 | Predicting in representation space | Hansen et al., **TD-MPC2: Scalable, Robust World Models for Continuous Control**, ICLR 2024 (arXiv:2310.16828) |
-| W12 | Video world models as forecasters | Kang et al., **How Far is Video Generation from World Model: A Physical Law Perspective**, ICML 2025 (arXiv:2411.02385) |
-| W13 | Forecasting other agents | Schöller et al., **What the Constant Velocity Model Can Teach Us About Pedestrian Motion Prediction**, RA-L / ICRA 2020 (arXiv:1903.07933) |
-| W14 | Forecasting the conversational partner | Skantze, **Turn-taking in Conversational Systems and Human-Robot Interaction: A Review**, Computer Speech & Language 67, 2021 |
-| W15 | Forecasting failure | Wu & Keogh, **Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress**, IEEE TKDE (arXiv:2009.13807) |
-| W16 | Limits and integration | Lorenz, **Deterministic Nonperiodic Flow**, Journal of the Atmospheric Sciences 20(2), 1963 |
+| W11 | World models as forecasters | Kang et al., **How Far is Video Generation from World Model: A Physical Law Perspective**, ICML 2025 (arXiv:2411.02385) |
+| W12 | Forecasting other agents | Schöller et al., **What the Constant Velocity Model Can Teach Us About Pedestrian Motion Prediction**, RA-L / ICRA 2020 (arXiv:1903.07933) |
+| W13 | Forecasting the conversational partner | Skantze, **Turn-taking in Conversational Systems and Human-Robot Interaction: A Review**, Computer Speech & Language 67, 2021 |
+| W14 | Forecasting failure, and the limits of prediction | Wu & Keogh, **Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress**, IEEE TKDE (arXiv:2009.13807) |

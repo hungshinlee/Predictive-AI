@@ -1,6 +1,6 @@
 ---
 title: "Slides"
-subtitle: "English slides, Mandarin delivery — 0 of 16 weeks ready"
+subtitle: "English slides, Mandarin delivery — 0 of 14 weeks ready"
 toc: false
 ---
 
@@ -25,11 +25,9 @@ The slides are written in English to accompany the Mandarin lectures. Each deck 
 | W8 | Foundation Models for Forecasting: TSFMs, LLMs, and What They Cannot See<br>[預測用的 foundation model：TSFM、LLM 與它們看不到的東西]{.wk-zh} | *Not yet available* |
 | W9 | Learning Dynamics and Compounding Error<br>[學習動力學：system identification、neural dynamics 與複合誤差]{.wk-zh} | *Not yet available* |
 | W10 | Deciding with Forecasts: MPC, MPPI, and Model-Based RL<br>[用預測做決策：MPC、MPPI 與 model-based RL]{.wk-zh} | *Not yet available* |
-| W11 | Predicting in Representation Space: From CPC to JEPA and Latent World Models<br>[在表徵空間裡預測：從 CPC 到 JEPA 與 latent world model]{.wk-zh} | *Not yet available* |
-| W12 | Video World Models as Forecasters: Are the Predictions Right?<br>[Video world models 當預測器：它預測得對嗎]{.wk-zh} | *Not yet available* |
-| W13 | Forecasting Other Agents: Trajectories, Multimodality, Interaction<br>[預測他者：軌跡預測、多模態與互動]{.wk-zh} | *Not yet available* |
-| W14 | Forecasting the Conversational Partner: Turn-Taking, Endpointing, and Timing in Human–Robot Interaction<br>[預測對話的對方：turn-taking、endpointing 與人機互動的時機]{.wk-zh} | *Not yet available* |
-| W15 | Forecasting Failure: Anomaly Detection, Runtime Monitors, and Predictive Maintenance<br>[預測失效：anomaly detection、runtime monitor 與 predictive maintenance]{.wk-zh} | *Not yet available* |
-| W16 | Limits and Integration: Predictability, Distribution Shift, Closed-Loop Evaluation, and Open Problems<br>[預測的極限與整合：可預測性、分布漂移、closed-loop 評估與 open problems]{.wk-zh} | *Not yet available* |
+| W11 | World Models as Forecasters: Predicting in Latent Space, and Are the Predictions Right?<br>[World model 當預測器：在 latent 裡預測，與它預測得對嗎]{.wk-zh} | *Not yet available* |
+| W12 | Forecasting Other Agents: Trajectories, Multimodality, Interaction<br>[預測他者：軌跡預測、多模態與互動]{.wk-zh} | *Not yet available* |
+| W13 | Forecasting the Conversational Partner: Turn-Taking, Endpointing, and Timing in Human–Robot Interaction<br>[預測對話的對方：turn-taking、endpointing 與人機互動的時機]{.wk-zh} | *Not yet available* |
+| W14 | Forecasting Failure, and the Limits of Prediction: Runtime Monitors, Predictability, Drift, and Integration<br>[預測失效，與預測的極限：runtime monitor、可預測性、漂移與整合]{.wk-zh} | *Not yet available* |
 
 The W14 deck embeds audio, so check that sound is on.

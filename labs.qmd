@@ -3,7 +3,7 @@ title: "Lab Project"
 subtitle: "One simulated arm, one codebase that grows, six milestones — in your browser"
 ---
 
-The lab project is **optional and counts as bonus credit**. It follows the lectures: each milestone takes a method from the week it belongs to and makes you run it on data you recorded yourself. It is also the skeleton of the default term project, *forecast your robot*.
+The lab project is **optional and not graded**. It follows the lectures: each milestone takes a method from the week it belongs to and makes you run it on data you recorded yourself. It is also the skeleton of the default topic for the midterm report and the final paper, *forecast your robot*.
 
 ## How it works
 
@@ -21,11 +21,11 @@ The lab project is **optional and counts as bonus credit**. It follows the lectu
 | 3 | W5–W6 | **Part 1 (W5):** sixty episodes split by episode into training, calibration and test; four forecasters turned into distributions and scored (CRPS, coverage and width of a 90% interval); PIT histograms and reliability diagrams, overall and in parts; which quantile to report under an asymmetric cost; a split that leaks, on purpose. **Part 2 (W6):** a split-conformal band around each forecaster; how much its coverage moves with the calibration set and across parts of the data; what a payload in the gripper does to it; online calibration with answers that arrive late. Both parts also run on a recording from a real arm | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hungshinlee/Predictive-AI/blob/main/labs/m3_calibration_and_conformal.ipynb)<br>[view on GitHub](https://github.com/hungshinlee/Predictive-AI/blob/main/labs/m3_calibration_and_conformal.ipynb) |
 | 4 | W9 | A dynamics model learned from your own data; one-step error against rollout error; the usable horizon | *Not yet available* |
 | 5 | W10 | Model-predictive control (MPPI) with the learned model; closed-loop cost against prediction error | *Not yet available* |
-| 6 | W15 | A failure monitor: forecast residuals as an anomaly score, with a threshold fixed in advance | *Not yet available* |
+| 6 | W14 | A failure monitor: forecast residuals as an anomaly score, with a threshold fixed in advance | *Not yet available* |
 | optional | W8 | A zero-shot time-series foundation model on your own series, next to the naive baselines | *Not yet available* |
-| optional | W14 | When to speak: score a turn-taking predictor's output as a probability at decision points, then decide when to respond from the cost of interrupting against the cost of waiting | *Not yet available* |
+| optional | W13 | When to speak: score a turn-taking predictor's output as a probability at decision points, then decide when to respond from the cost of interrupting against the cost of waiting | *Not yet available* |
 
-Each notebook ends with a short list of what to keep. How the bonus credit is counted is announced in class.
+Each notebook ends with a short list of what to keep. Any bonus for the lab project is announced in class.
 
 ## On your own computer (optional)
 

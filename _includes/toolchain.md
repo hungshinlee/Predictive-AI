@@ -2,12 +2,12 @@
 
 ## Platforms and Toolchain
 
-**Hands-on work is optional and counts as bonus credit**, except that W2 is a lab session in class. The exercises form one lab project that grows through the semester: one simulated SO-101 arm, one codebase, six milestones — record data and beat the naive baselines (W2), a Kalman filter with delay compensation (W4), probabilistic forecasts and conformal bands (W5–W6), a learned dynamics model and its rollout error (W9), MPPI on the learned model (W10), and a failure monitor (W15). Exercises come in layers, and the lowest layer, **T0**, is always there: a browser is enough for every milestone and for the term project. The notebooks are on the [Lab Project](labs.qmd) page.
+**Hands-on work is optional and not graded** (any bonus is announced in class), except that W2 is a lab session in class. The exercises form one lab project that grows through the semester: one simulated SO-101 arm, one codebase, six milestones — record data and beat the naive baselines (W2), a Kalman filter with delay compensation (W4), probabilistic forecasts and conformal bands (W5–W6), a learned dynamics model and its rollout error (W9), MPPI on the learned model (W10), and a failure monitor (W14). Exercises come in layers, and the lowest layer, **T0**, is always there: a browser is enough for every milestone, and for the midterm report and the final paper. The notebooks are on the [Lab Project](labs.qmd) page.
 
 | Layer | What you need | What it lets you do |
 |:----|:--------------------------|:--------------------------|
 | **T0** | A browser and a school Google account — the lab notebooks run on Google Colab, with no GPU — or, optionally, your own laptop with MuJoCo; and public data: arm datasets on the LeRobot Hub, public time-series benchmarks, public speech corpora | The baseline version of every week; enough for the whole project |
-| **T1** | Your phone's IMU and microphone, or a sensor costing a few hundred NT dollars | A time series of your own: the data for W1–W6, and the recordings for W14 |
+| **T1** | Your phone's IMU and microphone, or a sensor costing a few hundred NT dollars | A time series of your own: the data for W1–W6, and the recordings for W13 |
 | **T2** | One SO-101 arm (leader and follower) and a USB camera — **reserved: the course has no physical arm at present** | Your own robot's proprioception as a time series |
 | **T3** | One 16 GB CUDA GPU (the planning baseline for projects) | Training deep forecasters, fine-tuning foundation models, small world models |
 
@@ -27,4 +27,4 @@
 | `chronos-forecasting`, `timesfm`, `tirex-ts` | Time-series foundation models (W8) — **check each model's licence**: several 2026 releases ship non-commercial weights |
 | `lerobot` | Arm datasets (the lab reads their Parquet files directly) and, in demos, policies |
 | `mujoco` | Simulation — the only simulator the lab depends on (W2 onwards) |
-| NumPy / SciPy, `silero-vad`, `torch` / `transformers` | W14, and the speech examples in W3, W4 and W11 |
+| NumPy / SciPy, `silero-vad`, `torch` / `transformers` | W13, and the speech examples in W3, W4 and W11 |
