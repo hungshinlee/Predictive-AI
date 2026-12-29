@@ -8,7 +8,7 @@ subtitle: "Course setup, structure, and the forecast ledger"
 | Item | Setting |
 |:------------|:--------------------------------------|
 | Course | 預測式 AI：時序預測的原理與實作 · Predictive AI: Principles and Practice of Forecasting |
-| Lecturer | [Hung-Shin Lee (李鴻欣)](https://web.ntnu.edu.tw/~hslee/), Assistant Professor at [NTNU](https://www.ntnu.edu.tw/) (國立臺灣師範大學) |
+| Lecturer | [Hung-Shin Lee (李鴻欣)](https://web.ntnu.edu.tw/~hslee/), Assistant Professor at [NTNU (國立臺灣師範大學)](https://www.ntnu.edu.tw/) |
 | Semester | Spring 2027 (115 學年度第 2 學期) |
 | Audience | Master's / PhD students |
 | Prerequisites | None required; linear algebra, probability and Python are soft expectations |

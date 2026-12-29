@@ -10,7 +10,7 @@ The course is built around one question: **what does a robot have to predict in 
 
 | | |
 |:-------------|:-----------------------------------------------------|
-| **Lecturer** | [Hung-Shin Lee (李鴻欣)](https://web.ntnu.edu.tw/~hslee/), Assistant Professor at [NTNU](https://www.ntnu.edu.tw/) (國立臺灣師範大學) |
+| **Lecturer** | [Hung-Shin Lee (李鴻欣)](https://web.ntnu.edu.tw/~hslee/), Assistant Professor at [NTNU (國立臺灣師範大學)](https://www.ntnu.edu.tw/) |
 | **Semester** | Spring 2027 (115 學年度第 2 學期) |
 | **Audience** | Master's / PhD students |
 | **Format** | 14 weeks × 3 hours: 13 lectures and one hands-on lab (W2). The midterm and final periods have no class; they are set aside for writing the report and the paper. An optional lab project grows through the semester (not graded) |
