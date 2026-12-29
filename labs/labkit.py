@@ -3,7 +3,8 @@
 
 Milestone 1 builds these functions one by one in the notebook. From milestone 2 on, each
 notebook loads this file instead of repeating them. It depends only on mujoco, numpy and pandas
-(and the Python standard library). Milestones 4 and 5 add the functions from `transitions` on.
+(and the Python standard library). Milestones 4 and 5 add the functions from `transitions` on,
+milestone 6 those from `remember_model` on.
 
 An *episode* is a dict with keys
     t        (K,)     time stamps in seconds
@@ -702,4 +703,133 @@ def control_loop(sim, policy, step_cost, steps, T_C=0.02, audit_every=0):
         cost += float(step_cost(sim.observe()[:nu][None, None], np.asarray(u)[None, None])[0, 0]) * T_C
     Q.append(sim.observe()[:nu].copy())
     return dict(cost=cost, Q=np.array(Q), audits=np.array(audits))
+# --- [fault_tools]
+def remember_model(arm):
+    """Keep a copy of the model parameters that a fault may change (once, the first time it is called)."""
+    if not hasattr(arm, "base"):
+        m = arm.m
+        arm.base = dict(mass=m.body_mass.copy(), damping=m.dof_damping.copy(), friction=m.dof_frictionloss.copy(),
+                        gain=m.actuator_gainprm.copy(), bias=m.actuator_biasprm.copy())
+
+def restore_model(arm):
+    """Put the model back as it was loaded."""
+    m, b = arm.m, arm.base
+    m.body_mass[:] = b["mass"]; m.dof_damping[:] = b["damping"]; m.dof_frictionloss[:] = b["friction"]
+    m.actuator_gainprm[:] = b["gain"]; m.actuator_biasprm[:] = b["bias"]
+    mujoco.mj_setConst(m, arm.d)
+
+def add_mass_now(arm, kg, body="gripper"):
+    """Add `kg` to one body while the arm is moving.
+
+    mj_setConst recomputes the constants that depend on the masses and uses the data to do it,
+    so the state is saved before and put back after.
+    """
+    m, d = arm.m, arm.d
+    qpos, qvel, act, now = d.qpos.copy(), d.qvel.copy(), d.act.copy(), d.time
+    i = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, body)
+    m.body_mass[i] = arm.base["mass"][i] + kg
+    mujoco.mj_setConst(m, d)
+    d.qpos[:], d.qvel[:], d.time = qpos, qvel, now
+    if len(act):
+        d.act[:] = act
+    mujoco.mj_forward(m, d)
+
+# --- [record_fault_episode]
+def record_fault_episode(arm, seed, fault=None, k_fault=None, size=None, joint=1, seconds=12.0, f0=0.5, T_C=0.02):
+    """An episode of record_episode (same seed, same commands), with a fault that starts at control step k_fault.
+
+    fault: None       no fault: the recording equals record_episode(arm, seed)
+           "payload"  `size` kg appear in the gripper
+           "stuck"    the joint seizes (a very large dry friction)
+           "friction" the joint's friction and damping grow to `size` times their value over 4 s, then stay
+           "weak"     the joint's motor keeps only the fraction `size` of its position gain
+    Besides the keys of an episode it returns k_fault and new_target, which is True at the steps
+    where the command jumps to a new random target.
+    """
+    m, d = arm.m, arm.d
+    remember_model(arm)
+    r = np.random.default_rng(seed)
+    K = int(round(seconds / T_C))
+    half, hold = K // 2, int(round(1.0 / T_C))
+    span = (arm.hi - arm.lo) / 2
+    amp = r.uniform(0.10, 0.20, arm.nu) * span
+    phase = r.uniform(0, 2 * np.pi, arm.nu)
+    goals = arm.home + r.uniform(-0.2, 0.2, (K // hold + 1, arm.nu)) * span
+    q0 = arm.home + r.normal(0, 0.03, arm.nu)
+    n_sub = int(round(T_C / m.opt.timestep))
+    dof = arm.vadr[joint]
+    restore_model(arm)
+    mujoco.mj_resetData(m, d)
+    d.qpos[arm.qadr] = q0
+    mujoco.mj_forward(m, d)
+    q, qd, u = np.zeros((K, arm.nu)), np.zeros((K, arm.nu)), np.zeros((K, arm.nu))
+    for k in range(K):
+        cmd = arm.home + amp * np.sin(2 * np.pi * f0 * k * T_C + phase) if k < half else goals[(k - half) // hold]
+        u[k] = np.clip(cmd, arm.lo, arm.hi)
+        q[k], qd[k] = d.qpos[arm.qadr], d.qvel[arm.vadr]          # record first, then act
+        if fault is not None and k >= k_fault:
+            if fault == "payload" and k == k_fault:
+                add_mass_now(arm, size)
+            elif fault == "stuck" and k == k_fault:
+                m.dof_frictionloss[dof] = 50.0
+            elif fault == "weak" and k == k_fault:
+                m.actuator_gainprm[joint, 0] = arm.base["gain"][joint, 0] * size
+                m.actuator_biasprm[joint, 1] = arm.base["bias"][joint, 1] * size
+            elif fault == "friction":
+                f = 1 + (size - 1) * min(1.0, (k - k_fault) * T_C / 4.0)
+                m.dof_frictionloss[dof] = arm.base["friction"][dof] * f
+                m.dof_damping[dof] = arm.base["damping"][dof] * f
+        d.ctrl[:] = u[k]
+        for _ in range(n_sub):
+            mujoco.mj_step(m, d)
+    restore_model(arm)
+    new_target = np.zeros(K, bool)
+    new_target[half::hold] = True
+    return dict(t=np.arange(K) * T_C, q=q, qd=qd, u=u, segment=np.where(np.arange(K) < half, "periodic", "random"),
+                k_fault=k_fault, new_target=new_target)
+
+# --- [moving_mean]
+def moving_mean(x, w):
+    """The mean of the last w values at every step; NaN for the first w - 1 steps."""
+    c = np.cumsum(np.concatenate([[0.0], x]))
+    out = np.full(len(x), np.nan)
+    out[w - 1:] = (c[w:] - c[:-w]) / w
+    return out
+
+# --- [first_alarm]
+def first_alarm(score, threshold, start=0):
+    """The first step from `start` on at which the score is above the threshold, or None."""
+    idx = np.nonzero(np.asarray(score)[start:] > threshold)[0]
+    return int(idx[0]) + start if len(idx) else None
+
+# --- [held_for]
+def held_for(x, steps):
+    """The smallest of the last `steps` values at every step.
+
+    `held_for(x, steps) > tol` is True exactly where x has been above tol for `steps` steps in a row.
+    """
+    padded = np.concatenate([np.full(steps - 1, np.inf), x])
+    return np.lib.stride_tricks.sliding_window_view(padded, steps).min(axis=1)
+
+# --- [signed_cusum]
+def signed_cusum(z, c=0.5, skip=0):
+    """Two running sums of a standardised residual z, one for each sign; the larger of the two at every step.
+
+    Each step adds z - c to the first sum and -z - c to the second, and neither goes below zero.
+    A residual that hovers around zero keeps both near zero. A residual that sits on one side
+    by more than c keeps adding.
+    """
+    up = down = 0.0
+    G = np.zeros(len(z))
+    for t in range(skip, len(z)):
+        v = 0.0 if np.isnan(z[t]) else z[t]
+        up, down = max(0.0, up + v - c), max(0.0, down - v - c)
+        G[t] = max(up, down)
+    return G
+
+# --- [alarm_precision]
+def alarm_precision(tpr, fpr, base_rate):
+    """Of the episodes in which the alarm rings, the share that really have a fault (Bayes' rule)."""
+    return tpr * base_rate / (tpr * base_rate + fpr * (1 - base_rate))
+
 # --- [end]
