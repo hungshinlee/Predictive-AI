@@ -3,7 +3,7 @@
 
 Milestone 1 builds these functions one by one in the notebook. From milestone 2 on, each
 notebook loads this file instead of repeating them. It depends only on mujoco, numpy and pandas
-(and the Python standard library).
+(and the Python standard library). Milestones 4 and 5 add the functions from `transitions` on.
 
 An *episode* is a dict with keys
     t        (K,)     time stamps in seconds
@@ -507,4 +507,199 @@ def set_payload(arm, kg, body="gripper"):
     arm.m.body_mass[:] = arm.mass0
     arm.m.body_mass[mujoco.mj_name2id(arm.m, mujoco.mjtObj.mjOBJ_BODY, body)] += kg
     mujoco.mj_setConst(arm.m, arm.d)                               # recompute the constants that depend on the masses
+# --- [transitions]
+def transitions(episodes):
+    """Arrange episodes as rows (x[t], u[t]) -> x[t+1]. The state is x = [q, qd]: angles, then velocities."""
+    X, U, X_next = [], [], []
+    for ep in episodes:
+        x = np.column_stack([ep["q"], ep["qd"]])
+        X.append(x[:-1]); U.append(ep["u"][:-1]); X_next.append(x[1:])
+    return np.concatenate(X), np.concatenate(U), np.concatenate(X_next)
+
+# --- [fit_linear_dynamics]
+def fit_linear_dynamics(X, U, X_next):
+    """Least squares for x[t+1] = A x[t] + B u[t] + c.
+
+    Returns W with [x, u, 1] @ W = x[t+1]: the first nx rows are A transposed, the next nu
+    rows are B transposed, the last row is c.
+    """
+    Z = np.column_stack([X, U, np.ones(len(X))])
+    return np.linalg.lstsq(Z, X_next, rcond=None)[0]
+
+# --- [rollout_linear]
+def rollout_linear(W, x0, U):
+    """Feed the linear model its own output. x0 is (N, nx), U is (N, H, nu); returns the states, (N, H, nx)."""
+    x = x0
+    out = np.zeros((len(x0), U.shape[1], x0.shape[1]))
+    one = np.ones((len(x0), 1))
+    for h in range(U.shape[1]):
+        x = np.hstack([x, U[:, h], one]) @ W
+        out[:, h] = x
+    return out
+
+# --- [rollout_origins]
+def rollout_origins(episodes, segment, H=50, every=5, skip=50):
+    """Forecast origins for a rollout of H steps, one every `every` steps, inside one kind of segment.
+
+    An origin is kept only if the H steps after it stay in the same segment. Returns a dict:
+    x0 (N, nx) the state at the origin, prev (N, nx) the state one step earlier,
+    U (N, H, nu) the commands sent from the origin on, target (N, H, nu) the angles that followed,
+    ep and t (which episode, which step).
+    """
+    out = dict(x0=[], prev=[], U=[], target=[], ep=[], t=[])
+    for j, ep in enumerate(episodes):
+        x = np.column_stack([ep["q"], ep["qd"]])
+        nu = ep["q"].shape[1]
+        for t in range(skip, len(x) - H, every):
+            if ep["segment"][t] != segment or ep["segment"][t + H] != segment:
+                continue
+            out["x0"].append(x[t]); out["prev"].append(x[t - 1]); out["U"].append(ep["u"][t:t + H])
+            out["target"].append(x[t + 1:t + 1 + H, :nu]); out["ep"].append(j); out["t"].append(t)
+    return {k: np.array(v) for k, v in out.items()}
+
+# --- [arx_rollout]
+def arx_rollout(y, u, t, coef, lags, p=2, H=30, plan=True):
+    """Roll a model from fit_lagged forward H steps from every origin in `t` (an array of step numbers).
+
+    plan=True: the commands after the origin are known (the recorded ones; past the end of the
+    series the last one is repeated). plan=False: the last command sent, u[t], is held.
+    Returns an array (len(t), H); column h-1 is the forecast of y[t + h].
+    """
+    n = len(y)
+    hist = [y[t - i].copy() for i in range(p)]
+    out = np.empty((len(t), H))
+    for j in range(H):                                             # step j predicts y[t + j + 1]
+        nxt = sum(coef[i] * hist[i] for i in range(p)) + coef[-1]
+        for m, k in enumerate(lags):
+            idx = np.minimum(t + j - k, n - 1) if plan else np.minimum(t + j - k, t)
+            nxt = nxt + coef[p + m] * u[idx]
+        out[:, j] = nxt
+        hist = [nxt] + hist[:-1]
+    return out
+
+# --- [ArmSim]
+class ArmSim:
+    """The arm as a controller meets it: read an observation, send a command, one control period passes.
+
+    It has its own MjData, so several can exist side by side. On a real arm the same three
+    lines would talk to the motors instead of to the simulator.
+    """
+    def __init__(self, arm, q0, qd0=None, T_C=0.02):
+        self.arm, self.m, self.d = arm, arm.m, mujoco.MjData(arm.m)
+        self.n_sub = int(round(T_C / arm.m.opt.timestep))
+        mujoco.mj_resetData(self.m, self.d)
+        self.d.qpos[arm.qadr] = q0
+        if qd0 is not None:
+            self.d.qvel[arm.vadr] = qd0
+        mujoco.mj_forward(self.m, self.d)
+
+    def observe(self):
+        """The state the controller sees: joint angles, then joint velocities."""
+        return np.concatenate([self.d.qpos[self.arm.qadr], self.d.qvel[self.arm.vadr]])
+
+    def send(self, u):
+        """Send a position command and let one control period pass."""
+        self.d.ctrl[:] = np.clip(u, self.arm.lo, self.arm.hi)
+        for _ in range(self.n_sub):
+            mujoco.mj_step(self.m, self.d)
+
+# --- [plan_noise]
+def plan_noise(rng, N, H, nu, sigma, shape="shared"):
+    """Random changes to a plan of H commands, for N candidates: an array (N, H, nu).
+
+    shape="iid":    every step of every candidate gets its own draw;
+    shape="shared": one draw per candidate, the same at all H steps (the whole plan is shifted);
+    shape="knots":  draws at 4 points along the plan, straight lines in between.
+    """
+    if shape == "iid":
+        return rng.normal(0, sigma, (N, H, nu))
+    if shape == "shared":
+        return np.repeat(rng.normal(0, sigma, (N, 1, nu)), H, 1)
+    knots = rng.normal(0, sigma, (N, 4, nu))
+    tk = np.linspace(0, H - 1, 4)
+    h = np.arange(H)
+    i0 = np.clip(np.searchsorted(tk, h, side="right") - 1, 0, 2)
+    w1 = (h - tk[i0]) / (tk[i0 + 1] - tk[i0])
+    return knots[:, i0, :] * (1 - w1)[None, :, None] + knots[:, i0 + 1, :] * w1[None, :, None]
+
+# --- [mppi_step]
+def mppi_step(rollout, step_cost, x, plan, rng, lo, hi, N=256, sigma=0.1, eta=0.1, shape="shared", smooth=0.01):
+    """One MPPI update of a plan (H, nu), from the state x.
+
+    rollout(x0, U) is the model: states (N, H, nx) for N candidate plans U (N, H, nu).
+    step_cost(Q, U) returns the cost of every step, (N, H), from the angles Q and the commands U.
+    Draw N candidates around the plan, roll each one out in the model, add up its cost, and
+    return the average of the candidates, weighted by exp(-cost / eta) with the costs standardized.
+    Also returns the effective number of candidates, 1 / sum(w^2).
+    """
+    H, nu = plan.shape
+    eps = plan_noise(rng, N, H, nu, sigma, shape)
+    eps[0] = 0                                                     # candidate 0 is the plan itself
+    U = np.clip(plan[None] + eps * (hi - lo) / 2, lo, hi)
+    Q = rollout(np.tile(x, (N, 1)), U)[:, :, :nu]
+    c = step_cost(Q, U).sum(1) + smooth * (np.diff(U, axis=1) ** 2).sum((1, 2))
+    z = (c - c.min()) / (c.std() + 1e-12)
+    w = np.exp(-z / eta)
+    w /= w.sum()
+    return (w[:, None, None] * U).sum(0), float(1.0 / np.sum(w ** 2))
+# --- [MPPIPolicy]
+class MPPIPolicy:
+    """A controller of the shape `policy(obs) -> action` that plans with a model.
+
+    Every k steps it improves its plan with `updates` MPPI updates from the observed state,
+    commits to it, and then sends the next k commands of that plan one by one.
+    k = 1 is receding-horizon control: replan at every step, send only the first command.
+    """
+    def __init__(self, rollout, step_cost, first_command, lo, hi, seed=0, N=256, H=20,
+                 shape="shared", sigma=0.1, eta=0.1, k=1, updates=1):
+        self.rollout, self.step_cost, self.lo, self.hi = rollout, step_cost, lo, hi
+        self.N, self.H, self.shape, self.sigma, self.eta, self.k, self.updates = N, H, shape, sigma, eta, k, updates
+        self.rng = np.random.default_rng(seed)
+        self.plan = np.tile(first_command, (H, 1))                 # start by planning to hold the first command
+        self.t, self.t_plan, self.committed, self.seconds = 0, 0, None, []
+
+    def __call__(self, obs):
+        if self.t % self.k == 0:                                   # time to replan
+            t0 = time.perf_counter()
+            for _ in range(self.updates):
+                self.plan, self.n_eff = mppi_step(self.rollout, self.step_cost, obs, self.plan, self.rng, self.lo, self.hi,
+                                                  N=self.N, sigma=self.sigma, eta=self.eta, shape=self.shape)
+            self.seconds.append((time.perf_counter() - t0) / self.updates)
+            self.committed, self.t_plan = self.plan.copy(), self.t
+            # the next plan starts from this one, moved k steps earlier; its end repeats the last command
+            self.plan = np.vstack([self.plan[self.k:], np.tile(self.plan[-1], (min(self.k, self.H), 1))])[:self.H]
+        u = self.committed[min(self.t - self.t_plan, self.H - 1)]
+        self.t += 1
+        return u
+
+# --- [plan_audit]
+def plan_audit(arm, rollout, step_cost, x, plan, T_C=0.02):
+    """The cost of one plan twice: as the model predicts it, and as the arm delivers it (open loop, from state x)."""
+    nu = arm.nu
+    said = float(step_cost(rollout(x[None], plan[None])[:, :, :nu], plan[None]).sum())
+    sim = ArmSim(arm, x[:nu], x[nu:], T_C=T_C)
+    q = []
+    for u in plan:
+        sim.send(u); q.append(sim.observe()[:nu])
+    return said, float(step_cost(np.array(q)[None], plan[None]).sum())
+
+# --- [control_loop]
+def control_loop(sim, policy, step_cost, steps, T_C=0.02, audit_every=0):
+    """Read the observation, compute, send the command; `steps` times.
+
+    Returns the cost actually paid (the step costs times T_C, added up), the angles visited,
+    and, if audit_every > 0 and the policy plans, audits of its plan every `audit_every` steps.
+    """
+    nu = sim.arm.nu
+    cost, Q, audits = 0.0, [], []
+    for t in range(steps):
+        obs = sim.observe()
+        Q.append(obs[:nu].copy())
+        u = policy(obs)
+        if audit_every and t % audit_every == 0 and getattr(policy, "t_plan", None) == t:
+            audits.append(plan_audit(sim.arm, policy.rollout, step_cost, obs, policy.committed, T_C=T_C))
+        sim.send(u)
+        cost += float(step_cost(sim.observe()[:nu][None, None], np.asarray(u)[None, None])[0, 0]) * T_C
+    Q.append(sim.observe()[:nu].copy())
+    return dict(cost=cost, Q=np.array(Q), audits=np.array(audits))
 # --- [end]
