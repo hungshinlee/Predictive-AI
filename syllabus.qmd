@@ -14,7 +14,7 @@ subtitle: "Course setup, structure, and the forecast ledger"
 | Prerequisites | None required; linear algebra, probability and Python are soft expectations |
 | Format | 14 weeks × 3 hours: 13 lectures and one hands-on lab (W2). The midterm and final periods have no class; they are set aside for writing the report and the paper. An optional lab project runs alongside |
 | Language | Lectures in Mandarin, slides in English |
-| Demos | Run live in class on the lecturer's machine |
+| Demos | Run live in class on the lecturer's machine, at most one in each half of a lecture; other results are shown as figures computed before class |
 | Hands-on exercises | Optional, in four platform layers (see [Resources](resources.qmd)); they are **not graded**; any bonus is announced in class |
 | Project hardware | Planned around a single 16 GB CUDA GPU that you provide yourself — a planning baseline, not a cap. Most projects in this course can be done on a CPU: classical models, Kalman filters, conformal prediction, inference with small foundation models |
 | Assessment | Midterm report (40%), final paper (60%) |
