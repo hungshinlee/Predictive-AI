@@ -149,7 +149,7 @@ Why 1 p10–p22 · why 2 p30–p39 · half-time p40 · why 3 p41–p56 · votes 
 bold: a vector · italic: a scalar · $\epsilon$ is noise, $\varepsilon$ a tolerance · $H$ counts steps
 :::
 
-# Why 1: it has sensors — why does it still have to predict? {.section-title}
+# Why 1: It has sensors. Why does it still have to predict? {.section-title}
 
 ## The arm's version of clapping late: the reading is already old
 
@@ -317,7 +317,7 @@ $$y_{t+h} - \hat{y}_{t+h\mid t} \;=\; \tfrac{1}{2}\,a_{\text{acc}}\,\Delta t^2\,
 :::
 
 ::: {.fragment}
-| $a_{\text{acc}}$ = 3.49 rad/s² (RMS), $\Delta t$ = 20 ms, $h$ = 5 | formula | measured |
+| $a_{\text{acc}} = 3.49$ rad/s$^2$ (RMS), $\Delta t = 20$ ms, $h = 5$ | formula | measured |
 |:---|---:|---:|
 | error of the command (rad) | 0.0209 | 0.0209 |
 
@@ -341,7 +341,7 @@ $$\big((1+h)^2 + h^2\big)\,\sigma_n^2$$
 :::
 
 ::: {.fragment}
-Both faces at once, $h$ = 5, $\sigma_n$ = 0.01 rad: $\sqrt{0.0209^2 + (7.81 \times 0.01)^2} = 0.081$ rad. Measured: 0.080.
+Both faces at once, $h = 5$, $\sigma_n = 0.01$ rad: $\sqrt{0.0209^2 + (7.81 \times 0.01)^2} = 0.081$ rad. Measured: 0.080.
 
 ::: {.claim}
 Push farther and the **bias** grows; difference two readings and the **noise** grows. This trade-off is why W4 needs a filter.
@@ -453,7 +453,7 @@ One test: **at the moment the forecast is made, is this value already fixed?** I
 Parts and conditions · teleoperation: a person drives the arm while it is recorded
 :::
 
-# Why 2: why is an error figure unreadable until it sits beside a naive forecast — and which one? {.section-title}
+# Why 2: Why read an error figure beside a naive forecast — which one? {.section-title}
 
 ## At a glance: forecast without learning anything (naive baselines)
 
@@ -487,7 +487,7 @@ Why 2 · a made-up signal · what FPP3 calls the naive method is persistence her
 | constant velocity | $y_t + h\,(y_t - y_{t-1})$ | the last slope continues | a joint in motion, a pedestrian |
 | seasonal naive | $y_{t+h-m\lceil h/m\rceil}$ | the last cycle repeats; $m$ steps per cycle | a repetitive task |
 | drift | $y_t + h\,\dfrac{y_t - y_1}{t-1}$ | the average slope continues | motor temperature, battery voltage |
-| long-run mean | $\bar{y}$, from data before $t$ only | the present does not matter | far ahead |
+| long-run mean | $\bar{y}$, from data before $t$ only | the present does not matter | a signal that stays within a range |
 | commands already sent | the command, shifted by its lead over the report | the arm does what it was told | robots only; here, up to 4 frames |
 
 ::: {.footer}
@@ -501,10 +501,7 @@ $$\text{skill} \;=\; 1 - \frac{\mathcal{L}_{\text{model}}}{\mathcal{L}_{\text{na
 - $\mathcal{L}$ is a loss. In this course's tables it is the **RMSE** (root-mean-square error) unless a table says otherwise
 - Same loss, same forecast origins, same lead $h$ for both
 - skill = 1: perfect · skill = 0: no better than the naive forecast · **skill < 0: worse than a rule with nothing to train**
-
-::: {.claim}
-A skill score is only as honest as the naive forecast in its denominator.
-:::
+- Worked once: a model at 0.21 against a naive forecast at 2.09 has skill $1 - 0.21/2.09 = 0.90$
 
 ::: {.footer}
 Why 2 · FPP3 §5.9 · a forecast origin is the time $t$ a forecast is made from
@@ -527,7 +524,7 @@ The real arm, one step (33 ms) ahead. A forecaster beats persistence by more tha
 | constant velocity | 0.34 | **0.84** | 0 |
 | a fitted model, given the command | 0.21 | 0.90 | **0.40** |
 
-- The model's own contribution is the **0.40**: what it adds on top of the strongest rule that learns nothing
+- The model's own contribution is the **0.40**. **A skill score is only as honest as the naive forecast in its denominator**
 :::
 
 ::: {.footer}
@@ -553,7 +550,7 @@ Why 2 · both axes are logarithmic · drift is left out: within 14% of persisten
 | where | the naive forecast | what the tables show |
 |:---|:---|:---|
 | Monthly business series: 1,045 series from the M3 competition, one step ahead (Makridakis et al. 2018) | Naive 2, a seasonally adjusted random walk: 8.59 in sMAPE (symmetric mean absolute percentage error) | Of ten machine-learning methods, only two beat it (8.39 and 8.17). All seven statistical methods (7.19–7.41) beat every one of the ten |
-| Pedestrian paths: ETH/UCY, 3.2 s seen, 4.8 s forecast (Schöller et al. 2020) | constant velocity: 0.39 m average displacement error | The learned models compared without sampling: 0.44, 0.45 and 0.99 m |
+| Pedestrian paths: ETH/UCY, 3.2 s seen, 4.8 s forecast (Schöller et al. 2020) | constant velocity: 0.39 m average displacement error | Every learned model compared without sampling is behind it: 0.44 to 0.99 m |
 | Human motion: Human3.6M, 80–400 ms (Martinez et al. 2017) | repeat the last pose ("zero-velocity") | It beats three earlier recurrent networks in all sixteen cells of the table; walking at 80 ms: 0.39 against 0.77–0.93 |
 :::
 
@@ -576,7 +573,7 @@ The lesson is narrower, and it lasts longer: **a result without the strongest na
 Advanced · Schöller et al. 2020, Table I · Martinez et al. 2017, Table 2 (Average)
 :::
 
-## Not beating persistence can be the series, not the model
+## A model that cannot beat persistence: is the model to blame?
 
 - Sample densely and look one step ahead: the series has barely moved. **Nothing** can beat "the same as now" by much
 - For one standard kind of series this ceiling has a formula. At one step ahead, with neighbouring readings 99% alike, the **best possible** forecast is better than persistence by 0.25%
@@ -601,7 +598,7 @@ So far: **the reading is old, so the robot predicts; and a forecast is judged ag
 p7's picture · first half p10–p39 · second half p41–p67
 :::
 
-# Why 3: why can no forecaster see arbitrarily far ahead? {.section-title}
+# Why 3: Why can no forecaster see arbitrarily far ahead? {.section-title}
 
 ## Vote: “forecast $9\times$ farther and the error grows about $9\times$”
 
@@ -683,27 +680,27 @@ $$e(h)^2 \;=\; h^2\,(c-\hat{c})^2 \;+\; h\,\sigma^2$$
 Advanced · the one fact used: independent noises add in variance
 :::
 
-## Vote: “at 3 s ahead, persistence is still the one to beat”
+## Vote: “at 3 s ahead, persistence still beats the mean”
 
 ::: {.ask}
-The real arm, 3 seconds ahead. Of the forecasts that learn nothing, is persistence the strongest? — **1** true · **2** false · **3** it depends
+The real arm, 3 seconds ahead: “the same as now” against “the average so far”. Decide first — **1** true · **2** false · **3** it depends
 :::
 
 ::: {.claim .warn .fragment}
-**False.** At 3 s the mean of what has been seen so far is the one to beat. It ignores where the arm is now — and wins.
+**False.** At 3 s the mean of what has been seen so far wins, 81 against 100. It ignores where the arm is now.
 :::
 
 ::: {.fragment}
 | a real SO-101, joint 0, RMSE | 1 s | 2 s | 3 s | 5 s |
 |:---|---:|---:|---:|---:|
-| persistence | **55.5** | 88.7 | 100.0 | 95.2 |
+| persistence | 55.5 | 88.7 | 100.0 | 95.2 |
 | the mean so far | 70.6 | **79.5** | **81.1** | **61.8** |
-| constant velocity | 52.9 | 139 | 220 | 294 |
+| constant velocity | **52.9** | 139 | 220 | 294 |
 
 :::
 
 ::: {.footer}
-Why 3 · last 10 of 50 episodes, dataset units; an episode lasts about 7.7 s · w01-data.json
+Why 3 · bold: the lowest in each column · an episode lasts about 7.7 s · w01-data.json
 :::
 
 ## The real arm, out to five seconds: the error stops growing
@@ -765,7 +762,7 @@ An unstable system multiplies a small initial error $e_0$ by the same factor at 
 $$e(h) \;=\; e_0\,e^{\lambda h} \qquad\Longrightarrow\qquad h^\ast \;=\; \frac{1}{\lambda}\,\ln\frac{\varepsilon}{e_0}$$
 
 ::: {.fragment}
-| $\lambda$ = 0.1 per step, tolerance $\varepsilon$ = 1 | $e_0$ = 0.01 | $e_0$ = 0.001 | $e_0$ = 0.0001 |
+| $\lambda = 0.1$ per step, tolerance $\varepsilon = 1$ | $e_0 = 0.01$ | $e_0 = 0.001$ | $e_0 = 0.0001$ |
 |:---|---:|---:|---:|
 | usable horizon $h^\ast$ (steps) | 46 | 69 | 92 |
 
@@ -814,7 +811,7 @@ A better sensor appears in only one row — and there, under a logarithm.
 :::
 
 ::: {.footer}
-Why 3 · rows 1 and 4: p48, p50 [Advanced] · formulas so far, not measurements: Demo 2 is next
+Why 3 · $\gamma_0$: the variance of the series · $e_0$: the starting error · $\lambda$: its growth rate · p48, p50
 :::
 
 ## Before Demo 2: three signals, three shapes
@@ -824,7 +821,7 @@ Why 3 · rows 1 and 4: p48, p50 [Advanced] · formulas so far, not measurements:
 |:---|:-----------------|
 | **Why** | The four shapes so far came from formulas and from one real arm. Here are three more signals, each meant to show one shape. |
 | **What runs** | Two curves of $e(h)$ computed before class: a joint repeating a task, and a motor warming up (simulated). One runs live: a double pendulum in MuJoCo, started twice from almost the same position. |
-| **Expect** | The repeating joint: seasonal naive stays near the floor. The motor: the error bends and levels off. The pendulum: on a logarithmic axis, the gap between the two runs climbs along a straight line. Its slope is $\lambda$. |
+| **Expect** | The repeating joint: seasonal naive stays near the floor. The motor: its warm-up looks like a straight line, then the temperature levels off; a straight-line forecast does not, and its error keeps climbing. The pendulum: on a logarithmic axis, the gap between the two runs climbs along a straight line. Its slope is $\lambda$. |
 :::
 
 ::: {.footer}
@@ -945,7 +942,7 @@ The ledger · lerobot/svla_so101_pickplace · dataset units · w01-data.json
 The ledger · cell 7, simulated: at 100 ms of delay, 40 ms too far: 0.029 → 0.042 rad
 :::
 
-## When “in time” fails, forecast a whole chunk {.advanced}
+## Slower than the control period: is the forecaster unusable? {.advanced}
 
 - A large model may need longer than one control period for a single forecast: $T_f > T_c$
 - Then forecast a **whole stretch of actions** at once (an *action chunk*), and compute the next stretch while this one executes
@@ -1018,7 +1015,7 @@ Pick one. Tell the person next to you why, in your own words, without a formula.
 | why? | in one breath |
 |:----------------|:-------------------------|
 | **1** · It has sensors. Why does it still have to predict? | [What it reads is the past; what it commands acts in the future. Left alone, it lags by speed times delay (p12, p13, p19).]{.fragment fragment-index=1} |
-| **2** · Why is an error figure unreadable without a naive forecast — and which one? | [What the series gives away free is not the model's doing. Compare with the cheapest, strongest guess; which one that is changes with the signal and the lead (p35, p36, p47).]{.fragment fragment-index=2} |
+| **2** · Why read an error figure beside a naive forecast — which one? | [What the series gives away free is not the model's doing. Compare with the cheapest, strongest guess; which one that is changes with the signal and the lead (p35, p36, p47).]{.fragment fragment-index=2} |
 | **3** · Why can no forecaster see arbitrarily far ahead? | [Every step adds a little error, and errors pile up. Past some lead a forecast is no better than the average. That lead is set by the signal and by what its user can tolerate, not by the size of the model (p42, p47, p52).]{.fragment fragment-index=3} |
 :::
 
