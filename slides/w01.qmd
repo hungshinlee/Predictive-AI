@@ -1,0 +1,1115 @@
+---
+# 此檔由 bin/publish_slides.py 從投影片正本產生（中文講稿區塊已剝除），請勿直接編輯。正本在 private repo 的 <course>/slides/。
+title: "Anatomy of a Forecast: Why a Robot Must Predict"
+subtitle: "Predictive AI · Week 1"
+author: "Hung-Shin Lee"
+lang: en
+format:
+  revealjs:
+    theme: [default, theme.scss]
+    slide-number: c/t
+    show-slide-number: all
+    # 目標顯示尺寸：1280×800（16:10），四門課相同。
+    width: 1280
+    height: 800
+    margin: 0.04
+    center: false
+    progress: true
+    transition: none
+    navigation-mode: linear
+    incremental: false
+    # inline SVG 的 fragment：?print-pdf 時整張印在一頁
+    pdf-separate-fragments: false
+    chalkboard:
+      buttons: true
+    html-math-method:
+      method: katex
+      url: "https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/"
+    # 講稿（notes 區塊）裡的數學只輸出 MathML（照 nlp_llm/slides/w01.qmd，2026-09-16 起）。
+    include-after-body:
+      - text: |
+          <script>
+          (function () {
+            var items = [];
+            document.querySelectorAll('aside.notes .math').forEach(function (el) {
+              items.push({ el: el, tex: el.textContent, display: el.classList.contains('display') });
+              el.classList.remove('math');
+              el.classList.add('notes-math');
+            });
+            document.addEventListener('DOMContentLoaded', function () {
+              items.forEach(function (it) {
+                katex.render(it.tex, it.el, { displayMode: it.display, output: 'mathml', throwOnError: false });
+              });
+            });
+          })();
+          </script>
+---
+
+## Clap along with the beat. Did you wait for the sound?
+
+::: {.ask}
+Hands ready. Clap **on** every click, all together. Keep going until the track ends.
+:::
+
+<audio controls preload="auto">
+  <source src="assets/w01/clap-track.m4a" type="audio/mp4">
+</audio>
+
+{{< include assets/w01/clap-beat.inline.qmd >}}
+
+::: {.footer}
+The clicks are synthesised by a script · one click every 0.5 s
+:::
+
+## Count it: how late, and how scattered?
+
+{{< include assets/w01/clap-count.inline.qmd >}}
+
+::: {.ask}
+Counting to beat 32 instead of beat 8: how many times more scattered — **2×**, **4×**, or something else?
+:::
+
+::: {.footer}
+Made up: 0.2 s to react; per beat, 0.02 s of jitter and 0.01 s of tempo error · clap-data.json
+:::
+
+## Swap the words: the clapping room becomes a robot arm
+
+| in the room | on a robot | its name today |
+|:---|:---|:---|
+| the click you hear | what a sensor reports | the **reading** $y_t$ |
+| 0.2 s from hearing to clapping | from sensing to acting | the **delay** $T_d$ |
+| "next beat = last beat + last gap" | the cheapest guess about what comes next | a **naive forecast** |
+| beats counted in silence, $N$ | how many steps ahead | the **lead** $h$ |
+| how scattered the room is, in seconds | how wrong the forecast is at that lead | the **error** $e(h)$ |
+| "within 0.1 s still sounds together" | what the user of the forecast can tolerate | the tolerance $\varepsilon$ |
+| the last beat that still sounds together: beat 8 | how far ahead it can be trusted | the **usable horizon** $h^\ast$ |
+
+::: {.fragment}
+::: {.firstpic}
+**Think of it this way first:** a forecast is good if it beats "the same as last time". p36 and p47 correct this.
+:::
+
+**Where the room stops being like a robot:** the beat repeats exactly (p32) · you hear every clap you make (W4) · the robot also leads the clapping (p27)
+:::
+
+::: {.footer}
+One gap between beats is one sampling interval $\Delta t$ · the room's error is in seconds
+:::
+
+# A robot reads the past and acts in the future. What fills the gap? {.section-title}
+
+## Where we are: week 1 of 14
+
+![](assets/w01/course-map.svg){.nostretch width="100%"}
+
+## Today's route: two halves, six stops, three whys
+
+{{< include assets/w01/route.inline.qmd >}}
+
+::: {.small}
+Blue, numbered: the three whys you should be able to answer when you leave. Grey: know that it exists, and where to find it. A slide tagged [Advanced]{.advtag} goes one level deeper; none of the three whys depends on it.
+:::
+
+::: {.footer}
+Why 1 p10–p22 · why 2 p30–p39 · half-time p40 · why 3 p41–p56 · votes p12, p26, p35, p42, p46
+:::
+
+## What you should be able to say by the end of today
+
+**The three whys**
+
+1. Why a robot with sensors still has to predict: what differs between the reading in its hands and the moment its command takes effect
+2. Why an error figure cannot be read until it sits beside a naive forecast, and **which** naive forecast
+3. Why no forecast sees arbitrarily far: how the error can grow with the lead $h$, and what sets the usable horizon $h^\ast$
+
+**Things to know about, and where to find them**
+
+4. The seven cells of the **forecast ledger**, and its two inequalities: *in time* and *far enough*
+5. What role the robot's own commands play in a forecast, and when using the `action` column is leakage
+6. How forecasting differs from regression and from generation; five questions for any forecasting result
+7. Four shapes of $e(h)$, derived step by step [Advanced]{.advtag}
+
+## Notation for today
+
+| | |
+|:---|:---|
+| $t$ · $\Delta t$ | the time index · the sampling interval, in seconds |
+| $y_t$ · $\hat{y}_{t+h\mid t}$ | a sensor **reading** · the **forecast** of $y_{t+h}$ made at time $t$ |
+| $L$ · $H$ · $h$ | readings looked back on · the **horizon**, steps forecast in one go · the **lead**, one of those steps, $1 \le h \le H$ |
+| $\mathbf{u}_t$ | the robot's **command** (its action); the reinforcement-learning literature writes $\mathbf{a}_t$ |
+| $T_d$ · $T_c$ · $T_f$ | the **delay** from sensing to acting · the control period · the time one forecast takes to compute |
+| $e(h)$ · $\varepsilon$ · $h^\ast$ | the **error** at lead $h$ · the error its user can tolerate · the **usable horizon** |
+| $v$ · $a_{\text{acc}}$ · $\sigma_n$ | the target's speed · its acceleration · the noise in one reading |
+| $\phi$ · $\epsilon_t$, $\sigma$ · $c$ | an autoregressive coefficient · white noise and its size · a drift per step [Advanced]{.advtag} |
+
+: {tbl-colwidths="[24,76]"}
+
+::: {.footer}
+bold: a vector · italic: a scalar · $\epsilon$ is noise, $\varepsilon$ a tolerance · $H$ counts steps
+:::
+
+# Why 1: it has sensors — why does it still have to predict? {.section-title}
+
+## The arm's version of clapping late: the reading is already old
+
+{{< include assets/w01/stale.inline.qmd >}}
+
+- A target moves along a track. The arm has to keep pointing at it
+- The controller only ever holds a reading that is $T_d$ old: sensing, computing and acting all take time
+- "Hear it, then clap" was 0.2 s late on every beat. This is the same mistake, made by an arm
+
+::: {.footer}
+Why 1 · the set-up of Demo 1 (p16) · no sensor noise anywhere on this slide
+:::
+
+## Vote: “twice the speed, twice the tracking error”
+
+::: {.ask}
+Same delay, the target moves twice as fast. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .ok .fragment}
+**True.** The arm is always aiming at where the target was. How far the target has moved since then is its speed times the delay.
+:::
+
+::: {.fragment}
+| no prediction, no sensor noise | tracking error (rad, RMS) | ratio |
+|:---|---:|---:|
+| delay 100 ms, target at 0.56 rad/s | 0.063 | |
+| delay 100 ms, target at **1.11** rad/s | 0.126 | **2.0×** |
+| delay **200** ms, target at 1.11 rad/s | 0.233 | 1.9× |
+| no delay, target at 1.11 rad/s | 0.015 | |
+
+:::
+
+::: {.footer}
+Why 1 · simulated SO-101, base joint, run before class · RMS: root mean square · w01-data.json
+:::
+
+## What the numbers say: speed times delay
+
+{{< include assets/w01/vtd.inline.qmd >}}
+
+::: {.fragment fragment-index=2}
+::: {.claim}
+Without prediction, the tracking error is about $v\,T_d$. **A better sensor does not help: what is missing is time.**
+:::
+:::
+
+::: {.footer}
+Why 1 · same runs as p12 · the dashed lines use the target's RMS speed; nothing is fitted
+:::
+
+## Before Demo 1: what does a delay alone do?
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **Why** | The table on p12 was computed before class. Here the same arm runs live, so you can see the lag and not only its number. |
+| **What runs** | A simulated SO-101 keeps its base joint pointed at a target that swings back and forth. Three knobs — delay, target speed, reading noise — and one switch: no prediction, or constant velocity. |
+| **Watch for** | First half: how the gap between arm and target changes as each knob turns. Second half: what the switch does, and whether it always helps. |
+:::
+
+::: {.footer}
+Demo 1 · code: `demos/w01_d1_delay_tracking` (not built yet) · MuJoCo on a laptop CPU
+:::
+
+## Demo 1: how it runs
+
+{{< include assets/w01/demo1-flow.inline.qmd >}}
+
+::: {.footer}
+Demo 1 · `demos/w01_d1_delay_tracking` (not built yet) · drawn from the specification
+:::
+
+## Live, first half: no prediction — turn the delay up, then the speed
+
+::: {.ask}
+Before each knob turns: will the gap grow, shrink, or stay?
+:::
+
+::: {.fragment}
+| | delay 0 | 40 ms | 100 ms | 200 ms |
+|:---|---:|---:|---:|---:|
+| target slow: tracking error (rad) | … | … | … | … |
+| target fast: tracking error (rad) | … | … | … | … |
+| speed × delay (rad) | … | … | … | … |
+
+:::
+
+::: {.footer}
+Demo 1, first half · not built yet: the table is filled in from the rehearsal
+:::
+
+## Live, second half: push the reading forward
+
+::: {.ask}
+Switch on constant velocity, pushed ahead by exactly the delay. Then switch on the reading noise. Does predicting always help?
+:::
+
+::: {.fragment}
+| delay 100 ms | no prediction | constant velocity |
+|:---|---:|---:|
+| target fast, no noise: tracking error (rad) | … | … |
+| target slow, no noise | … | … |
+| target slow, reading noise 0.01 rad | … | … |
+
+:::
+
+::: {.footer}
+Demo 1, second half · not built yet: the table is filled in from the rehearsal
+:::
+
+## After compensation: what is left, and when it backfires
+
+{{< include assets/w01/comp.inline.qmd >}}
+
+::: {.fragment fragment-index=2}
+- What is left grows with the target's **acceleration**, and with the square of the delay: about $\tfrac{1}{2}\,a_{\text{acc}}\,T_d^2$
+- It backfires when the readings are noisy and the gap is small. Slow target, 40 ms delay, noise 0.01 rad: the command's error goes from 0.024 **up** to 0.035 rad
+:::
+
+::: {.footer}
+Why 1 · plot: target at 1.11 rad/s · noisy case: target at 0.56 rad/s · w01-data.json
+:::
+
+## The loop, with a predictor in it
+
+{{< include assets/w01/loop.inline.qmd >}}
+
+::: {.fragment fragment-index=2}
+::: {.claim}
+The predictor is fed two things: **old readings**, and **the commands already sent** that have not taken effect yet.
+:::
+:::
+
+::: {.footer}
+Why 1 · this week's architecture: delay compensation · there is nothing to train this week
+:::
+
+## The same idea has two older names {.advanced}
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **Forward model** (motor control) | A model that uses the **current state and the motor command** to predict the next state. The brain is thought to run one to get ahead of its own slow sensors. |
+| **Smith predictor** (control engineering) | Split the process into a part without delay and the delay itself. Build an output that runs ahead from the first part, and close the feedback loop on that. |
+:::
+
+- Both take the **command** as an input: half of the future a robot has to predict is the half it decides itself
+- Ordinary time-series forecasting rarely has this term. When it does, it is called a *known future covariate* — a holiday already on the calendar (W8)
+
+::: {.footer}
+Miall & Wolpert 1996 · Normey-Rico et al. 2022, a review of the Smith predictor · FPP3 §1.1
+:::
+
+## Constant velocity, face one: the bias {.advanced}
+
+Write the forecast with the last two readings:
+
+$$\hat{y}_{t+h\mid t} \;=\; y_t + h\,(y_t - y_{t-1}) \;=\; (1+h)\,y_t - h\,y_{t-1}$$
+
+::: {.fragment}
+Let the target accelerate steadily: $y_{t+k} = y_t + v\,k\,\Delta t + \tfrac{1}{2}\,a_{\text{acc}}\,(k\,\Delta t)^2$. Put $k = h$ and $k = -1$ into the line above:
+
+$$y_{t+h} - \hat{y}_{t+h\mid t} \;=\; \tfrac{1}{2}\,a_{\text{acc}}\,\Delta t^2\,h\,(h+1)$$
+:::
+
+::: {.fragment}
+| $a_{\text{acc}}$ = 3.49 rad/s² (RMS), $\Delta t$ = 20 ms, $h$ = 5 | formula | measured |
+|:---|---:|---:|
+| error of the command (rad) | 0.0209 | 0.0209 |
+
+:::
+
+::: {.footer}
+Advanced · the speed $v$ cancels: no error for a target that does not accelerate · w01-data.json
+:::
+
+## Constant velocity, face two: the noise {.advanced}
+
+Each reading carries independent noise of size $\sigma_n$. The forecast is $(1+h)\,y_t - h\,y_{t-1}$, so its noise has variance
+
+$$\big((1+h)^2 + h^2\big)\,\sigma_n^2$$
+
+::: {.fragment}
+| lead $h$ | 1 | 2 | 5 | 10 |
+|:---|---:|---:|---:|---:|
+| the forecast is noisier than one reading by | 2.2× | 3.6× | **7.8×** | 14.9× |
+
+:::
+
+::: {.fragment}
+Both faces at once, $h$ = 5, $\sigma_n$ = 0.01 rad: $\sqrt{0.0209^2 + (7.81 \times 0.01)^2} = 0.081$ rad. Measured: 0.080.
+
+::: {.claim}
+Push farther and the **bias** grows; difference two readings and the **noise** grows. This trade-off is why W4 needs a filter.
+:::
+:::
+
+::: {.footer}
+Advanced · independent noises add in variance · w01-data.json
+:::
+
+# What is a forecast made of, and what may it be given? {.section-title}
+
+## The parts of a forecast
+
+{{< include assets/w01/parts.inline.qmd >}}
+
+::: {.fragment fragment-index=2}
+::: {.firstpic}
+**Think of it this way first:** a forecast is one number. p66 corrects this.
+:::
+:::
+
+::: {.footer}
+Parts and conditions · the curve is a sketch
+:::
+
+## Written out: a forecast summarises one conditional distribution
+
+$$p\big(\,\mathbf{y}_{t+1:t+H} \;\big|\; \mathbf{y}_{t-L+1:t},\;\; \mathbf{u}_{t:t+H-1}\,\big)$$
+
+| piece | what it is | what else it can be |
+|:---|:---|:---|
+| $\mathbf{y}_{t+1:t+H}$, left of the bar | **what is forecast**: the next $H$ readings | a hidden state $\mathbf{x}$, someone else's path, the probability of a failure |
+| $\mathbf{y}_{t-L+1:t}$ | **the past it sees**: the last $L$ readings | more sensors, more history |
+| $\mathbf{u}_{t:t+H-1}$ | **inputs known ahead**: the robot's next $H$ commands | nothing at all, for most time series |
+| the summary handed over | a point $\hat{\mathbf{y}}_{t+h\mid t}$ | quantiles, a distribution, a set, or samples |
+
+::: {.footer}
+Parts and conditions · Generative AI, the sister course, hands over **samples** instead
+:::
+
+## Vote: “knowing its next commands helps a 300 ms forecast more than $10\times$”
+
+::: {.ask}
+A real arm; forecast the joint 300 ms ahead. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .ok .fragment}
+**True:** 23×. The same model, on the same recording; the only change is whether it is told the commands that come next.
+:::
+
+::: {.fragment}
+| a real SO-101, joint 0, RMSE in dataset units | 33 ms ahead | 300 ms ahead |
+|:---|---:|---:|
+| a fitted model, told the commands that come next | 0.21 | **0.45** |
+| the same model, commands frozen at the last one sent | 0.21 | **10.4** |
+
+- At 33 ms the two agree: one step ahead needs only the command it already has
+- The joint's whole range is about −100 to 100, so 10.4 is one twentieth of it; 0.45 is one part in four hundred
+:::
+
+::: {.footer}
+A public recording: lerobot/svla_so101_pickplace · RMSE: root-mean-square error · w01-data.json
+:::
+
+## Known future inputs: the robot is the one leading the clap
+
+- Whoever **leads** the clapping is never surprised when the tempo speeds up. Everyone following is
+- A robot is the leader of its own motion: the commands it has queued are part of the future, and it already holds them
+- So a robot's forecast almost always carries the condition $\mathbf{u}$. A forecast of the weather, or of sales, almost never does
+
+::: {.claim}
+Whether the forecaster is **inside the loop** is the largest difference between a robot's forecasts and ordinary time-series forecasting. Every week points at it.
+:::
+
+::: {.footer}
+Parts and conditions · elsewhere this term is a *known future covariate* (W8)
+:::
+
+## A real arm: the command runs ahead of the report
+
+{{< include assets/w01/trace.inline.qmd >}}
+
+::: {.fragment fragment-index=1}
+::: {.claim}
+For 133 ms, the arm's next move is already decided. **Commands sent but not yet in effect are the cheapest forecast a robot has.**
+:::
+:::
+
+::: {.footer}
+`action` is the command, `observation.state` the report · all six joints lead by 4 frames
+:::
+
+## The same column can be leakage
+
+::: {.wrap1}
+| what is put in the condition | known ahead? | why |
+|:----------------------|:------|:----------------------|
+| actions the policy has **already queued** for execution | **yes** | the robot decided them, and will not change them |
+| the `action` column of a **teleoperated demonstration** | **no** | that is where the human's hand goes next; at deployment it does not exist |
+| actions still being planned | **no** | this very forecast may change them |
+:::
+
+::: {.claim .warn}
+One test: **at the moment the forecast is made, is this value already fixed?** If not, using it is leakage — and the 0.45 turns back into 10.4.
+:::
+
+::: {.footer}
+Parts and conditions · teleoperation: a person drives the arm while it is recorded
+:::
+
+# Why 2: why is an error figure unreadable until it sits beside a naive forecast — and which one? {.section-title}
+
+## At a glance: forecast without learning anything (naive baselines)
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **The question** | Someone reports "our model's error is 0.21". Is that good? |
+| **The idea** | Before any model, run the cheapest guesses there are: each one extends the series by a rule with nothing to train. Whatever they already get right is not the model's doing. |
+| **What it adds** | A yardstick that comes from the series itself. Every method in this course has to beat it first. |
+| **What it leaves open** | There are several cheap guesses. Which one is the yardstick? p32–p36, and again at p47 |
+| **Its name** | *Naive baselines*, or simple forecasting methods: mean, naive, seasonal naive and drift in FPP3 §5.2. Robotics adds constant velocity. |
+:::
+
+::: {.footer}
+Why 2 · FPP3: Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed.
+:::
+
+## Five ways to extend a curve without learning anything
+
+{{< include assets/w01/naive.inline.qmd >}}
+
+::: {.footer}
+Why 2 · a made-up signal · what FPP3 calls the naive method is persistence here
+:::
+
+## The five, written out — and a sixth that only robots have
+
+| naive forecast | $\hat{y}_{t+h\mid t}$ | what it assumes | where it fits |
+|:---|:---|:---|:---|
+| persistence | $y_t$ | nothing changes | slow signals, very short leads |
+| constant velocity | $y_t + h\,(y_t - y_{t-1})$ | the last slope continues | a joint in motion, a pedestrian |
+| seasonal naive | $y_{t+h-m\lceil h/m\rceil}$ | the last cycle repeats; $m$ steps per cycle | a repetitive task |
+| drift | $y_t + h\,\dfrac{y_t - y_1}{t-1}$ | the average slope continues | motor temperature, battery voltage |
+| long-run mean | $\bar{y}$, from data before $t$ only | the present does not matter | far ahead |
+| commands already sent | the command, shifted by its lead over the report | the arm does what it was told | robots only; here, up to 4 frames |
+
+::: {.footer}
+Why 2 · the slope, the cycle $m$ and the mean $\bar{y}$ use only data from before the forecast
+:::
+
+## Skill score: one number against a naive forecast
+
+$$\text{skill} \;=\; 1 - \frac{\mathcal{L}_{\text{model}}}{\mathcal{L}_{\text{naive}}}$$
+
+- $\mathcal{L}$ is a loss. In this course's tables it is the **RMSE** (root-mean-square error) unless a table says otherwise
+- Same loss, same forecast origins, same lead $h$ for both
+- skill = 1: perfect · skill = 0: no better than the naive forecast · **skill < 0: worse than a rule with nothing to train**
+
+::: {.claim}
+A skill score is only as honest as the naive forecast in its denominator.
+:::
+
+::: {.footer}
+Why 2 · FPP3 §5.9 · a forecast origin is the time $t$ a forecast is made from
+:::
+
+## Vote: “80% better than persistence means it learned the arm”
+
+::: {.ask}
+The real arm, one step (33 ms) ahead. A forecaster beats persistence by more than 80%. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .warn .fragment}
+**False.** Constant velocity beats persistence by 84% here — with two readings, and nothing learned.
+:::
+
+::: {.fragment}
+| a real SO-101, joint 0, 33 ms ahead | RMSE | skill against persistence | skill against constant velocity |
+|:---|---:|---:|---:|
+| persistence | 2.09 | 0 | |
+| constant velocity | 0.34 | **0.84** | 0 |
+| a fitted model, given the command | 0.21 | 0.90 | **0.40** |
+
+- The model's own contribution is the **0.40**: what it adds on top of the strongest rule that learns nothing
+:::
+
+::: {.footer}
+Why 2 · last 10 of 50 episodes, dataset units · w01-data.json
+:::
+
+## The real arm, out to one second: who is lowest?
+
+{{< include assets/w01/real-1s.inline.qmd >}}
+
+::: {.fragment fragment-index=3}
+- **This corrects p4:** beat the **strongest** naive forecast, not "the same as last time". Which one is strongest changes with the lead
+- At 100 ms the strongest is the commands already sent (0.36); the fitted model, at 0.40, **loses** to it
+:::
+
+::: {.footer}
+Why 2 · both axes are logarithmic · drift is left out: within 14% of persistence throughout
+:::
+
+## Three fields, the same lesson
+
+::: {.wrap1}
+| where | the naive forecast | what the tables show |
+|:---|:---|:---|
+| Monthly business series: 1,045 series from the M3 competition, one step ahead (Makridakis et al. 2018) | Naive 2, a seasonally adjusted random walk: 8.59 in sMAPE (symmetric mean absolute percentage error) | Of ten machine-learning methods, only two beat it (8.39 and 8.17). All seven statistical methods (7.19–7.41) beat every one of the ten |
+| Pedestrian paths: ETH/UCY, 3.2 s seen, 4.8 s forecast (Schöller et al. 2020) | constant velocity: 0.39 m average displacement error | The learned models compared without sampling: 0.44, 0.45 and 0.99 m |
+| Human motion: Human3.6M, 80–400 ms (Martinez et al. 2017) | repeat the last pose ("zero-velocity") | It beats three earlier recurrent networks in all sixteen cells of the table; walking at 80 ms: 0.39 against 0.77–0.93 |
+:::
+
+::: {.footer}
+Why 2 · Makridakis et al., Tables 5 and 7 · Schöller et al., Table I · Martinez et al., Table 1
+:::
+
+## What those three papers do not say {.advanced}
+
+- **They are about the models of their day.** None of the three claims that learned forecasters cannot win
+- **Pedestrians, by scene:** on ETH-Uni an LSTM is at 0.54 m against constant velocity's 0.58. Constant velocity wins on the five-scene average, not everywhere
+- **Pedestrians, with sampling:** draw 20 paths and keep the best, and constant velocity with noise on its heading averages 0.28 m against S-GAN's 0.32 — yet S-GAN wins three of the five scenes
+- **Human motion:** the paper's own model beats zero-velocity on the average over all actions: 0.36 against 0.42 at 80 ms
+
+::: {.claim}
+The lesson is narrower, and it lasts longer: **a result without the strongest naive forecast beside it cannot be read.**
+:::
+
+::: {.footer}
+Advanced · Schöller et al. 2020, Table I · Martinez et al. 2017, Table 2 (Average)
+:::
+
+## Not beating persistence can be the series, not the model
+
+- Sample densely and look one step ahead: the series has barely moved. **Nothing** can beat "the same as now" by much
+- For one standard kind of series this ceiling has a formula. At one step ahead, with neighbouring readings 99% alike, the **best possible** forecast is better than persistence by 0.25%
+
+::: {.claim}
+Failing to beat a naive forecast is common, and no disgrace. **Not comparing is the disgrace.** Often it says the lead was chosen too short.
+:::
+
+::: {.footer}
+Why 2 · the formula, $(1+\phi^h)/2$ with $\phi = 0.99$, $h = 1$, is derived on p49 [Advanced]
+:::
+
+## Half-time: three stops answered. Next, how far can a forecast see?
+
+![](assets/w01/half-time.svg){.nostretch width="100%"}
+
+::: {.claim}
+So far: **the reading is old, so the robot predicts; and a forecast is judged against the strongest rule that learns nothing.** From here: near the present, those rules are strong. What about far ahead?
+:::
+
+::: {.footer}
+p7's picture · first half p10–p39 · second half p41–p67
+:::
+
+# Why 3: why can no forecaster see arbitrarily far ahead? {.section-title}
+
+## Vote: “forecast $9\times$ farther and the error grows about $9\times$”
+
+::: {.ask}
+The real arm again: from 33 ms ahead to 300 ms ahead. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .fragment}
+**It depends — on the forecaster.** Same arm, same data, same two leads: 2×, 9× or 24×.
+:::
+
+::: {.fragment}
+| a real SO-101, joint 0, RMSE | 33 ms ahead | 300 ms ahead | grows by |
+|:---|---:|---:|---:|
+| a fitted model, told the commands that come next | 0.21 | 0.45 | **2.2×** |
+| persistence | 2.09 | 18.5 | **8.8×** |
+| constant velocity | 0.34 | 8.2 | **24×** |
+
+:::
+
+::: {.footer}
+Why 3 · last 10 of 50 episodes, dataset units · w01-data.json
+:::
+
+## Back to counting in silence: two kinds of error, two growth laws
+
+{{< include assets/w01/count-parts.inline.qmd >}}
+
+::: {.fragment fragment-index=3}
+::: {.firstpic}
+**Think of it this way first:** the farther ahead, the larger the error. p47 corrects this.
+:::
+:::
+
+::: {.footer}
+Why 3 · made up, as on p3: 0.02 s of jitter and 0.01 s of tempo error per beat · clap-data.json
+:::
+
+## The same two laws, as one formula
+
+A series that takes a random step each time, plus a steady drift $c$ per step. The forecaster uses $\hat{c}$ for the drift:
+
+$$e(h)^2 \;=\; \underbrace{h^2\,(c-\hat{c})^2}_{\text{the slope is wrong: grows as } h} \;+\; \underbrace{h\,\sigma^2}_{\text{random steps add up: grows as } \sqrt{h}}$$
+
+| counting in silence | the formula |
+|:---|:---|
+| beats counted, $N$ | the lead $h$ |
+| each beat wobbles by 0.02 s | $\sigma$, the size of one random step |
+| inner tempo off by 0.01 s a beat | $\lvert c - \hat{c}\rvert$, the error in the slope |
+| the two parts are equal at beat 4 | $h = \sigma^2 / (c-\hat{c})^2 = 0.02^2 / 0.01^2 = 4$ |
+
+::: {.footer}
+Why 3 · no drift error: a random walk, $e(h) = \sigma\sqrt{h}$, and persistence is the best there is
+:::
+
+## Where the two terms come from {.advanced}
+
+The series: $y_{t+1} = y_t + c + \epsilon_{t+1}$, with independent noise $\epsilon$ of variance $\sigma^2$.
+
+::: {.fragment}
+Apply it $h$ times. What actually happens, and what the forecaster says:
+
+$$y_{t+h} = y_t + h\,c + \sum_{j=1}^{h}\epsilon_{t+j} \qquad\qquad \hat{y}_{t+h\mid t} = y_t + h\,\hat{c}$$
+:::
+
+::: {.fragment}
+Subtract. The part of the error that is fixed, and the part that is random:
+
+$$y_{t+h} - \hat{y}_{t+h\mid t} \;=\; h\,(c-\hat{c}) \;+\; \sum_{j=1}^{h}\epsilon_{t+j}$$
+:::
+
+::: {.fragment}
+Square and average. The cross term averages to zero; independent noises add in variance:
+
+$$e(h)^2 \;=\; h^2\,(c-\hat{c})^2 \;+\; h\,\sigma^2$$
+:::
+
+::: {.footer}
+Advanced · the one fact used: independent noises add in variance
+:::
+
+## Vote: “at 3 s ahead, persistence is still the one to beat”
+
+::: {.ask}
+The real arm, 3 seconds ahead. Of the forecasts that learn nothing, is persistence the strongest? — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .warn .fragment}
+**False.** At 3 s the mean of what has been seen so far is the one to beat. It ignores where the arm is now — and wins.
+:::
+
+::: {.fragment}
+| a real SO-101, joint 0, RMSE | 1 s | 2 s | 3 s | 5 s |
+|:---|---:|---:|---:|---:|
+| persistence | **55.5** | 88.7 | 100.0 | 95.2 |
+| the mean so far | 70.6 | **79.5** | **81.1** | **61.8** |
+| constant velocity | 52.9 | 139 | 220 | 294 |
+
+:::
+
+::: {.footer}
+Why 3 · last 10 of 50 episodes, dataset units; an episode lasts about 7.7 s · w01-data.json
+:::
+
+## The real arm, out to five seconds: the error stops growing
+
+{{< include assets/w01/real-5s.inline.qmd >}}
+
+::: {.fragment fragment-index=1}
+- **This corrects p43 and p4:** the error does not grow for ever. Far enough out, a forecast is no better than guessing the average — and the naive forecast to beat is the **mean**
+:::
+
+::: {.footer}
+Why 3 · p36's chart, extended · the whole series has a standard deviation of 55
+:::
+
+## Why it levels off: a stationary series forgets {.advanced}
+
+The simplest series that does not run away: $y_{t+1} = \phi\,y_t + \epsilon_{t+1}$, with $\lvert\phi\rvert < 1$ and noise of variance $\sigma^2$.
+
+::: {.fragment}
+The best forecast shrinks the present toward the mean (here, zero), and its error is the noise that arrives on the way:
+
+$$\hat{y}_{t+h\mid t} = \phi^h\,y_t \qquad\qquad y_{t+h} - \hat{y}_{t+h\mid t} = \sum_{j=0}^{h-1}\phi^j\,\epsilon_{t+h-j}$$
+:::
+
+::: {.fragment}
+Independent noises add in variance; the sum is a geometric series:
+
+$$e(h)^2 \;=\; \sigma^2\,\frac{1-\phi^{2h}}{1-\phi^2} \;\;\xrightarrow{\;h\to\infty\;}\;\; \gamma_0 = \frac{\sigma^2}{1-\phi^2}$$
+:::
+
+::: {.fragment}
+::: {.claim}
+The ceiling $\gamma_0$ is the variance of the series itself. At the ceiling, the best forecast **is** the mean.
+:::
+:::
+
+::: {.footer}
+Advanced · AR(1): autoregressive, order 1 · $\gamma_0$: the variance of the series · W3 returns
+:::
+
+## Best against persistence: the ratio $(1+\phi^h)/2$ {.advanced}
+
+{{< include assets/w01/ar1.inline.qmd >}}
+
+::: {.fragment fragment-index=2}
+$$\frac{e_{\text{best}}(h)^2}{e_{\text{persistence}}(h)^2} \;=\; \frac{\gamma_0\,(1-\phi^{2h})}{2\,\gamma_0\,(1-\phi^{h})} \;=\; \frac{1+\phi^h}{2}$$
+
+Near 1 when $\phi^h$ is near 1 (p39). Persistence loses to the mean once $\phi^h < \tfrac{1}{2}$: here, after $h = 13.5$.
+:::
+
+::: {.footer}
+Advanced · persistence: $\mathbb{E}\,(y_{t+h}-y_t)^2 = 2\gamma_0(1-\rho_h)$, with $\rho_h = \phi^h$ for AR(1)
+:::
+
+## When the system amplifies: exponential growth {.advanced}
+
+An unstable system multiplies a small initial error $e_0$ by the same factor at every step:
+
+$$e(h) \;=\; e_0\,e^{\lambda h} \qquad\Longrightarrow\qquad h^\ast \;=\; \frac{1}{\lambda}\,\ln\frac{\varepsilon}{e_0}$$
+
+::: {.fragment}
+| $\lambda$ = 0.1 per step, tolerance $\varepsilon$ = 1 | $e_0$ = 0.01 | $e_0$ = 0.001 | $e_0$ = 0.0001 |
+|:---|---:|---:|---:|
+| usable horizon $h^\ast$ (steps) | 46 | 69 | 92 |
+
+- A sensor ten times better buys $\ln 10 / \lambda = 23$ more steps. Ten times better again: another 23
+:::
+
+::: {.fragment}
+::: {.claim}
+$h^\ast$ grows only with the **logarithm** of the precision. No sensor, and no model, buys an unlimited horizon.
+:::
+:::
+
+::: {.footer}
+Advanced · Lorenz 1963 · Demo 2 (p56) measures $\lambda$ on a double pendulum · W14 returns
+:::
+
+## Four shapes of $e(h)$
+
+{{< include assets/w01/shapes.inline.qmd >}}
+
+::: {.footer}
+Why 3 · drawn from the four formulas; parameters chosen to share one chart
+:::
+
+## The usable horizon $h^\ast$: the last lead whose error you can tolerate
+
+$$h^\ast \;=\; \max\{\,h : e(h) \le \varepsilon\,\}$$
+
+{{< include assets/w01/count-hstar.inline.qmd >}}
+
+::: {.footer}
+Why 3 · $\varepsilon$ comes from whoever uses the forecast · made-up parameters, clap-data.json
+:::
+
+## What sets $h^\ast$, shape by shape
+
+| how the error grows | $e(h)$ | usable horizon $h^\ast$ | what buys a longer one |
+|:---|:---|:---|:---|
+| levels off | toward $\sqrt{\gamma_0}$ | unlimited if $\sqrt{\gamma_0} \le \varepsilon$ — but by then the forecast is just the mean | nothing: the series has forgotten |
+| random steps add up | $\sigma\sqrt{h}$ | $(\varepsilon/\sigma)^2$ | a more tolerant user |
+| a slope estimated wrong | $h\,\lvert c-\hat{c}\rvert$ | $\varepsilon \,/\, \lvert c-\hat{c}\rvert$ | a better estimate of the slope |
+| the system amplifies | $e_0\,e^{\lambda h}$ | $\dfrac{1}{\lambda}\ln\dfrac{\varepsilon}{e_0}$ | ten times the precision buys a fixed $\ln 10/\lambda$ steps |
+
+::: {.claim}
+A better sensor appears in only one row — and there, under a logarithm.
+:::
+
+::: {.footer}
+Why 3 · rows 1 and 4: p48, p50 [Advanced] · formulas so far, not measurements: Demo 2 is next
+:::
+
+## Before Demo 2: three signals, three shapes
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **Why** | The four shapes so far came from formulas and from one real arm. Here are three more signals, each meant to show one shape. |
+| **What runs** | Two curves of $e(h)$ computed before class: a joint repeating a task, and a motor warming up (simulated). One runs live: a double pendulum in MuJoCo, started twice from almost the same position. |
+| **Expect** | The repeating joint: seasonal naive stays near the floor. The motor: the error bends and levels off. The pendulum: on a logarithmic axis, the gap between the two runs climbs along a straight line. Its slope is $\lambda$. |
+:::
+
+::: {.footer}
+Demo 2 · `demos/w01_d2_three_signals` (not built yet) · only the pendulum is computed live
+:::
+
+## Demo 2: how it runs
+
+{{< include assets/w01/demo2-flow.inline.qmd >}}
+
+::: {.footer}
+Demo 2 · `demos/w01_d2_three_signals` (not built yet) · drawn from the specification
+:::
+
+## Live: two pendulums, a hair apart
+
+::: {.ask}
+No noise anywhere, and the same equations for both. When do the two runs stop agreeing?
+:::
+
+::: {.fragment}
+| the double pendulum, as measured in class | |
+|:---|---:|
+| growth rate $\lambda$, from the slope on the log axis | … |
+| time for the gap to double, $\ln 2 / \lambda$ | … |
+| usable horizon $h^\ast$ for the tolerance chosen in class | … |
+| the same, with the starting gap ten times smaller | … |
+
+:::
+
+::: {.footer}
+Demo 2 · not built yet: the table is filled in from the rehearsal · returns in W14
+:::
+
+# Who uses it? Is it far enough, and in time? {.section-title}
+
+## At a glance: seven cells for any forecast (the forecast ledger)
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **The question** | Two people say "we forecast the arm's position". How do you tell whether they mean the same thing, and whether either forecast is usable? |
+| **The idea** | Write every forecast into the same seven cells: what, given what, on which clock, in what form, how its error grows, against whom, for whom. |
+| **What it adds** | A discussion can always be brought back to numbers. One new row each week, all term. |
+| **What it leaves open** | Cell 4, the form of the output, and cell 7, who uses it: p66. Scoring them: W5 |
+| **Its name** | The **forecast ledger**. It plays the role the compute ledger and the latency budget play in the sister courses. |
+:::
+
+::: {.footer}
+The ledger · the seven cells are on the next slide
+:::
+
+## The seven cells
+
+| | cell | what goes in it | today |
+|:---|:---|:---|:---|
+| 1 | **What is forecast** | a reading $\mathbf{y}$, a state $\mathbf{x}$, someone's path, the probability of a failure | p25 |
+| 2 | **Given what** | the last $L$ steps; any inputs known ahead, $\mathbf{u}_{t:t+H-1}$ | p27 |
+| 3 | **Time** | $\Delta t$, the horizon $H$ and $H\cdot\Delta t$, and $T_c$, $T_f$, $T_d$ | p60 |
+| 4 | **Output** | a point, quantiles, a distribution, a set or samples; the coverage measured | p66 |
+| 5 | **How the error grows** | $e(h)$: levels off, $\sqrt{h}$, $h$, or $e^{\lambda h}$ | p51 |
+| 6 | **Whom it beats** | skill against the strongest naive forecast | p35 |
+| 7 | **Who uses it** | which decision; what too high and too low each cost; the closed-loop result | p66 |
+
+: {tbl-colwidths="[4,24,62,10]"}
+
+::: {.footer}
+The ledger · two inequalities to check each week, and one quantity to estimate: $h^\ast$ (p52)
+:::
+
+## Two inequalities to check every week
+
+{{< include assets/w01/ineq.inline.qmd >}}
+
+::: {.footer}
+The ledger · $H$ counts steps: at 10 readings a second and at 50, the same $H$ differs
+:::
+
+## Fill it in once: how far must this arm's forecast reach?
+
+::: {.ask}
+The real arm: the command leads the report by 4 frames, and a frame is 33 ms. Take $T_c$ as one frame. How many frames is "far enough"?
+:::
+
+::: {.fragment}
+$$H\cdot\Delta t \;\ge\; T_d + T_c \;=\; 133 + 33 \text{ ms} \quad\Longrightarrow\quad H \ge 5 \text{ frames}$$
+:::
+
+::: {.fragment}
+| at 5 frames ahead (167 ms), joint 0 | RMSE |
+|:---|---:|
+| persistence | 10.4 |
+| constant velocity | 3.2 |
+| the latest command sent | **2.15** |
+
+- 133 ms is a **lower bound** on $T_d$: the time to sense and to compute is not in it
+:::
+
+::: {.footer}
+The ledger · lerobot/svla_so101_pickplace · dataset units · w01-data.json
+:::
+
+## The ledger's first row: delay compensation
+
+| | cell | this week's row |
+|:---|:---|:---|
+| 1 | What is forecast | the joint angle (or the target's position) at the moment the command takes effect |
+| 2 | Given what | the last $L$ readings, and the commands already sent |
+| 3 | Time | $H\cdot\Delta t \ge T_d + T_c$; on the real arm, at least 5 frames |
+| 4 | Output | a point |
+| 5 | How the error grows | uncompensated: $v\,T_d$. After constant velocity: about $\tfrac{1}{2}\,a_{\text{acc}}\,T_d^2$ |
+| 6 | Whom it beats | persistence and constant velocity; on a robot, also the commands already sent |
+| 7 | Who uses it | the tracking controller. Too little: it lags. Too much: it runs ahead and amplifies noise |
+
+: {tbl-colwidths="[4,22,74]"}
+
+::: {.footer}
+The ledger · cell 7, simulated: at 100 ms of delay, 40 ms too far: 0.029 → 0.042 rad
+:::
+
+## When “in time” fails, forecast a whole chunk {.advanced}
+
+- A large model may need longer than one control period for a single forecast: $T_f > T_c$
+- Then forecast a **whole stretch of actions** at once (an *action chunk*), and compute the next stretch while this one executes
+- The condition changes: the part not yet executed has to last through one computation
+- VLASH goes one step further: it rolls the robot's state forward with the actions already queued, to the moment the new ones will start, and only then runs the model
+
+::: {.claim}
+Slow forecasters are usable. The price is a longer horizon — and today showed what a longer horizon costs.
+:::
+
+::: {.footer}
+Advanced · RLT §4.4, a tutorial · VLASH: Tang et al., arXiv:2512.01031v2, a preprint · W10
+:::
+
+## The horizon ladder: what a robot forecasts, from milliseconds to months
+
+| physical time | what the robot is forecasting | mainly in |
+|:---|:---|:---|
+| 10–100 ms | its own state now, through delay and noise; its state when the command lands | **W1**, W2, W4 |
+| 0.1–2 s | what its own actions will cause; whether the person it is talking to is about to speak | W9, W10, W13 |
+| 1–10 s | where the scene and the others in it are heading | W11, W12 |
+| 10 s to minutes | whether this attempt will succeed, how long it will take, when to ask for help | W6, W14 |
+| hours to months | motor temperature, battery, wear, when to service; the workload of a fleet | W3, W7, W8, W14 |
+
+: {tbl-colwidths="[17,63,20]"}
+
+::: {.footer}
+The ledger · the time ranges are for ordering only; they are not measurements
+:::
+
+# One number or a range — and who pays for a miss? {.section-title}
+
+## A forecast is a summary of a distribution
+
+{{< include assets/w01/dist.inline.qmd >}}
+
+::: {.fragment fragment-index=1}
+- **This corrects p24.** A forecast is not one number: it is one **summary** of what may happen. Which summary to hand over depends on what a miss costs in each direction
+:::
+
+::: {.footer}
+Point or distribution · the curve is a sketch · which point, and how to score a range: W5
+:::
+
+## Forecasting, regression, generation: what is handed over, and how it is scored
+
+| | hands over | splitting the data | scored by |
+|:---|:---|:---|:---|
+| **regression** | features → one value | samples are interchangeable: a random split is fine | distance from the right answer |
+| **forecasting** | the past, and inputs known ahead → a **summary** of the future's distribution | samples have an order: a random split shows the model the future | error against the lead; does "90%" come true 90% of the time? |
+| **generation** | a condition → **samples** from the distribution | — | the quality of the samples |
+
+::: {.claim}
+All three can be the same network. What differs is what is handed over, and how it is scored.
+:::
+
+::: {.footer}
+Point or distribution · splits and leakage: W5 · samples: the sister course, Generative AI
+:::
+
+# Where this goes {.section-title}
+
+## The three whys, asked again
+
+::: {.ask}
+Pick one. Tell the person next to you why, in your own words, without a formula. Then check.
+:::
+
+::: {.prose}
+| why? | in one breath |
+|:----------------|:-------------------------|
+| **1** · It has sensors. Why does it still have to predict? | [What it reads is the past; what it commands acts in the future. Left alone, it lags by speed times delay (p12, p13, p19).]{.fragment fragment-index=1} |
+| **2** · Why is an error figure unreadable without a naive forecast — and which one? | [What the series gives away free is not the model's doing. Compare with the cheapest, strongest guess; which one that is changes with the signal and the lead (p35, p36, p47).]{.fragment fragment-index=2} |
+| **3** · Why can no forecaster see arbitrarily far ahead? | [Every step adds a little error, and errors pile up. Past some lead a forecast is no better than the average. That lead is set by the signal and by what its user can tolerate, not by the size of the model (p42, p47, p52).]{.fragment fragment-index=3} |
+:::
+
+::: {.footer}
+The same three questions as p7
+:::
+
+## Five questions for any forecasting result
+
+1. **Did it beat a naive forecast?** Which one, by how much, at which lead?
+2. **Does its split leak the future?** Statistics computed over the whole series, overlapping windows, one episode on both sides — or inputs that will not exist at deployment
+3. **Were the baselines tuned?** How were the look-back and the settings chosen?
+4. **Which lead and which metric does it report?** Is that the one the decision cares about?
+5. **Is it an open-loop number**, scored against a recording, **or a closed-loop result**, scored after its output was acted on?
+
+::: {.small}
+Today answered 1 (p35), part of 2 (p29), 4 (p61) and raised 5 (p66). Question 3 gets its example in W7.
+:::
+
+::: {.footer}
+Further reading: Hewamalage, Ackermann & Bergmeir 2023
+:::
+
+## This week's exercise: a ledger on paper
+
+- **Pick one forecast**: from your own research, from daily life (a navigation app's arrival time; a voice assistant deciding you have finished speaking), or the main table of a paper
+- **Fill in the seven cells**, check the two inequalities, and read it with the five questions
+- **Close with one paragraph:** which cell are you least sure of, and what would you have to measure to fill it in?
+- One page. No code this week
+
+::: {.small}
+**A good page:** every cell holds something that can be measured · cell 6 names a naive forecast · cell 7 names the decision that uses the forecast, and who pays when it is wrong
+
+**Optional:** with a phone recorder, measure your own clapping — reacting to a sound, following a beat, counting 8, 16 and 32 beats in silence. Report the spread over several tries, and compare with today's made-up 0.2 s, 0.02 s and 0.01 s.
+:::
+
+::: {.footer}
+Not graded · recording other people needs their consent first
+:::
+
+## Next week: record the numbers yourself
+
+- Every number today was measured by someone else. Next week is a **lab**: on your own laptop, record the same kind of series from a simulated SO-101, and run the naive forecasts on it
+- **Bring:** a laptop and its charger
+- **Check before you come:** that your university Google account can open Colab
+- **Install:** nothing
+
+::: {.claim}
+Today's question was what a forecast is made of. Next week's: can you record a series on which that question has an answer?
+:::
+
+::: {.footer}
+W2 · Platform lab: recording your first time series in simulation · lab milestone 1
+:::
+
+## Reading for this week
+
+- **FPP3**, Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed.: §1.1 what can be forecast · §5.2 simple forecasting methods · §5.8–§5.10 evaluating point forecasts, skill scores, time-series cross-validation. **FPPPY**, the Python edition, keeps the same numbering
+- **If you read one paper:** Makridakis, Spiliotis & Assimakopoulos, *Statistical and Machine Learning forecasting methods: Concerns and ways forward*, PLOS ONE 13(3), 2018. Tables 5 and 7
+- Schöller et al., *What the Constant Velocity Model Can Teach Us About Pedestrian Motion Prediction*, RA-L / ICRA 2020. Table I
+- Martinez, Black & Romero, *On human motion prediction using recurrent neural networks*, CVPR 2017. Table 1
+- **RLT**, Capuano et al., *Robot Learning: A Tutorial*, arXiv:2510.12403, chapters 1 and 2: the data format and the minimum of robotics this course needs. A tutorial, not a peer-reviewed paper
+
+::: {.footer}
+All of these are free to read online
+:::
+
+## Sources
+
+- Miall & Wolpert, *Forward Models for Physiological Motor Control*, Neural Networks 9(8), 1996 — the forward model (p20)
+- Normey-Rico et al., *Control of dead-time process: From the Smith predictor to general multi-input multi-output dead-time compensators*, Frontiers in Control Engineering 3, 2022 (p20)
+- Lorenz, *Deterministic Nonperiodic Flow*, Journal of the Atmospheric Sciences 20(2), 1963 (p50)
+- Tang et al., *VLASH: Real-Time VLAs via Future-State-Aware Asynchronous Inference*, arXiv:2512.01031 (v2, 2026). A preprint (p63)
+- Hewamalage, Ackermann & Bergmeir, *Forecast evaluation for data scientists: common pitfalls and best practices*, Data Mining and Knowledge Discovery 37, 2023 (p70)
+- Repp, *Sensorimotor synchronization: A review of the tapping literature*, Psychonomic Bulletin & Review 12(6), 2005 — background to the clapping example; its numbers are not used
+- `lerobot/svla_so101_pickplace`, a dataset on the Hugging Face Hub (Apache-2.0). A dataset card, not a paper (p26, p28, p36, p47); data format: Cadene et al., *LeRobot*, ICLR 2026
+
+::: {.footer}
+Numbers on the slides: assets/w01/w01-data.json and clap-data.json
+:::
+
+## Acronyms in this deck, A–S
+
+| | |
+|:----|:----------------|
+| ADE | average displacement error: the mean distance between a forecast path and the real one (p37) |
+| AR(1) | autoregressive model of order 1: the next value is a multiple of this one, plus noise (p48) |
+| FPP3 | *Forecasting: Principles and Practice*, 3rd edition; FPPPY is its Python edition (p31) |
+| LSTM | long short-term memory, a recurrent network (p38) |
+| RLT | *Robot Learning: A Tutorial*, Capuano et al. (p63) |
+| RMS | root mean square (p12) |
+| RMSE | root-mean-square error (p26; defined on p34) |
+| sMAPE | symmetric mean absolute percentage error (p37) |
+| SO-101 | the course's robot arm: six joints, simulated in MuJoCo; the public recording is of a real one (p6) |

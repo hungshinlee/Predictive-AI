@@ -1,0 +1,142 @@
+<!-- 由 scripts/make_figs_w01.py 產生，勿手改；投影片用 {{< include assets/w01/demo1-flow.inline.qmd >}} 貼入 -->
+```{=html}
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1240 496" width="100%" style="display:block;height:auto" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica Neue,PingFang TC,Noto Sans TC,sans-serif"><defs><marker id="ah-demo1-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs><text x="20" y="32" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="700">The task: keep the arm pointed at a moving target</text><rect x="20" y="46" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="36" y="78" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">The target</text><text x="36" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">swings back and forth</text><text x="36" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">by 0.5 rad, slow or fast</text><line x1="297.5" y1="99" x2="325.5" y2="99" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="328.5" y="46" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="344.5" y="78" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">A delay</text><text x="344.5" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">the controller sees it</text><svg x="344.5" y="116.028" width="14.628" height="26.7116" viewBox="0 0 14.628 26.711625"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t127-figure_1">
+  <g id="t127-patch_1">
+   <path d="M 0 26.711625 
+L 14.628 26.711625 
+L 14.628 0 
+L 0 0 
+L 0 26.711625 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t127-text_1">
+   <!-- $d$ -->
+   <g style="fill: #1f2328" transform="translate(0 20.971687) scale(0.276 -0.276)">
+    <defs>
+     <path id="t127-Cmmi10-64" d="M 1113 -72 
+Q 709 -72 476 233 
+Q 244 538 244 953 
+Q 244 1363 456 1803 
+Q 669 2244 1030 2536 
+Q 1391 2828 1806 2828 
+Q 1994 2828 2145 2723 
+Q 2297 2619 2381 2444 
+L 2741 3872 
+Q 2766 3981 2772 4044 
+Q 2772 4147 2356 4147 
+Q 2291 4147 2291 4231 
+Q 2294 4247 2305 4287 
+Q 2316 4328 2333 4350 
+Q 2350 4372 2381 4372 
+L 3244 4441 
+Q 3322 4441 3322 4359 
+L 2400 678 
+Q 2356 572 2356 372 
+Q 2356 97 2541 97 
+Q 2741 97 2845 351 
+Q 2950 606 3022 941 
+Q 3034 978 3072 978 
+L 3150 978 
+Q 3175 978 3190 956 
+Q 3206 934 3206 916 
+Q 3094 469 2961 198 
+Q 2828 -72 2528 -72 
+Q 2313 -72 2147 54 
+Q 1981 181 1941 391 
+Q 1528 -72 1113 -72 
+z
+M 1119 97 
+Q 1350 97 1567 270 
+Q 1784 444 1941 678 
+Q 1947 684 1947 703 
+L 2297 2113 
+Q 2259 2338 2131 2500 
+Q 2003 2663 1791 2663 
+Q 1575 2663 1389 2486 
+Q 1203 2309 1075 2069 
+Q 950 1813 836 1366 
+Q 722 919 722 672 
+Q 722 450 817 273 
+Q 913 97 1119 97 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t127-Cmmi10-64" transform="translate(0 0.609375)"/>
+   </g>
+  </g>
+ </g>
+</svg><text x="365.338" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400" textLength="104.3" lengthAdjust="spacing">steps late</text><line x1="606" y1="99" x2="634" y2="99" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="637" y="46" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="653" y="78" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">The arm</text><text x="653" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">simulated SO-101,</text><text x="653" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">base joint only</text><line x1="914.5" y1="99" x2="942.5" y2="99" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="945.5" y="46" width="274.5" height="106" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/><text x="961.5" y="78" font-size="23" fill="#15803d" text-anchor="start" font-weight="700">On screen</text><text x="961.5" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">arm and target;</text><text x="961.5" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">error over time</text><g class="fragment" data-fragment-index="1"><text x="20" y="196" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="700">First half: no prediction</text><rect x="20" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="36" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Three knobs</text><text x="36" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">delay, target speed,</text><text x="36" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">reading noise (off)</text><line x1="297.5" y1="263" x2="325.5" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="328.5" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="344.5" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">The command</text><text x="344.5" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">is the late reading,</text><text x="344.5" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">used as it is</text><line x1="606" y1="263" x2="634" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="637" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="653" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Turn them</text><text x="653" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">delay up in steps;</text><text x="653" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">then speed doubled</text><line x1="914.5" y1="263" x2="942.5" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="945.5" y="210" width="274.5" height="106" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="7 5"/><text x="961.5" y="242" font-size="23" fill="#dc2626" text-anchor="start" font-weight="700">Watch the error</text><text x="961.5" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">how does it change</text><text x="961.5" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">with each knob?</text></g><g class="fragment" data-fragment-index="2"><text x="20" y="360" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="700">Second half: fill in the gap</text><rect x="20" y="374" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="36" y="406" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">One switch</text><text x="36" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">constant velocity,</text><text x="36" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400" textLength="80.0" lengthAdjust="spacing">pushed</text><svg x="122.176" y="444.028" width="14.628" height="26.7116" viewBox="0 0 14.628 26.711625"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t128-figure_1">
+  <g id="t128-patch_1">
+   <path d="M 0 26.711625 
+L 14.628 26.711625 
+L 14.628 0 
+L 0 0 
+L 0 26.711625 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t128-text_1">
+   <!-- $d$ -->
+   <g style="fill: #1f2328" transform="translate(0 20.971687) scale(0.276 -0.276)">
+    <defs>
+     <path id="t128-Cmmi10-64" d="M 1113 -72 
+Q 709 -72 476 233 
+Q 244 538 244 953 
+Q 244 1363 456 1803 
+Q 669 2244 1030 2536 
+Q 1391 2828 1806 2828 
+Q 1994 2828 2145 2723 
+Q 2297 2619 2381 2444 
+L 2741 3872 
+Q 2766 3981 2772 4044 
+Q 2772 4147 2356 4147 
+Q 2291 4147 2291 4231 
+Q 2294 4247 2305 4287 
+Q 2316 4328 2333 4350 
+Q 2350 4372 2381 4372 
+L 3244 4441 
+Q 3322 4441 3322 4359 
+L 2400 678 
+Q 2356 572 2356 372 
+Q 2356 97 2541 97 
+Q 2741 97 2845 351 
+Q 2950 606 3022 941 
+Q 3034 978 3072 978 
+L 3150 978 
+Q 3175 978 3190 956 
+Q 3206 934 3206 916 
+Q 3094 469 2961 198 
+Q 2828 -72 2528 -72 
+Q 2313 -72 2147 54 
+Q 1981 181 1941 391 
+Q 1528 -72 1113 -72 
+z
+M 1119 97 
+Q 1350 97 1567 270 
+Q 1784 444 1941 678 
+Q 1947 684 1947 703 
+L 2297 2113 
+Q 2259 2338 2131 2500 
+Q 2003 2663 1791 2663 
+Q 1575 2663 1389 2486 
+Q 1203 2309 1075 2069 
+Q 950 1813 836 1366 
+Q 722 919 722 672 
+Q 722 450 817 273 
+Q 913 97 1119 97 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t128-Cmmi10-64" transform="translate(0 0.609375)"/>
+   </g>
+  </g>
+ </g>
+</svg><text x="143.014" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400" textLength="132.8" lengthAdjust="spacing">steps ahead</text><line x1="297.5" y1="427" x2="325.5" y2="427" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="328.5" y="374" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="344.5" y="406" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">The command</text><text x="344.5" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">is the reading</text><text x="344.5" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">moved forward</text><line x1="606" y1="427" x2="634" y2="427" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="637" y="374" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="653" y="406" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Then</text><text x="653" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">turn the reading</text><text x="653" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">noise on: 0.01 rad</text><line x1="914.5" y1="427" x2="942.5" y2="427" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="945.5" y="374" width="274.5" height="106" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="7 5"/><text x="961.5" y="406" font-size="23" fill="#dc2626" text-anchor="start" font-weight="700">Watch the error</text><text x="961.5" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">does predicting</text><text x="961.5" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">always help?</text></g></svg>
+```

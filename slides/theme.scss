@@ -1,0 +1,328 @@
+/*-- scss:defaults --*/
+
+// 《預測式 AI》的投影片 theme（2027-01-01，W1 的第 2 步）。
+// **照 nlp_llm/slides/theme.scss 逐字搬來**（那一份有 .firstpic、.advanced／.advtag，根 CLAUDE.md〈第 2 步〉指定新課從那裡照抄），
+// 只多了檔尾的 .wrap1（從 speech_ai/slides/theme.scss 搬）。四門課各有一份、不合併（Quarto 的 theme 走相對路徑）：
+// 五個 $fs-*、五個 $lh-* 與 .reveal .footer 區塊必須與另外幾份逐字相同，改了要手動同步。
+// 下面的註解是 nlp_llm 那一份的原文，提到「W1 那四次版面溢出」「Speech-AI 的…」說的是那兩門課。
+
+// ═══════════════════════════════════════════════════════════════
+// 字級系統：五級
+// ═══════════════════════════════════════════════════════════════
+// 錨在內文 26px，級距約 1.2。**全部用 deck 內的絕對 px。**
+// reveal 會把整個 1280×800 畫布等比縮到投影機，所以在 .slides 之內
+// px 是可預測的；用 em 才會與祖先疊乘。唯一的例外是 .footer 與
+// .slide-number，它們畫在縮放容器「之外」，必須用 vw（見 rules 段）。
+//
+// | 級 | token        | px | 給誰                                   |
+// |----|--------------|----|----------------------------------------|
+// | T1 | $fs-title    | 42 | h2 投影片標題（章節頁 h1 另有 $fs-section）|
+// | T2 | $fs-lead     | 31 | .claim / .ask：一張投影片的那句話        |
+// | T3 | $fs-body     | 26 | bullet 與段落，預設值                    |
+// | T4 | $fs-support  | 22 | 表格、.gen 樣本、程式碼、.small          |
+// | T5 | $fs-meta     | 18 | .cite、.tag、.footer、metric 的 .lab     |
+//
+// **兩條使用規則，比數字重要：**
+// 1. 一張投影片最多用四級。
+// 2. **T2 一張最多出現一次。** W1 那四次版面溢出的成因全都是
+//    一張表格（T4）後面疊了兩個 .claim（T2）。
+//
+// Speech-AI 的 speech_ai/slides/theme.scss 用同一套五級與同樣的五個數字，
+// 但**那是兩個各自獨立的檔案**（Quarto 的 `theme:` 走相對路徑，抽共用檔
+// 會讓投影片正本不能獨立 render）。**改了這裡要手動同步過去**，
+// 下面五個 $fs-* 與五個 $lh-* 的數值兩門課必須一致，diff 一下就看得出漂了沒有
+// （註解表格裡的「給誰」欄不同是正常的：各課有自己的類別）。
+// 改完務必重新 render 看過。
+$fs-title:   42px !default;
+$fs-lead:    31px !default;
+$fs-body:    26px !default;
+$fs-support: 22px !default;
+$fs-meta:    18px !default;
+$fs-section: 52px !default;   // 章節分隔頁的 h1，自成一級
+
+// 行高與字級反向：字越大行距越緊
+$lh-title:   1.20 !default;
+$lh-lead:    1.35 !default;
+$lh-body:    1.42 !default;
+$lh-support: 1.34 !default;
+$lh-meta:    1.30 !default;
+
+// 與課程網站同一組色票，讓網站與投影片看起來是同一套系統
+$presentation-font-size-root: $fs-body !default;
+$presentation-h1-font-size:   $fs-section !default;
+$presentation-h2-font-size:   $fs-title !default;
+$presentation-h3-font-size:   $fs-lead !default;
+$presentation-heading-font-weight: 700 !default;
+$presentation-heading-color: #111827 !default;
+$presentation-line-height:  $lh-body !default;
+
+$body-color: #1f2328 !default;
+$body-bg:    #ffffff !default;
+$link-color: #0b5cad !default;
+$code-block-font-size: .85em !default;   // 26 × .85 ≈ T4
+
+$font-family-sans-serif:
+  -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+  "PingFang TC", "Noto Sans TC", sans-serif !default;
+
+/*-- scss:rules --*/
+
+$c-user:  #0b5cad;
+$c-model: #b45309;
+$c-warn:  #dc2626;
+$c-ok:    #15803d;
+$c-muted: #6b7280;
+
+.reveal .slides section {
+  text-align: left;
+}
+
+// 投影機後排看得到：標題留白收緊，換取內容字級
+.reveal h2 {                       // T1
+  margin-bottom: .55em;
+  padding-bottom: .22em;
+  border-bottom: 2px solid #e5e7eb;
+  line-height: $lh-title;
+}
+.reveal h3 {                       // T2（W1 沒有用到 ###，留給後面的週次）
+  color: #374151;
+  margin-bottom: .4em;
+  line-height: $lh-lead;
+}
+// T3 內文由 $presentation-font-size-root 提供，不必在這裡重申。
+// 需要在某一段落局部降級時用 .small（T4）或 .meta（T5）。
+.reveal .small { font-size: $fs-support; line-height: $lh-support; }
+.reveal .meta  { font-size: $fs-meta;    line-height: $lh-meta; color: $c-muted; }
+
+// ── 主張框：一張投影片只有一句話時用 ────────────────────────
+.reveal .claim {
+  border-left: 6px solid $link-color;
+  background: #f8fafc;
+  padding: .5em .95em;             // T2 放大後把內距收一點；2026-11-28 .7 → .5em：claim 框壓到 footer（decisions 一百八十五；Speech-AI 4.172 同一步）
+  margin: .78em 0;
+  font-size: $fs-lead;             // T2
+  line-height: $lh-lead;
+  strong { color: $link-color; }
+}
+.reveal .claim.warn {
+  border-left-color: $c-warn;
+  background: #fef2f2;
+  strong { color: $c-warn; }        // 警示框裡的強調要跟著警示色，不要留藍色
+}
+.reveal .claim.ok {
+  border-left-color: $c-ok;
+  background: #f0fdf4;
+  strong { color: $c-ok; }          // 2026-12-24：投票題揭曉「對」用綠框，粗體跟著綠（照 Speech-AI 同一段）
+}
+
+// ── 先這樣想：八成對的版本（2026-12-24，W3 起；decisions 二百三十六）──────
+// 黃色虛線框，框裡寫明在哪一張更正；更正的那一張在 footer 指回來。
+// 它是一句提醒，不是論點，所以是 T4，不佔 T2 的那一次。
+.reveal .firstpic {
+  font-size: $fs-support;          // T4
+  line-height: $lh-support;
+  margin: .7em 0;
+  padding: .42em .8em;
+  border: 1.6px dashed $c-model;
+  border-radius: 8px;
+  background: #fffbeb;
+  strong { color: $c-model; }
+  p { margin: 0; }
+}
+
+// ── 進階：留在原位、掛標籤（2026-12-24，W3 起；decisions 二百三十六）────────
+// `## 標題 {.advanced}` 在標題底線的右端掛一個小標籤，內容不動；`[Advanced]{.advtag}` 是行內的同一個標籤。
+.reveal section.advanced > h2 { position: relative; }
+.reveal .advtag,
+.reveal section.advanced > h2::after,
+.reveal section.advanced > h1::after {
+  font-size: $fs-meta;             // T5
+  font-weight: 650;
+  line-height: $lh-meta;
+  letter-spacing: 0;
+  color: #4b5563;
+  background: #fff;
+  border: 1.5px dashed $c-muted;
+  border-radius: 20px;
+  padding: .1em .75em;
+}
+.reveal section.advanced > h2::after,
+.reveal section.advanced > h1::after { content: "Advanced"; }
+.reveal section.advanced > h2::after { position: absolute; right: 0; bottom: -15px; }
+.reveal section.advanced > h1::after { display: table; margin-top: .9em; }
+
+// ── 量測數字卡 ──────────────────────────────────────────────
+.reveal .metrics {
+  display: flex;
+  gap: 1.1em;
+  margin: .7em 0;
+  .metric {
+    flex: 1;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 7px;
+    padding: .5em .7em;
+    background: #fff;
+  }
+  // 數字卡不另開一級：數字用 T1、標籤用 T5
+  .num { display: block; font-size: $fs-title; font-weight: 700; line-height: 1.1; }
+  .lab { display: block; font-size: $fs-meta; line-height: $lh-meta; color: $c-muted; margin-top: .25em; }
+  .bad  .num { color: $c-warn; }
+  .good .num { color: $c-ok; }
+}
+
+// ── 提問slide：留白讓學生先答 ────────────────────────────────
+// .ask 是**給教室的指令**（「先預測再看」「自己算」），不是投影片的論點，
+// 所以它是 T3 而不是 T2——靠顏色與字重分辨，不靠字級。
+// 這樣一張投影片裡的 T2 就能真的只有 .claim 一個，那條規則才守得住。
+.reveal .ask {
+  font-size: $fs-body;             // T3
+  line-height: $lh-body;
+  font-weight: 600;
+  color: $link-color;
+  margin: 1.2em 0 .6em;
+}
+
+// ── 表格 ────────────────────────────────────────────────────
+// ── 表格 ────────────────────────────────────────────────────
+// **一個表格只有一個字級**，由它的角色決定是哪一級：
+//   預設         T4 $fs-support —— 資料與佐證（數字、標籤、短語）
+//   `::: {.prose}` T3 $fs-body   —— 格子是整句話、而且表格就是這張的內容
+// th 刻意不另給字級：字重、底色、下框線已經夠分辨，多一級只是讓系統變六級。
+//
+// **明確覆寫 th/td**，避免任何祖先的 em 疊乘——這正是 2026-09 以前表格大小
+// 會漂的原因（W1 曾經全部縮到 19.5px）。從 2026-09-15 起 deck 不再使用
+// Quarto 的 .smaller，疊乘的來源本身也拿掉了。
+.reveal table {
+  border-collapse: collapse;
+  font-size: $fs-support;
+
+  th, td {
+    font-size: $fs-support;
+    line-height: $lh-support;
+    padding: .42em .62em;
+    vertical-align: top;
+  }
+  th {
+    background: #f6f8fa;
+    font-weight: 650;
+    border-bottom: 2px solid #d1d5db;
+  }
+  tbody tr + tr td { border-top: 1px solid #eef1f4; }
+
+  // 第一欄通常是短標籤，不換行讀起來更整齊。
+  // 注意：首欄變長時這條會把表格推寬，W1 目前最長的首欄是 32 字元（約 350px），安全。
+  td:first-child, th:first-child { white-space: nowrap; }
+}
+
+// 論述型表格：格子是句子，而且這張投影片的內容就是這個表格。
+// 它不是佐證，是內文，所以給 T3。W1 只有兩張符合（三條主軸、各 Part 補什麼）。
+.reveal .prose table {
+  font-size: $fs-body;
+  th, td { font-size: $fs-body; line-height: $lh-body; }
+  // 論述型表格的首欄是軸名或 Part 名，允許它換行，否則長標籤會把表格推寬
+  td:first-child, th:first-child { white-space: normal; }
+}
+
+// ── 引用與出處 ──────────────────────────────────────────────
+.reveal .cite {                    // T5
+  font-size: $fs-meta;
+  color: $c-muted;
+  line-height: $lh-meta;
+}
+
+// .footer 與頁碼由 reveal 畫在「縮放容器之外」的頁面層，transform 不會作用到它們。
+// 用 em 的話，桌機 scale=1 看起來正常，但手機橫向 scale≈0.51 時就等於放大兩倍，
+// 會蓋住頁碼與板書按鈕。改用 vw 讓它隨視窗寬度縮放。
+.reveal .footer {
+  box-sizing: border-box;     // 少了這行，padding 會加在 100% 寬之外而衝出畫面
+  width: auto !important;     // Quarto 的 footer.css 設了 width: 100%：不蓋掉，right 會被忽略，盒子變成 [16%, 116%]，文字中心偏到 x ≈ 845（2026-10-11）
+  left: 16% !important;       // 讓出左下角的控制列
+  right: 16% !important;      // 讓出右下角的頁碼；left、right 相同，再加上 width: auto，才會真的置中
+  bottom: 1.1em !important;
+  padding: 0 !important;
+  text-align: center;
+  white-space: normal !important;   // Quarto 預設 nowrap，長引用會溢出盒子外
+
+  // 目標是在 1280px 寬的視窗下落在 T5（18px）附近：1280 × 1.45% ≈ 18.6px。
+  // 這是整份 theme 唯一不能用 $fs-meta 的地方。
+  font-size: clamp(10px, 1.45vw, 19px) !important;
+  color: $c-muted;
+  line-height: $lh-meta;
+}
+.reveal .slide-number {
+  // 刻意低於 T5：它是介面，不是內容。
+  font-size: clamp(9px, 1.1vw, 15px) !important;
+}
+.reveal .dim   { color: $c-muted; }
+.reveal .tag {
+  display: inline-block;
+  font-size: $fs-meta;             // T5
+  font-weight: 650;
+  padding: .12em .5em;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #3730a3;
+  vertical-align: middle;
+}
+
+// ── 音訊播放器：教室裡要一眼看到、一鍵按到 ──────────────────
+.reveal audio {
+  width: 100%;
+  height: 48px;
+  margin: .35em 0 .1em;
+}
+.reveal .audio-label {
+  font-size: $fs-meta;             // T5
+  font-weight: 650;
+  color: $c-muted;
+  margin-top: .5em;
+}
+
+// 圖片不要被 reveal 的預設邊框與陰影干擾
+.reveal section img { border: none; box-shadow: none; margin: .3em 0; background: none; }
+
+// ── 章節分隔頁 ──────────────────────────────────────────────
+.reveal .section-title h1 {
+  border-left: 10px solid $link-color;
+  padding-left: .5em;
+  font-size: $fs-section;
+  line-height: $lh-title;
+}
+.reveal .section-title { padding-top: 1.2em; }
+
+// 兩欄
+.reveal .columns { align-items: flex-start; }
+
+// ── 模型生成出來的文字樣本（W1 的 n-gram 輸出）─────────────────
+// 用襯線體與淺底把「機器產生的東西」和投影片的論述文字分開，
+// 一眼就看得出哪一段是資料、哪一段是我的話。
+.reveal .gen {
+  font-family: Georgia, "Times New Roman", "Songti TC", serif;
+  background: #fbfaf7;
+  border-left: 5px solid #d6d3ce;
+  padding: .62em .85em;
+  margin: .5em 0;
+  font-size: $fs-support;          // T4：模型吐出來的東西是資料，不是論述
+  line-height: $lh-support;
+  color: #2b2b2b;
+}
+.reveal .gen.read {                // 給學生讀的原文（W2 p7 的 209 字）：整張只有這一段，放大到 T2
+  font-size: $fs-lead;
+  line-height: $lh-lead;
+}
+.reveal .gen.hit {                 // 逐字複製訓練語料的那一段
+  border-left-color: $c-warn;
+  background: #fdf6f6;
+}
+.reveal .gen .n {                  // 左上角的 n = ? 標記
+  display: block;
+  font-family: inherit;
+  font-size: $fs-meta;             // T5
+  font-weight: 700;
+  color: $c-muted;
+  margin-bottom: .2em;
+  letter-spacing: .04em;
+}
+
+// ── 首欄是句子的表：包在 ::: {.wrap1} 裡，首欄允許換行（照 speech_ai/slides/theme.scss 同一條）──
+.reveal .wrap1 table td:first-child, .reveal .wrap1 table th:first-child { white-space: normal; }

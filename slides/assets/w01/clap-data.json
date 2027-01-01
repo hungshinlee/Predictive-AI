@@ -1,0 +1,59 @@
+{
+ "note": "invented for W1: the beat, the reaction time, the jitter and the tempo bias are made up; the spreads are computed",
+ "params": {
+  "beat_s": 0.5,
+  "reaction_s": 0.2,
+  "jitter_per_beat_s": 0.02,
+  "tempo_bias_per_beat_s": 0.01
+ },
+ "late_if_reacting_s": 0.2,
+ "late_as_fraction_of_beat": 0.4,
+ "late_as_fraction_of_beat_at_0.25s": 0.8,
+ "silent_count": {
+  "1": {
+   "jitter_part_s": 0.02,
+   "bias_part_s": 0.01,
+   "spread_s": 0.0224
+  },
+  "2": {
+   "jitter_part_s": 0.0283,
+   "bias_part_s": 0.02,
+   "spread_s": 0.0346
+  },
+  "4": {
+   "jitter_part_s": 0.04,
+   "bias_part_s": 0.04,
+   "spread_s": 0.0566
+  },
+  "8": {
+   "jitter_part_s": 0.0566,
+   "bias_part_s": 0.08,
+   "spread_s": 0.098
+  },
+  "16": {
+   "jitter_part_s": 0.08,
+   "bias_part_s": 0.16,
+   "spread_s": 0.1789
+  },
+  "32": {
+   "jitter_part_s": 0.1131,
+   "bias_part_s": 0.32,
+   "spread_s": 0.3394
+  }
+ },
+ "ratio_32_over_8": 3.46,
+ "ratio_jitter_only": 2.0,
+ "ratio_bias_only": 4.0,
+ "parts_equal_at_beat": 4.0,
+ "usable_beats_eps_0.10": 8,
+ "usable_beats_eps_0.25": 23,
+ "beats_ahead_needed": {
+  "beat_0.5s": 1,
+  "beat_0.15s": 2
+ },
+ "audio": {
+  "track_beats": 20,
+  "track_missing_beat": 15,
+  "lead_in_beats": 8
+ }
+}
