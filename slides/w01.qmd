@@ -212,7 +212,7 @@ Why 1 · same runs as p12 · the dashed lines use the target's RMS speed; nothin
 :::
 
 ::: {.footer}
-Demo 1 · code: `demos/w01_d1_delay_tracking` (not built yet) · MuJoCo on a laptop CPU
+Demo 1 · code: `demos/w01_d1_delay_tracking` · MuJoCo on a laptop CPU
 :::
 
 ## Demo 1: how it runs
@@ -220,7 +220,7 @@ Demo 1 · code: `demos/w01_d1_delay_tracking` (not built yet) · MuJoCo on a lap
 {{< include assets/w01/demo1-flow.inline.qmd >}}
 
 ::: {.footer}
-Demo 1 · `demos/w01_d1_delay_tracking` (not built yet) · drawn from the specification
+Demo 1 · `demos/w01_d1_delay_tracking`
 :::
 
 ## Live, first half: no prediction — turn the delay up, then the speed
@@ -232,14 +232,15 @@ Before each knob turns: will the gap grow, shrink, or stay?
 ::: {.fragment}
 | | delay 0 | 40 ms | 100 ms | 200 ms |
 |:---|---:|---:|---:|---:|
-| target slow: tracking error (rad) | … | … | … | … |
-| target fast: tracking error (rad) | … | … | … | … |
-| speed × delay (rad) | … | … | … | … |
+| target slow: tracking error (rad) | 0.007 | 0.030 | 0.063 | 0.118 |
+| target fast: tracking error (rad) | 0.015 | 0.060 | **0.126** | 0.233 |
+| speed × delay, slow (rad) | 0 | 0.022 | 0.056 | 0.111 |
+| speed × delay, fast (rad) | 0 | 0.044 | 0.111 | 0.222 |
 
 :::
 
 ::: {.footer}
-Demo 1, first half · not built yet: the table is filled in from the rehearsal
+Demo 1, first half · computed live · table: rehearsal on the lecture laptop, 2027-01-01
 :::
 
 ## Live, second half: push the reading forward
@@ -251,14 +252,14 @@ Switch on constant velocity, pushed ahead by exactly the delay. Then switch on t
 ::: {.fragment}
 | delay 100 ms | no prediction | constant velocity |
 |:---|---:|---:|
-| target fast, no noise: tracking error (rad) | … | … |
-| target slow, no noise | … | … |
-| target slow, reading noise 0.01 rad | … | … |
+| target fast, no noise: tracking error (rad) | 0.126 | 0.029 |
+| target slow, no noise | 0.063 | 0.010 |
+| target slow, reading noise 0.01 rad | 0.066 | 0.046 |
 
 :::
 
 ::: {.footer}
-Demo 1, second half · not built yet: the table is filled in from the rehearsal
+Demo 1, second half · computed live · table: rehearsal, 2027-01-01 · noisy row: 200 s average
 :::
 
 ## After compensation: what is left, and when it backfires
