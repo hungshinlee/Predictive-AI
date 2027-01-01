@@ -821,12 +821,12 @@ Why 3 · $\gamma_0$: the variance of the series · $e_0$: the starting error · 
 | | |
 |:---|:-----------------|
 | **Why** | The four shapes so far came from formulas and from one real arm. Here are three more signals, each meant to show one shape. |
-| **What runs** | Two curves of $e(h)$ computed before class: a joint repeating a task, and a motor warming up (simulated). One runs live: a double pendulum in MuJoCo, started twice from almost the same position. |
+| **What runs** | Two curves of $e(h)$ computed before class: a joint repeating a task, and a motor warming up (simulated). One runs live: a double pendulum in MuJoCo, started twice, 0.0001 rad apart. |
 | **Expect** | The repeating joint: seasonal naive stays near the floor. The motor: its warm-up looks like a straight line, then the temperature levels off; a straight-line forecast does not, and its error keeps climbing. The pendulum: on a logarithmic axis, the gap between the two runs climbs along a straight line. Its slope is $\lambda$. |
 :::
 
 ::: {.footer}
-Demo 2 · `demos/w01_d2_three_signals` (not built yet) · only the pendulum is computed live
+Demo 2 · `demos/w01_d2_three_signals` · only the pendulum is computed live
 :::
 
 ## Demo 2: how it runs
@@ -834,7 +834,7 @@ Demo 2 · `demos/w01_d2_three_signals` (not built yet) · only the pendulum is c
 {{< include assets/w01/demo2-flow.inline.qmd >}}
 
 ::: {.footer}
-Demo 2 · `demos/w01_d2_three_signals` (not built yet) · drawn from the specification
+Demo 2 · `demos/w01_d2_three_signals` · each box is a step of the program
 :::
 
 ## Live: two pendulums, a hair apart
@@ -844,17 +844,21 @@ No noise anywhere, and the same equations for both. When do the two runs stop ag
 :::
 
 ::: {.fragment}
-| the double pendulum, as measured in class | |
+| the double pendulum: starts 0.0001 rad apart, tolerance 0.3 rad | |
 |:---|---:|
-| growth rate $\lambda$, from the slope on the log axis | … |
-| time for the gap to double, $\ln 2 / \lambda$ | … |
-| usable horizon $h^\ast$ for the tolerance chosen in class | … |
-| the same, with the starting gap ten times smaller | … |
+| growth rate $\lambda$, from the slope on the log axis | 1.85 per second |
+| time for the gap to double, $\ln 2 / \lambda$ | 0.37 s |
+| usable horizon $h^\ast$: the gap passes the tolerance | 4.06 s |
+| the same, with the starting gap ten times smaller | 5.26 s |
+
+::: {.claim}
+Ten times the precision bought 1.2 seconds, not ten times as long.
+:::
 
 :::
 
 ::: {.footer}
-Demo 2 · not built yet: the table is filled in from the rehearsal · returns in W14
+Demo 2 · nothing random · over 40 other starts: a median of 1.1 s more per tenfold · returns in W14
 :::
 
 # Who uses it? Is it far enough, and in time? {.section-title}
