@@ -112,7 +112,7 @@ Blue, numbered: the three whys you should be able to answer when you leave. Grey
 :::
 
 ::: {.footer}
-Why 1 p10–p22 · why 2 p30–p39 · half-time p40 · why 3 p41–p56 · votes p12, p26, p35, p42, p46
+Why 1 p10–p22 · why 2 p30–p39 · half-time p40 · why 3 p41–p57 · votes p12, p26, p35, p42, p46, p55
 :::
 
 ## What you should be able to say by the end of today
@@ -361,7 +361,7 @@ Advanced · independent noises add in variance · w01-data.json
 
 ::: {.fragment fragment-index=2}
 ::: {.firstpic}
-**Think of it this way first:** a forecast is one number. p66 corrects this.
+**Think of it this way first:** a forecast is one number. p67 corrects this.
 :::
 :::
 
@@ -596,7 +596,7 @@ So far: **the reading is old, so the robot predicts; and a forecast is judged ag
 :::
 
 ::: {.footer}
-p7's picture · first half p10–p39 · second half p41–p67
+p7's picture · first half p10–p39 · second half p41–p68
 :::
 
 # Why 3: Why can no forecaster see arbitrarily far ahead? {.section-title}
@@ -756,30 +756,6 @@ Near 1 when $\phi^h$ is near 1 (p39). Persistence loses to the mean once $\phi^h
 Advanced · persistence: $\mathbb{E}\,(y_{t+h}-y_t)^2 = 2\gamma_0(1-\rho_h)$, with $\rho_h = \phi^h$ for AR(1)
 :::
 
-## When the system amplifies: exponential growth {.advanced}
-
-An unstable system multiplies a small initial error $e_0$ by the same factor at every step:
-
-$$e(h) \;=\; e_0\,e^{\lambda h} \qquad\Longrightarrow\qquad h^\ast \;=\; \frac{1}{\lambda}\,\ln\frac{\varepsilon}{e_0}$$
-
-::: {.fragment}
-| $\lambda = 0.1$ per step, tolerance $\varepsilon = 1$ | $e_0 = 0.01$ | $e_0 = 0.001$ | $e_0 = 0.0001$ |
-|:---|---:|---:|---:|
-| usable horizon $h^\ast$ (steps) | 46 | 69 | 92 |
-
-- A sensor ten times better buys $\ln 10 / \lambda = 23$ more steps. Ten times better again: another 23
-:::
-
-::: {.fragment}
-::: {.claim}
-$h^\ast$ grows only with the **logarithm** of the precision. No sensor, and no model, buys an unlimited horizon.
-:::
-:::
-
-::: {.footer}
-Advanced · Lorenz 1963 · Demo 2 (p56) measures $\lambda$ on a double pendulum · W14 returns
-:::
-
 ## Four shapes of $e(h)$
 
 {{< include assets/w01/shapes.inline.qmd >}}
@@ -796,23 +772,6 @@ $$h^\ast \;=\; \max\{\,h : e(h) \le \varepsilon\,\}$$
 
 ::: {.footer}
 Why 3 · $\varepsilon$ comes from whoever uses the forecast · made-up parameters, clap-data.json
-:::
-
-## What sets $h^\ast$, shape by shape
-
-| how the error grows | $e(h)$ | usable horizon $h^\ast$ | what buys a longer one |
-|:---|:---|:---|:---|
-| levels off | toward $\sqrt{\gamma_0}$ | unlimited if $\sqrt{\gamma_0} \le \varepsilon$ — but by then the forecast is just the mean | nothing: the series has forgotten |
-| random steps add up | $\sigma\sqrt{h}$ | $(\varepsilon/\sigma)^2$ | a more tolerant user |
-| a slope estimated wrong | $h\,\lvert c-\hat{c}\rvert$ | $\varepsilon \,/\, \lvert c-\hat{c}\rvert$ | a better estimate of the slope |
-| the system amplifies | $e_0\,e^{\lambda h}$ | $\dfrac{1}{\lambda}\ln\dfrac{\varepsilon}{e_0}$ | ten times the precision buys a fixed $\ln 10/\lambda$ steps |
-
-::: {.claim}
-A better sensor appears in only one row — and there, under a logarithm.
-:::
-
-::: {.footer}
-Why 3 · $\gamma_0$: the variance of the series · $e_0$: the starting error · $\lambda$: its growth rate · p48, p50
 :::
 
 ## Before Demo 2: three signals, three shapes
@@ -849,16 +808,74 @@ No noise anywhere, and the same equations for both. When do the two runs stop ag
 | growth rate $\lambda$, from the slope on the log axis | 1.85 per second |
 | time for the gap to double, $\ln 2 / \lambda$ | 0.37 s |
 | usable horizon $h^\ast$: the gap passes the tolerance | 4.06 s |
-| the same, with the starting gap ten times smaller | 5.26 s |
-
-::: {.claim}
-Ten times the precision bought 1.2 seconds, not ten times as long.
-:::
 
 :::
 
 ::: {.footer}
-Demo 2 · nothing random · over 40 other starts: a median of 1.1 s more per tenfold · returns in W14
+Demo 2 · `demos/w01_d2_three_signals` · nothing random: every run gives these numbers · returns in W14
+:::
+
+## Vote: “ten times the precision buys ten times the horizon”
+
+::: {.ask}
+Start the two pendulums ten times closer, 0.00001 rad apart. They agreed for 4 s; now they agree for about 40 s. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .warn .fragment}
+**False.** 5.26 s. Ten times the precision bought 1.2 seconds, not ten times as long.
+:::
+
+::: {.fragment}
+| starting gap (rad) | 0.01 | 0.001 | 0.0001 | 0.00001 | 0.000001 |
+|:---|---:|---:|---:|---:|---:|
+| the two runs agree for | 2.10 s | 3.14 s | 4.06 s | **5.26 s** | 6.31 s |
+| gained over the column to its left | | 1.04 s | 0.92 s | **1.20 s** | 1.05 s |
+
+:::
+
+::: {.footer}
+Why 3 · Demo 2, tolerance 0.3 rad · over 40 other starts: a median of 1.1 s per tenfold · nothing random
+:::
+
+## What sets $h^\ast$, shape by shape
+
+| how the error grows | $e(h)$ | usable horizon $h^\ast$ | what buys a longer one |
+|:---|:---|:---|:---|
+| levels off | toward $\sqrt{\gamma_0}$ | unlimited if $\sqrt{\gamma_0} \le \varepsilon$ — but by then the forecast is just the mean | nothing: the series has forgotten |
+| random steps add up | $\sigma\sqrt{h}$ | $(\varepsilon/\sigma)^2$ | a more tolerant user |
+| a slope estimated wrong | $h\,\lvert c-\hat{c}\rvert$ | $\varepsilon \,/\, \lvert c-\hat{c}\rvert$ | a better estimate of the slope |
+| the system amplifies | $e_0\,e^{\lambda h}$ | $\dfrac{1}{\lambda}\ln\dfrac{\varepsilon}{e_0}$ | ten times the precision buys a fixed $\ln 10/\lambda$ steps |
+
+::: {.claim}
+A better sensor appears in only one row — and there, under a logarithm.
+:::
+
+::: {.footer}
+Why 3 · $\gamma_0$: the variance of the series · $e_0$: the starting error · $\lambda$: its growth rate · p48, p57
+:::
+
+## When the system amplifies: exponential growth {.advanced}
+
+An unstable system multiplies a small initial error $e_0$ by the same factor at every step:
+
+$$e(h) \;=\; e_0\,e^{\lambda h} \qquad\Longrightarrow\qquad h^\ast \;=\; \frac{1}{\lambda}\,\ln\frac{\varepsilon}{e_0}$$
+
+::: {.fragment}
+| $\lambda = 0.1$ per step, tolerance $\varepsilon = 1$ | $e_0 = 0.01$ | $e_0 = 0.001$ | $e_0 = 0.0001$ |
+|:---|---:|---:|---:|
+| usable horizon $h^\ast$ (steps) | 46 | 69 | 92 |
+
+- A sensor ten times better buys $\ln 10 / \lambda = 23$ more steps. Ten times better again: another 23
+:::
+
+::: {.fragment}
+::: {.claim}
+$h^\ast$ grows only with the **logarithm** of the precision. No sensor, and no model, buys an unlimited horizon.
+:::
+:::
+
+::: {.footer}
+Advanced · Lorenz 1963 · Demo 2 (p54, p55) measured $\lambda$ on a double pendulum · W14 returns
 :::
 
 # Who uses it? Is it far enough, and in time? {.section-title}
@@ -871,7 +888,7 @@ Demo 2 · nothing random · over 40 other starts: a median of 1.1 s more per ten
 | **The question** | Two people say "we forecast the arm's position". How do you tell whether they mean the same thing, and whether either forecast is usable? |
 | **The idea** | Write every forecast into the same seven cells: what, given what, on which clock, in what form, how its error grows, against whom, for whom. |
 | **What it adds** | A discussion can always be brought back to numbers. One new row each week, all term. |
-| **What it leaves open** | Cell 4, the form of the output, and cell 7, who uses it: p66. Scoring them: W5 |
+| **What it leaves open** | Cell 4, the form of the output, and cell 7, who uses it: p67. Scoring them: W5 |
 | **Its name** | The **forecast ledger**. It plays the role the compute ledger and the latency budget play in the sister courses. |
 :::
 
@@ -885,16 +902,16 @@ The ledger · the seven cells are on the next slide
 |:---|:---|:---|:---|
 | 1 | **What is forecast** | a reading $\mathbf{y}$, a state $\mathbf{x}$, someone's path, the probability of a failure | p25 |
 | 2 | **Given what** | the last $L$ steps; any inputs known ahead, $\mathbf{u}_{t:t+H-1}$ | p27 |
-| 3 | **Time** | $\Delta t$, the horizon $H$ and $H\cdot\Delta t$, and $T_c$, $T_f$, $T_d$ | p60 |
-| 4 | **Output** | a point, quantiles, a distribution, a set or samples; the coverage measured | p66 |
-| 5 | **How the error grows** | $e(h)$: levels off, $\sqrt{h}$, $h$, or $e^{\lambda h}$ | p51 |
+| 3 | **Time** | $\Delta t$, the horizon $H$ and $H\cdot\Delta t$, and $T_c$, $T_f$, $T_d$ | p61 |
+| 4 | **Output** | a point, quantiles, a distribution, a set or samples; the coverage measured | p67 |
+| 5 | **How the error grows** | $e(h)$: levels off, $\sqrt{h}$, $h$, or $e^{\lambda h}$ | p50 |
 | 6 | **Whom it beats** | skill against the strongest naive forecast | p35 |
-| 7 | **Who uses it** | which decision; what too high and too low each cost; the closed-loop result | p66 |
+| 7 | **Who uses it** | which decision; what too high and too low each cost; the closed-loop result | p67 |
 
 : {tbl-colwidths="[4,24,62,10]"}
 
 ::: {.footer}
-The ledger · two inequalities to check each week, and one quantity to estimate: $h^\ast$ (p52)
+The ledger · two inequalities to check each week, and one quantity to estimate: $h^\ast$ (p51)
 :::
 
 ## Two inequalities to check every week
@@ -1021,7 +1038,7 @@ Pick one. Tell the person next to you why, in your own words, without a formula.
 |:----------------|:-------------------------|
 | **1** · It has sensors. Why does it still have to predict? | [What it reads is the past; what it commands acts in the future. Left alone, it lags by speed times delay (p12, p13, p19).]{.fragment fragment-index=1} |
 | **2** · Why read an error figure beside a naive forecast — which one? | [What the series gives away free is not the model's doing. Compare with the cheapest, strongest guess; which one that is changes with the signal and the lead (p35, p36, p47).]{.fragment fragment-index=2} |
-| **3** · Why can no forecaster see arbitrarily far ahead? | [Every step adds a little error, and errors pile up. Past some lead a forecast is no better than the average. That lead is set by the signal and by what its user can tolerate, not by the size of the model (p42, p47, p52).]{.fragment fragment-index=3} |
+| **3** · Why can no forecaster see arbitrarily far ahead? | [Every step adds a little error, and errors pile up. Past some lead a forecast is no better than the average. That lead is set by the signal and by what its user can tolerate, not by the size of the model (p42, p47, p51).]{.fragment fragment-index=3} |
 :::
 
 ::: {.footer}
@@ -1037,7 +1054,7 @@ The same three questions as p7
 5. **Is it an open-loop number**, scored against a recording, **or a closed-loop result**, scored after its output was acted on?
 
 ::: {.small}
-Today answered 1 (p35), part of 2 (p29), 4 (p61) and raised 5 (p66). Question 3 gets its example in W7.
+Today answered 1 (p35), part of 2 (p29), 4 (p62) and raised 5 (p67). Question 3 gets its example in W7.
 :::
 
 ::: {.footer}
@@ -1092,9 +1109,9 @@ All of these are free to read online
 
 - Miall & Wolpert, *Forward Models for Physiological Motor Control*, Neural Networks 9(8), 1996 — the forward model (p20)
 - Normey-Rico et al., *Control of dead-time process: From the Smith predictor to general multi-input multi-output dead-time compensators*, Frontiers in Control Engineering 3, 2022 (p20)
-- Lorenz, *Deterministic Nonperiodic Flow*, Journal of the Atmospheric Sciences 20(2), 1963 (p50)
-- Tang et al., *VLASH: Real-Time VLAs via Future-State-Aware Asynchronous Inference*, arXiv:2512.01031 (v2, 2026). A preprint (p63)
-- Hewamalage, Ackermann & Bergmeir, *Forecast evaluation for data scientists: common pitfalls and best practices*, Data Mining and Knowledge Discovery 37, 2023 (p70)
+- Lorenz, *Deterministic Nonperiodic Flow*, Journal of the Atmospheric Sciences 20(2), 1963 (p57)
+- Tang et al., *VLASH: Real-Time VLAs via Future-State-Aware Asynchronous Inference*, arXiv:2512.01031 (v2, 2026). A preprint (p64)
+- Hewamalage, Ackermann & Bergmeir, *Forecast evaluation for data scientists: common pitfalls and best practices*, Data Mining and Knowledge Discovery 37, 2023 (p71)
 - Repp, *Sensorimotor synchronization: A review of the tapping literature*, Psychonomic Bulletin & Review 12(6), 2005 — background to the clapping example; its numbers are not used
 - `lerobot/svla_so101_pickplace`, a dataset on the Hugging Face Hub (Apache-2.0). A dataset card, not a paper (p26, p28, p36, p47); data format: Cadene et al., *LeRobot*, ICLR 2026
 
@@ -1110,7 +1127,7 @@ Numbers on the slides: assets/w01/w01-data.json and clap-data.json
 | AR(1) | autoregressive model of order 1: the next value is a multiple of this one, plus noise (p48) |
 | FPP3 | *Forecasting: Principles and Practice*, 3rd edition; FPPPY is its Python edition (p31) |
 | LSTM | long short-term memory, a recurrent network (p38) |
-| RLT | *Robot Learning: A Tutorial*, Capuano et al. (p63) |
+| RLT | *Robot Learning: A Tutorial*, Capuano et al. (p64) |
 | RMS | root mean square (p12) |
 | RMSE | root-mean-square error (p26; defined on p34) |
 | sMAPE | symmetric mean absolute percentage error (p37) |
