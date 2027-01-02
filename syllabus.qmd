@@ -16,7 +16,7 @@ subtitle: "Course setup, structure, and the forecast ledger"
 | Language | Lectures in Mandarin, slides in English |
 | Demos | Run live in class on the lecturer's machine, at most one in each half of a lecture; other results are shown as figures computed before class |
 | Hands-on exercises | Optional, in four platform layers (see [Resources](resources.qmd)); they are **not graded**; any bonus is announced in class |
-| Project hardware | Planned around a single 16 GB CUDA GPU that you provide yourself — a planning baseline, not a cap. Most projects in this course can be done on a CPU: classical models, Kalman filters, conformal prediction, inference with small foundation models |
+| Project hardware | Planned around a single 16 GB CUDA GPU that you provide yourself — a planning baseline, not a cap. Most projects in this course can be done on a CPU: classical models, Kalman filters, conformal prediction, inference with small foundation models. "Projects" here means the midterm report and the final paper; the lab project runs on Google Colab and needs no GPU |
 | Assessment | Midterm report (40%), final paper (60%) |
 | Depth | Graduate — derivations, the literature behind each idea, open problems |
 
