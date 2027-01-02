@@ -259,10 +259,10 @@ SO-101 in MuJoCo · projector: the interactive viewer · today's examples move t
 |:---|:------------------|:------------------|
 | holds | what is not expected to change: masses, joints, actuators, options | everything that changes: positions `qpos`, velocities `qvel`, controls `ctrl`, `time` |
 | you | load it once, from a file | read it and write it at every step |
-| in week 1's words | the function $f$ | $x_t$ and $u_t$ |
+| in symbols | the function $f$ | the state $\mathbf{x}_t$ and the command $\mathbf{u}_t$ |
 :::
 
-$$x_{t+1} = f(x_t,\ u_t) \qquad\text{is one call:}\qquad \texttt{mj\_step(model, data)}$$
+$$\mathbf{x}_{t+1} = f(\mathbf{x}_t,\ \mathbf{u}_t) \qquad\text{is one call:}\qquad \texttt{mj\_step(model, data)}$$
 
 ::: {.claim}
 Keep them apart and everything later is easy to say: **a forecast is a guess about the state; a learned model (week 9) is a guess about $f$.**
@@ -316,7 +316,7 @@ In the dial's words: simulation is where you can switch the lights on
 {{< include assets/w02/pipeline.inline.qmd >}}
 
 ::: {.claim .fragment fragment-index=4}
-Three clocks live in three boxes: **physics** ($\delta t_{\mathrm{sim}}$), **control** ($T_c$), **recording** ($\Delta t$). The three whys sit at *record*, at *the table*, and at *score*.
+Three clocks, three places on this line: **control** ($T_c$) where the commands enter, **physics** ($\delta t_{\mathrm{sim}}$) in the step, **recording** ($\Delta t$) at *record*. The three whys sit in the yellow boxes: *record*, *the table*, *score*.
 :::
 
 ::: {.footer}
@@ -394,7 +394,7 @@ So ask two things before you record: how fast is the fastest motion you care abo
 :::
 
 ::: {.footer}
-Too far apart is one way to get it wrong. Too close together is another: stop 6
+Too far apart is one way to get it wrong. Can rows also be too close together? Stop 6
 :::
 
 ## Three clocks, and which knob to turn
@@ -561,7 +561,7 @@ Notebook §4, `command_lead` · "lines up best" is the largest correlation [Adva
 Notebook §4 · lead measured on the first 40 episodes: 4 rows for all six joints
 :::
 
-## Vote: “133 ms ahead, a sent command beats constant velocity”
+## Vote: “at 133 ms, a sent command beats constant velocity”
 
 ::: {.ask}
 The real arm, base joint: where will it be 4 rows (133 ms) from now? Extend its last two readings, or just read the command you have sent? Decide first — **1** true · **2** false · **3** it depends
@@ -631,7 +631,7 @@ From 1 Hz to 2 Hz the report goes from 8 ms late to 125 ms late. What changed?
 | 3 Hz | 49% | 114 ms |
 
 ::: {.claim .fragment}
-Raise the motor's force limit 100× and run it again: at 2 Hz and at 3 Hz the report is back to 100%, 3.4 ms late. The 125 ms was not a delay in the wiring. **The servo asked for more force than the motor may give.**
+Raise the motor's force limit 100× and run it again: at 2 Hz and at 3 Hz the report reaches the whole swing again (101%, 102%), only 3.4 ms late. The 125 ms was not a delay in the wiring. **The servo asked for more force than the motor may give.**
 :::
 
 ::: {.footer}
@@ -699,7 +699,7 @@ Five forecasters, two kinds of motion, leads from 20 ms to 1 s. **Before** you r
 Then run the two cells of §5. They draw $e(h)$ for the five forecasters, once for each kind of motion.
 
 ::: {.claim}
-Keep what you wrote. Look first at the **periodic** figure: one line on it does something no forecaster should be able to do.
+Keep what you wrote. Look first at the **periodic** figure: find **seasonal naive** in the legend and follow its line from left to right.
 :::
 
 ::: {.footer}
@@ -709,7 +709,7 @@ Notebook §5, Your turn 2 · the answers come back on p45
 ## Vote: “seasonal naive is better 1 s ahead than 20 ms ahead”
 
 ::: {.ask}
-Your own figure, periodic stretch. The red line falls from 0.0209 rad at 20 ms to 0.0001 at 1 s. Do you believe it? — **1** true · **2** false · **3** it depends
+Your own figure, periodic stretch. Seasonal naive falls from 0.0209 rad at 20 ms to 0.0001 at 1 s. Do you believe it? — **1** true · **2** false · **3** it depends
 :::
 
 {{< include assets/w02/eh-default.inline.qmd >}}
@@ -786,10 +786,13 @@ Glue the 12 episodes into one long series and score that. At $h = 1$ only **0.64
 | constant velocity | 0.0080 | 0.0139 | **+73%** |
 | persistence | 0.0169 | 0.0186 | +11% |
 
+::: {.small}
+At a join the series "jumps" by 0.20 rad: 12× a real one-row step. Squared and then averaged, a few such pairs dominate.
+:::
 :::
 
 ::: {.footer}
-At a join: a 0.20 rad "jump", 12× a real step · computed before class, not in the notebook
+Computed before class, not in the notebook · six joints together · w02-data.json
 :::
 
 ## A third way: a re-run is not a new episode
@@ -809,11 +812,11 @@ Record an episode twice with the **same seed**. Then copy one episode 12 times a
 :::
 
 ::: {.claim .fragment}
-A simulator is deterministic: same seed, same data. Twelve copies are **one** episode, and no curve will tell you so. What makes episodes count is what **differs** between them.
+A simulator is deterministic: same seed, same data. Twelve copies are **one** episode, and no curve will tell you so. What makes episodes count is what **differs** between them. On the dial: the same gap, 100 more rows, still 0 3 2 1.
 :::
 
 ::: {.footer}
-Dial: same gap, 100 more rows, still 0 3 2 1 · computed before class, not in the notebook
+Computed before class, not in the notebook · w02-data.json
 :::
 
 ## An $e(h)$ that does not fool you: which pairs count
@@ -857,7 +860,7 @@ A lead counted in rows is a different question on every recording. Ask first how
 :::
 
 ::: {.footer}
-Why 1 and why 3: rows or seconds on the axis · periodic stretch · §5, *Steps are not seconds*
+Why 1, and why 3 · periodic stretch, no noise · notebook §5, the last Predict first
 :::
 
 # Stop 6: Real sensors are noisy and late. Does the same naive forecaster still win? {.section-title}
@@ -958,7 +961,7 @@ Checked: a steady ramp at $2\sigma_n$ ties (2.446, 2.439) · your recording ties
 
 $$y_t = x_{t-d} + \epsilon_t, \qquad T_d = d\cdot\Delta t$$
 
-| delay $d$ | "the old reading is where it is now": error (rad) | persistence at lead $h = d$ (rad) |
+| delay $d$ | the old reading taken as "now" (rad) | persistence at lead $h = d$ (rad) |
 |:---|---:|---:|
 | 1 row, 20 ms | 0.0135 | 0.0135 |
 | 5 rows, 100 ms | 0.0674 | 0.0674 |
