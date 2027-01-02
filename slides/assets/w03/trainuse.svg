@@ -1,77 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1240 332" width="100%" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica Neue,PingFang TC,Noto Sans TC,sans-serif"><defs><marker id="ah-trainuse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs><text x="20" y="32" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="700">When fitting: every input is a real reading</text><rect x="20" y="46" width="377.333" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="36" y="78" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Real past values</text><text x="36" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">the last few rows,</text><text x="36" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">exactly as recorded</text><line x1="400.333" y1="99" x2="428.333" y2="99" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-trainuse)"/><rect x="431.333" y="46" width="377.333" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="447.333" y="78" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">The model</text><text x="447.333" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">says what the</text><text x="447.333" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">next row will be</text><line x1="811.667" y1="99" x2="839.667" y2="99" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-trainuse)"/><rect x="842.667" y="46" width="377.333" height="106" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/><text x="858.667" y="78" font-size="23" fill="#15803d" text-anchor="start" font-weight="700">The miss, one step ahead</text><text x="858.667" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">all that least squares, the</text><text x="858.667" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">criterion and the test see</text><g class="fragment" data-fragment-index="1"><text x="20" y="196" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="700">When using it beyond one step</text><rect x="20" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="36" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Real values, to now</text><text x="36" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">then nothing more</text><text x="36" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">to read</text><line x1="297.5" y1="263" x2="325.5" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-trainuse)"/><rect x="328.5" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="344.5" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">The model</text><text x="344.5" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">its own forecast goes</text><text x="344.5" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">back in as an input</text><line x1="606" y1="263" x2="634" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-trainuse)"/><rect x="637" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="653" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700" textLength="71.2" lengthAdjust="spacing">Again,</text><svg x="730.401" y="221.028" width="16.008" height="26.7116" viewBox="0 0 16.008 26.711625"><defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
  </defs>
- <g id="t171-figure_1">
-  <g id="t171-patch_1">
-   <path d="M 0 26.711625 
-L 16.008 26.711625 
-L 16.008 0 
-L 0 0 
-L 0 26.711625 
-z
-" style="fill: none"/>
-  </g>
-  <g id="t171-text_1">
-   <!-- $h$ -->
-   <g style="fill: #1f2328" transform="translate(0 20.971687) scale(0.276 -0.276)">
-    <defs>
-     <path id="t171-Cmmi10-68" d="M 341 116 
-Q 341 153 347 172 
-L 1275 3872 
-Q 1300 3981 1306 4044 
-Q 1306 4147 891 4147 
-Q 825 4147 825 4231 
-Q 828 4247 839 4287 
-Q 850 4328 867 4350 
-Q 884 4372 916 4372 
-L 1778 4441 
-L 1797 4441 
-Q 1797 4434 1819 4423 
-Q 1841 4413 1844 4409 
-Q 1856 4378 1856 4359 
-L 1356 2363 
-Q 1750 2828 2291 2828 
-Q 2516 2828 2680 2750 
-Q 2844 2672 2936 2514 
-Q 3028 2356 3028 2138 
-Q 3028 1875 2911 1503 
-Q 2794 1131 2619 672 
-Q 2528 463 2528 288 
-Q 2528 97 2675 97 
-Q 2925 97 3092 364 
-Q 3259 631 3328 941 
-Q 3341 978 3378 978 
-L 3456 978 
-Q 3481 978 3497 961 
-Q 3513 944 3513 922 
-Q 3513 916 3506 903 
-Q 3450 672 3339 448 
-Q 3228 225 3059 76 
-Q 2891 -72 2663 -72 
-Q 2438 -72 2278 83 
-Q 2119 238 2119 459 
-Q 2119 578 2169 709 
-Q 2350 1191 2470 1569 
-Q 2591 1947 2591 2234 
-Q 2591 2419 2519 2541 
-Q 2447 2663 2278 2663 
-Q 1934 2663 1678 2452 
-Q 1422 2241 1234 1894 
-L 800 147 
-Q 775 50 703 -11 
-Q 631 -72 538 -72 
-Q 456 -72 398 -17 
-Q 341 38 341 116 
-z
-" transform="scale(0.015625)"/>
-    </defs>
-    <use xlink:href="#t171-Cmmi10-68" transform="translate(0 0.609375)"/>
-   </g>
-  </g>
- </g>
-</svg><text x="752.619" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700" textLength="60.0" lengthAdjust="spacing">times</text><text x="653" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">each pass starts</text><text x="653" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">from a guess</text><line x1="914.5" y1="263" x2="942.5" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-trainuse)"/><rect x="945.5" y="210" width="274.5" height="106" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="7 5"/><text x="961.5" y="242" font-size="23" fill="#dc2626" text-anchor="start" font-weight="700" textLength="184.2" lengthAdjust="spacing">The miss at lead</text><svg x="1151.93" y="221.028" width="16.008" height="26.7116" viewBox="0 0 16.008 26.711625"><defs>
-  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
- </defs>
  <g id="t172-figure_1">
   <g id="t172-patch_1">
    <path d="M 0 26.711625 
@@ -84,7 +13,7 @@ z
   </g>
   <g id="t172-text_1">
    <!-- $h$ -->
-   <g style="fill: #dc2626" transform="translate(0 20.971687) scale(0.276 -0.276)">
+   <g style="fill: #1f2328" transform="translate(0 20.971687) scale(0.276 -0.276)">
     <defs>
      <path id="t172-Cmmi10-68" d="M 341 116 
 Q 341 153 347 172 
@@ -137,6 +66,77 @@ z
 " transform="scale(0.015625)"/>
     </defs>
     <use xlink:href="#t172-Cmmi10-68" transform="translate(0 0.609375)"/>
+   </g>
+  </g>
+ </g>
+</svg><text x="752.619" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700" textLength="60.0" lengthAdjust="spacing">times</text><text x="653" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">each pass starts</text><text x="653" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">from a guess</text><line x1="914.5" y1="263" x2="942.5" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-trainuse)"/><rect x="945.5" y="210" width="274.5" height="106" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="7 5"/><text x="961.5" y="242" font-size="23" fill="#dc2626" text-anchor="start" font-weight="700" textLength="184.2" lengthAdjust="spacing">The miss at lead</text><svg x="1151.93" y="221.028" width="16.008" height="26.7116" viewBox="0 0 16.008 26.711625"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t173-figure_1">
+  <g id="t173-patch_1">
+   <path d="M 0 26.711625 
+L 16.008 26.711625 
+L 16.008 0 
+L 0 0 
+L 0 26.711625 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t173-text_1">
+   <!-- $h$ -->
+   <g style="fill: #dc2626" transform="translate(0 20.971687) scale(0.276 -0.276)">
+    <defs>
+     <path id="t173-Cmmi10-68" d="M 341 116 
+Q 341 153 347 172 
+L 1275 3872 
+Q 1300 3981 1306 4044 
+Q 1306 4147 891 4147 
+Q 825 4147 825 4231 
+Q 828 4247 839 4287 
+Q 850 4328 867 4350 
+Q 884 4372 916 4372 
+L 1778 4441 
+L 1797 4441 
+Q 1797 4434 1819 4423 
+Q 1841 4413 1844 4409 
+Q 1856 4378 1856 4359 
+L 1356 2363 
+Q 1750 2828 2291 2828 
+Q 2516 2828 2680 2750 
+Q 2844 2672 2936 2514 
+Q 3028 2356 3028 2138 
+Q 3028 1875 2911 1503 
+Q 2794 1131 2619 672 
+Q 2528 463 2528 288 
+Q 2528 97 2675 97 
+Q 2925 97 3092 364 
+Q 3259 631 3328 941 
+Q 3341 978 3378 978 
+L 3456 978 
+Q 3481 978 3497 961 
+Q 3513 944 3513 922 
+Q 3513 916 3506 903 
+Q 3450 672 3339 448 
+Q 3228 225 3059 76 
+Q 2891 -72 2663 -72 
+Q 2438 -72 2278 83 
+Q 2119 238 2119 459 
+Q 2119 578 2169 709 
+Q 2350 1191 2470 1569 
+Q 2591 1947 2591 2234 
+Q 2591 2419 2519 2541 
+Q 2447 2663 2278 2663 
+Q 1934 2663 1678 2452 
+Q 1422 2241 1234 1894 
+L 800 147 
+Q 775 50 703 -11 
+Q 631 -72 538 -72 
+Q 456 -72 398 -17 
+Q 341 38 341 116 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t173-Cmmi10-68" transform="translate(0 0.609375)"/>
    </g>
   </g>
  </g>

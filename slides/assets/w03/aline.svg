@@ -441,4 +441,70 @@ z
    </g>
   </g>
  </g>
-</svg><circle cx="60" cy="176" r="9" fill="#6d28d9" stroke="#6d28d9" stroke-width="2"/><text x="50" y="252" font-size="23" fill="#6d28d9" text-anchor="start" font-weight="700">never move:</text><text x="50" y="282" font-size="23" fill="#6d28d9" text-anchor="start" font-weight="400">the mean so far</text><circle cx="620" cy="176" r="9" fill="#b45309" stroke="#b45309" stroke-width="2"/><text x="620" y="252" font-size="23" fill="#b45309" text-anchor="middle" font-weight="700">all the way:</text><text x="620" y="282" font-size="23" fill="#b45309" text-anchor="middle" font-weight="400">persistence</text><g class="fragment" data-fragment-index="1"><line x1="88" y1="164" x2="88" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="88" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="88" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">at rest</text><line x1="228" y1="164" x2="228" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="228" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="228" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.02 Hz</text><line x1="340" y1="164" x2="340" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="340" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="340" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.05 Hz</text><line x1="480" y1="164" x2="480" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="480" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="480" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.1 Hz</text><line x1="620" y1="164" x2="620" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="620" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="620" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.2 Hz</text><line x1="844" y1="164" x2="844" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="844" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="844" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.5 Hz</text><text x="60" y="28" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="400">the best a for the simulated arm, reading noise 0.005 rad, as the swing gets faster</text></g><g class="fragment" data-fragment-index="2"><line x1="1096" y1="164" x2="1096" y2="140" stroke="#dc2626" stroke-width="1.4"/><circle cx="1096" cy="176" r="6" fill="#fff" stroke="#dc2626" stroke-width="2"/><text x="1096" y="132" font-size="23" fill="#dc2626" text-anchor="middle" font-weight="700">the real arm: 1.85</text><text x="1180" y="252" font-size="23" fill="#dc2626" text-anchor="end" font-weight="700">past 1: the data is asking</text><text x="1180" y="282" font-size="23" fill="#dc2626" text-anchor="end" font-weight="400">for a trend term</text></g><text x="1220" y="322" font-size="19" fill="#6b7280" text-anchor="end" font-weight="400">w03-data.json</text></svg>
+</svg><circle cx="60" cy="176" r="9" fill="#6d28d9" stroke="#6d28d9" stroke-width="2"/><text x="50" y="252" font-size="23" fill="#6d28d9" text-anchor="start" font-weight="700">never move:</text><text x="50" y="282" font-size="23" fill="#6d28d9" text-anchor="start" font-weight="400">the mean so far</text><circle cx="620" cy="176" r="9" fill="#b45309" stroke="#b45309" stroke-width="2"/><text x="620" y="252" font-size="23" fill="#b45309" text-anchor="middle" font-weight="700">all the way:</text><text x="620" y="282" font-size="23" fill="#b45309" text-anchor="middle" font-weight="400">persistence</text><g class="fragment" data-fragment-index="1"><line x1="88" y1="164" x2="88" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="88" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="88" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">at rest</text><line x1="228" y1="164" x2="228" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="228" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="228" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.02 Hz</text><line x1="340" y1="164" x2="340" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="340" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="340" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.05 Hz</text><line x1="480" y1="164" x2="480" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="480" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="480" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.1 Hz</text><line x1="620" y1="164" x2="620" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="620" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="620" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.2 Hz</text><line x1="844" y1="164" x2="844" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="844" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="844" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.5 Hz</text><text x="60" y="28" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="400" textLength="86.7" lengthAdjust="spacing">the best</text><svg x="152.954" y="7.02831" width="14.628" height="26.7116" viewBox="0 0 14.628 26.711625"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t89-figure_1">
+  <g id="t89-patch_1">
+   <path d="M 0 26.711625 
+L 14.628 26.711625 
+L 14.628 0 
+L 0 0 
+L 0 26.711625 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t89-text_1">
+   <!-- $a$ -->
+   <g style="fill: #0b5cad" transform="translate(0 20.971687) scale(0.276 -0.276)">
+    <defs>
+     <path id="t89-Cmmi10-61" d="M 1113 -72 
+Q 709 -72 476 233 
+Q 244 538 244 953 
+Q 244 1363 456 1803 
+Q 669 2244 1030 2536 
+Q 1391 2828 1806 2828 
+Q 1997 2828 2147 2725 
+Q 2297 2622 2381 2444 
+Q 2453 2700 2663 2700 
+Q 2744 2700 2798 2651 
+Q 2853 2603 2853 2522 
+Q 2853 2503 2851 2493 
+Q 2850 2484 2847 2472 
+L 2400 684 
+Q 2356 494 2356 372 
+Q 2356 97 2541 97 
+Q 2741 97 2845 351 
+Q 2950 606 3022 941 
+Q 3034 978 3072 978 
+L 3150 978 
+Q 3175 978 3190 956 
+Q 3206 934 3206 916 
+Q 3094 469 2961 198 
+Q 2828 -72 2528 -72 
+Q 2313 -72 2147 54 
+Q 1981 181 1941 391 
+Q 1528 -72 1113 -72 
+z
+M 1119 97 
+Q 1350 97 1567 270 
+Q 1784 444 1941 678 
+Q 1947 684 1947 697 
+L 2291 2088 
+L 2297 2106 
+Q 2259 2334 2132 2498 
+Q 2006 2663 1791 2663 
+Q 1575 2663 1389 2486 
+Q 1203 2309 1075 2069 
+Q 950 1813 836 1366 
+Q 722 919 722 672 
+Q 722 450 817 273 
+Q 913 97 1119 97 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t89-Cmmi10-61" transform="translate(0 0.8125)"/>
+   </g>
+  </g>
+ </g>
+</svg><text x="173.792" y="28" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="400" textLength="768.3" lengthAdjust="spacing">for the simulated arm, reading noise 0.005 rad, as the swing gets faster</text></g><g class="fragment" data-fragment-index="2"><line x1="1096" y1="164" x2="1096" y2="140" stroke="#dc2626" stroke-width="1.4"/><circle cx="1096" cy="176" r="6" fill="#fff" stroke="#dc2626" stroke-width="2"/><text x="1096" y="132" font-size="23" fill="#dc2626" text-anchor="middle" font-weight="700">the real arm: 1.85</text><text x="1180" y="252" font-size="23" fill="#dc2626" text-anchor="end" font-weight="700">past 1: the data is asking</text><text x="1180" y="282" font-size="23" fill="#dc2626" text-anchor="end" font-weight="400">for a trend term</text></g><text x="1220" y="322" font-size="19" fill="#6b7280" text-anchor="end" font-weight="400">w03-data.json</text></svg>

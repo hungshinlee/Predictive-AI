@@ -145,7 +145,7 @@ Each naive forecaster bets on one thing, and looks at one or two rows to do it. 
 :::
 
 ::: {.footer}
-Week 2 p45 · your own notebook, random-target stretch · w02-data.json
+Week 2 p46 · your own notebook, random-target stretch · w02-data.json
 :::
 
 ## Today's route: two halves, six stops, three whys
@@ -218,18 +218,23 @@ The three blue boxes are the three whys · FPP3 ch. 8 and ch. 9 follow the same 
 Why 1 · a made-up series · decomposition; the standard tool is STL (FPP3 §3.6)
 :::
 
-## Autocorrelation: slide a copy of the series by $k$ rows, and compare
+## Autocorrelation: slide a copy by $k$ rows, and compare
 
 - Take the series and a copy of it moved $k$ rows later. **$r_k$** is how alike the two are: near 1, row $t$ looks like row $t-k$; near 0, one tells you nothing about the other; near −1, they are opposite
+
+| two runs from the room, each against itself one row later | $r_1$ | reads as |
+|:----------------|---:|:--------|
+| 24, 18, 16, 22, 16, 18, 22, 24 | $-0.05$ | says nothing about the next |
+| 20, 22, 24, 26, 28, 30, 32, 34 | $0.625$ | high follows high |
 
 $$r_k = \frac{\sum_{t=k+1}^{n}(y_t - \bar{y})(y_{t-k} - \bar{y})}{\sum_{t=1}^{n}(y_t - \bar{y})^2}$$
 
 - $r_k$ drawn against the lag $k$ is the **autocorrelation function (ACF)**
 - For white noise, about 95% of the $r_k$ fall within $\pm 1.96/\sqrt{n}$: the pale blue band in today's plots
-- For “next row = 0.9 × this row + noise”, $r_k = 0.9^k$. Measured: $r_5$ = 0.592, $r_{10}$ = 0.351. The formula: 0.590, 0.349
+- For “next row = 0.9 × this row + noise”, $r_k = 0.9^k$: measured $r_5 = 0.592$, $r_{10} = 0.351$; the formula gives 0.590, 0.349
 
 ::: {.footer}
-Why 1 · FPP3 §2.8–§2.9 · $\bar{y}$: the mean · last line: a simulated series
+Why 1 · FPP3 §2.8–§2.9 · $\bar{y}$: the mean · the room: halfway-data.json · last line: simulated
 :::
 
 ## A repeating task: where does the autocorrelation peak?
@@ -241,7 +246,7 @@ The base joint swings once every 2 s; one row every 20 ms. At which lag $k$ is t
 {{< include assets/w03/acf-periodic.inline.qmd >}}
 
 ::: {.claim .fragment fragment-index=2}
-The peak sits one cycle back: **$m$ = 100 rows**. A repeating task gives a robot a season of its own; no calendar is needed.
+The peak sits one cycle back: **$m = 100$ rows**. A repeating task gives a robot a season of its own; no calendar is needed.
 :::
 
 ::: {.footer}
@@ -262,7 +267,7 @@ Every row looks almost exactly like the one before it. Decide first — **1** tr
 | | $r_1$ of the series | after subtracting the row before | what is left to take |
 |:---|---:|:---|:---|
 | a random walk (made up) | 0.987 | white noise: 4.6% of $r_k$ outside the band | nothing: persistence is the best there is |
-| a real arm, joint 0 | 0.9991 | $r_1$ = 0.981 | a lot: constant velocity cuts 2.25 to 0.36 at 33 ms |
+| a real arm, joint 0 | 0.9991 | $r_1 = 0.981$ | a lot: constant velocity cuts 2.25 to 0.36 at 33 ms |
 
 :::
 
@@ -293,7 +298,7 @@ Why 1 · FPP3 §9.1
 {{< include assets/w03/acf-real.inline.qmd >}}
 
 ::: {.claim .fragment fragment-index=4}
-Copying the last row removes 96% of the spread. Constant velocity removes four fifths of what is left. And $r_1$ = 0.26 says a little is still there: **that last part is what a model is for.**
+Copying the last row removes 96% of the spread. Constant velocity removes four fifths of what is left. And $r_1 = 0.26$ says a little is still there: **that last part is what a model is for.**
 :::
 
 ::: {.footer}
@@ -302,8 +307,8 @@ Why 1 · Chart A · the three numbers are standard deviations (sd), in the datas
 
 ## Two things a sample ACF hides {.advanced}
 
-- **It shrinks with the lag.** With $n$ rows, $r_k$ can reach at most about $(n-k)/n$. The 30 s recording gave $r_{100}$ = 0.93. Last week's stretches, 250 rows each, give 0.60, with the peak moved to lag 98. To see a cycle, record several of them
-- **It says “difference me”.** A series is *stationary* when its statistics do not change if you shift it in time. An ACF that starts near 1 and dies slowly is the usual sign that it is not: the random walk still has $r_{50}$ = 0.51
+- **It shrinks with the lag.** With $n$ rows, $r_k$ can reach at most about $(n-k)/n$. The 30 s recording gave $r_{100} = 0.93$. Last week's stretches, 250 rows each, give 0.60, with the peak moved to lag 98. To see a cycle, record several of them
+- **It says “difference me”.** A series is *stationary* when its statistics do not change if you shift it in time. An ACF that starts near 1 and dies slowly is the usual sign that it is not: the random walk still has $r_{50} = 0.51$
 - **With a long series the band is very narrow.** Small values fall outside it and may still matter little. Read how large $r_k$ is, not only which side of the band it is on (p57)
 
 ::: {.footer}
@@ -331,7 +336,7 @@ Why 2 · FPP3: Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*,
 ## Back to the numbers on the screen: one rule, written three ways
 
 ::: {.fragment fragment-index=1}
-**Correct the miss** — what you did. After 24 lit up: 20 + ½ × (24 − 20) = 22
+**Correct the miss** — what you did. After 24 lit up: $20 + \tfrac{1}{2} \times (24 - 20) = 22$
 
 $$\ell_t = \ell_{t-1} + a\,(y_t - \ell_{t-1}),\qquad \hat{y}_{t+1\mid t} = \ell_t$$
 :::
@@ -372,7 +377,7 @@ The arm does not move. Every reading carries a little noise. Decide first — **
 | never update: the mean so far | 0.0051 |
 | copy the last reading: persistence | 0.0073 |
 | constant velocity | 0.0128 |
-| the best fraction to move: $a$ = 0.05 | 0.0051 |
+| the best fraction to move: $a = 0.05$ | 0.0051 |
 
 :::
 
@@ -391,7 +396,7 @@ Moving far trusts the reading; moving little trusts your estimate. Halfway is a 
 :::
 
 ::: {.footer}
-Why 2 · both formulas checked by simulation: 1.339 and 1.337 at $a$ = ½ · halfway-data.json
+Why 2 · both formulas checked by simulation: 1.339 and 1.337 at $a = \tfrac{1}{2}$ · halfway-data.json
 :::
 
 ## Before Demo 1: on an arm, how far should you move?
@@ -478,7 +483,7 @@ Why 2 · simulated sweep, and the public recording of a real SO-101 · w03-data.
 
 {{< include assets/w03/ramp.inline.qmd >}}
 
-- The room's third run: B settles 2 ÷ ½ = 4 short. In general the lag is (change per row) ÷ $a$, on one side; and beyond one step the forecast is flat
+- The room's third run: B settles $2 \div \tfrac{1}{2} = 4$ short. In general the lag is (change per row) ÷ $a$, on one side; and beyond one step the forecast is flat
 
 ::: {.fragment fragment-index=2}
 - **Holt's method** keeps a second number, the trend $b_t$, corrected by the same miss: the forecast is $\ell_t + h\,b_t$, a straight line
@@ -553,7 +558,7 @@ Stop 3 · FPP3 chapter 9
 | part | in words | written out |
 |:---|:---|:---|
 | **AR($p$)**, autoregressive | the next value is a weighted mix of the last $p$ values | $y_t = c + \phi_1 y_{t-1} + \dots + \phi_p y_{t-p} + \epsilon_t$ |
-| **I($d$)**, integrated | difference the series $d$ times first | $d$ = 1: model $y_t - y_{t-1}$ instead of $y_t$ |
+| **I($d$)**, integrated | difference the series $d$ times first | $d = 1$: model $y_t - y_{t-1}$ instead of $y_t$ |
 | **MA($q$)**, moving average | … plus a mix of the last $q$ misses | $\dots + \theta_1 \epsilon_{t-1} + \dots + \theta_q \epsilon_{t-q}$ |
 
 - Together: **ARIMA($p$, $d$, $q$)**. Three counts name a model
@@ -604,8 +609,8 @@ $$y_t - y_{t-1} = \epsilon_t - (1-a)\,\epsilon_{t-1}$$
 :::
 
 ::: {.fragment fragment-index=4}
-4. The differences are this row's noise plus a multiple of the last row's: an MA(1) with $\theta_1 = a - 1$. Check with $a$ = 0.4: $r_1$ of the differences is −0.442 measured, $\theta_1/(1+\theta_1^2)$ = −0.441
-5. Beyond one step the forecast is flat, and its error variance is $\sigma^2\big(1 + (h-1)\,a^2\big)$: measured 1.001, 1.638, 4.042 at $h$ = 1, 5, 20
+4. The differences are this row's noise plus a multiple of the last row's: an MA(1) with $\theta_1 = a - 1$. Check with $a = 0.4$: $r_1$ of the differences is $-0.442$ measured, $\theta_1/(1+\theta_1^2) = -0.441$
+5. Beyond one step the forecast is flat, and its error variance is $\sigma^2\big(1 + (h-1)\,a^2\big)$: measured 1.001, 1.638, 4.042 at $h = 1, 5, 20$
 :::
 
 ::: {.small}
@@ -645,7 +650,7 @@ Stop 3 · four AR(2) models written by hand · $(\phi_1, \phi_2) = (2, -1)$ is c
 
 ## A pair of complex eigenvalues is a cycle {.advanced}
 
-- Fit an AR(2) to the arm's repeating motion: $(\phi_1, \phi_2) = (1.9958,\, -0.9997)$. Its eigenvalues are a complex pair on the unit circle. Their angle $\omega$ means one turn every $2\pi/\omega$ = 99.95 rows: **$m$ is hidden in the angle**
+- Fit an AR(2) to the arm's repeating motion: $(\phi_1, \phi_2) = (1.9958,\, -0.9997)$. Its eigenvalues are a complex pair on the unit circle. Their angle $\omega$ means one turn every $2\pi/\omega = 99.95$ rows: **$m$ is hidden in the angle**
 - On the real arm the fit is $(1.978,\, -0.980)$: almost constant velocity's $(2, -1)$, and almost the same error, 0.360 against 0.361 at 33 ms
 - “Stationary”, said two ways: every eigenvalue of $\mathbf{A}$ lies inside the unit circle; or every root of $1 - \phi_1 z - \dots - \phi_p z^p$ lies outside it
 
@@ -656,7 +661,7 @@ Stop 3 · simulated SO-101 without reading noise, and the public recording · w0
 ## Live, screen 2: smoothing and AR beside the naive forecasters
 
 ::: {.ask}
-Fitted on 40 episodes of a real arm, scored on 10 others. How much does the best model add over the strongest naive forecaster: at 33 ms, and at one second?
+Fitted on 40 episodes of a real arm, scored on 10 others. How much does the best model add over persistence and constant velocity: at 33 ms, and at one second?
 :::
 
 ::: {.fragment}
@@ -674,11 +679,11 @@ Fitted on 40 episodes of a real arm, scored on 10 others. How much does the best
 Demo 1, screen 2 (p26, p27) · a real SO-101, public recording · fill in from the screen
 :::
 
-## On the real arm: what a model adds over the strongest naive forecaster
+## On the real arm: what a model adds over constant velocity
 
 | RMSE, joint 0 | 33 ms | 133 ms | 300 ms | 500 ms | 1 s |
 |:---|---:|---:|---:|---:|---:|
-| persistence (and SES: it picks $a$ = 1.0) | 2.25 | 8.90 | 19.5 | 31.4 | 55.8 |
+| persistence (and SES: it picks $a = 1.0$) | 2.25 | 8.90 | 19.5 | 31.4 | 55.8 |
 | constant velocity | 0.361 | 2.40 | 8.61 | 18.9 | 53.3 |
 | AR(2) | 0.360 | 2.36 | 8.20 | 17.3 | 42.5 |
 | AR(8) | 0.330 | 2.16 | 7.74 | 16.6 | 39.5 |
@@ -775,13 +780,7 @@ Why 3 · the same simulated readings, one noise draw · FPP3 §5.4
 $$Q^\ast = n\,(n+2) \sum_{k=1}^{J} \frac{r_k^2}{n-k}$$
 
 - If the residuals are white noise, $Q^\ast$ is roughly $\chi^2$ with $J$ degrees of freedom (for an ARIMA, $J$ minus its number of AR and MA weights). A small $p$-value says: a pattern is left
-- How many lags? FPP3 suggests $J$ = 10 for a series with no cycle, and $2m$ for one with a cycle of $m$ rows
-
-::: {.fragment}
-::: {.firstpic}
-**Think of it this way first:** if the residuals show no pattern, the model can be trusted. p57 corrects this.
-:::
-:::
+- How many lags? FPP3 suggests $J = 10$ for a series with no cycle, and $2m$ for one with a cycle of $m$ rows
 
 ::: {.footer}
 Why 3 · Ljung & Box, Biometrika 65, 1978 · FPP3 §5.4, §9.7
@@ -804,6 +803,12 @@ The same motor, the same 120 s. A model with a trend term passes the test nearly
 | AR(1) with a mean | 179 of 200 | 54.5 °C |
 | what happens | | 57.2 °C |
 
+:::
+
+::: {.fragment}
+::: {.firstpic}
+**Think of it this way first:** no pattern in the residuals means the model has taken all it can see. p57 corrects this.
+:::
 :::
 
 ::: {.footer}
@@ -886,7 +891,7 @@ Why 3 · simulated, made up · medians of 200 noise draws, among the runs that c
 
 ## What passing the test means — and what it does not
 
-**Passing means:** the kind of linear structure you put in the model has been used up, in the first $J$ lags, one step ahead.
+**“All it can see”, corrected. Passing means:** the kind of linear structure you put in the model has been used up, in the first $J$ lags, one step ahead.
 
 **It does not mean:**
 
@@ -894,10 +899,12 @@ Why 3 · simulated, made up · medians of 200 noise draws, among the runs that c
 - nothing repeats beyond lag $J$ — speech: fine on 10 lags, a spike at lag 80
 - the inputs will stay as they were — load × 1.5 at 300 s: the forecast for 600 s is 13 °C too low, and nothing in the earlier residuals points to it
 
+::: {.fragment}
 **And failing does not always mean “useless”:**
 
 - the AR(1) fails because the readings are noisy, a matter for week 4; its shape was right
-- with 2,569 residuals on the real arm, $r_1$ = −0.09 is rejected at $p \approx 10^{-11}$. Read how large $r_k$ is, not only the $p$-value
+- with 2,569 residuals on the real arm, $r_1 = -0.09$ is rejected at $p \approx 10^{-11}$. Read how large $r_k$ is, not only the $p$-value
+:::
 
 ::: {.footer}
 Why 3 · load change: simulated · real arm: AR(8) on the test episodes · w03-data.json
@@ -936,14 +943,14 @@ Why 3 · AICc: corrected Akaike information criterion · `statsforecast` 1.7.6
 
 $$\mathrm{AICc} = -2\log\hat{L} \;+\; 2k \;+\; \frac{2k\,(k+1)}{n-k-1}$$
 
-| simulated arm, random targets, $n$ = 1,872 | $p$ = 1 | 2 | 4 | 8 | 16 |
+| simulated arm, random targets, $n = 1{,}872$ | $p = 1$ | 2 | 4 | 8 | 16 |
 |:---|---:|---:|---:|---:|---:|
 | AICc | −15228 | −17737 | −18502 | **−18531** | −18529 |
 | one-step miss on the fitted rows (rad) | 0.0171 | 0.00874 | 0.00712 | 0.00705 | 0.00702 |
 
 - The fit always improves with $p$; the penalty is what stops it. From 8 to 16 the fit gains 14.2 and the penalty costs 16.3
 - Every $p$ must be scored on the same rows: start them all where the largest $p$ can start
-- With many rows it hardly penalises. On the real arm ($n$ = 8,460) it takes 8 out of 1 to 8, and 16 out of 1 to 16, for a fit that is 0.1% better. On held-out rows AR(6) and AR(8) are the same
+- With many rows it hardly penalises. On the real arm ($n = 8{,}460$) it takes 8 out of 1 to 8, and 16 out of 1 to 16, for a fit that is 0.1% better. On held-out rows AR(6) and AR(8) are the same
 
 ::: {.footer}
 Why 3 · $\hat{L}$: the likelihood · $k$: numbers estimated, residual variance included
@@ -981,7 +988,7 @@ Stop 5 · a real SO-101, public recording, test episodes · w03-data.json
 
 $$\tfrac{1}{4}\left(\sigma_1^2 + \sigma_2^2 + 2\rho\,\sigma_1\sigma_2\right)$$
 
-- Equally good and unrelated ($\rho$ = 0): half the variance. Equally good and wrong in exactly the same way ($\rho$ = 1): no gain at all
+- Equally good and unrelated ($\rho = 0$): half the variance. Equally good and wrong in exactly the same way ($\rho = 1$): no gain at all
 
 ::: {.fragment fragment-index=1}
 | real arm, joint 0 (RMSE) | 33 ms | 133 ms | 300 ms | 500 ms | 1 s |
@@ -1026,7 +1033,7 @@ $$\frac{\sigma_2}{\sigma_1} \;<\; -\rho + \sqrt{\rho^2 + 3}$$
 | the worse one may be worse by at most | 1.73× | 1.30× | 1.05× | 1× |
 
 - On the real arm: at 33 ms the ratio is 1.10 and the bound 1.09, a narrow loss; at 300 ms, 1.16 against 1.19, a win
-- Why not the **best** weights? They need $\sigma_1$, $\sigma_2$ and $\rho$, and estimating those can cost more than it gains. With $\sigma$ = 1 and 1.2, $\rho$ = 0.5: equal weights give 0.910, the true best 0.871, and weights estimated from 10 past errors 0.977. This is the *forecast combination puzzle*
+- Why not the **best** weights? They need $\sigma_1$, $\sigma_2$ and $\rho$, and estimating those can cost more than it gains. With $\sigma = 1$ and $1.2$, $\rho = 0.5$: equal weights give 0.910, the true best 0.871, and weights estimated from 10 past errors 0.977. This is the *forecast combination puzzle*
 
 ::: {.footer}
 Stop 5 · the bound: worked out for this course, no bias term · puzzle: Wang et al. 2023
@@ -1047,7 +1054,7 @@ Last week, on the repeating task, seasonal naive was almost exact. Now every cyc
 ::: {.fragment}
 | simulated arm, 100 ms ahead (rad) | cycle of exactly 100 rows | cycle 2% longer |
 |:---|---:|---:|
-| seasonal naive, $m$ = 100 | 0.0000 | 0.0254 |
+| seasonal naive, $m = 100$ | 0.0000 | 0.0254 |
 | constant velocity | 0.0121 | **0.0117** |
 | persistence | 0.0638 | 0.0621 |
 
@@ -1062,9 +1069,9 @@ Stop 6 · simulated SO-101, base joint, no reading noise · w03-data.json
 
 | cycle longer than 100 rows by | 0% | 1% | 2% | 4% | 11% | 25% |
 |:---|---:|---:|---:|---:|---:|---:|
-| seasonal naive, $m$ = 100, at 100 ms | 0.0000 | 0.0127 | 0.0254 | 0.0507 | 0.1281 | 0.2400 |
+| seasonal naive, $m = 100$, at 100 ms | 0.0000 | 0.0127 | 0.0254 | 0.0507 | 0.1281 | 0.2400 |
 | constant velocity, at 100 ms | 0.0121 | 0.0119 | 0.0117 | 0.0111 | 0.0098 | 0.0080 |
-| seasonal naive, $m$ = 100, at 1 s | 0.0000 | 0.0127 | 0.0255 | 0.0515 | 0.1256 | 0.2329 |
+| seasonal naive, $m = 100$, at 1 s | 0.0000 | 0.0127 | 0.0255 | 0.0515 | 0.1256 | 0.2329 |
 
 - The miss is $2A\,\lvert \sin(\pi\delta) \rvert$ for a swing of size $A$ and a cycle that is off by the fraction $\delta$: set by the gap in phase, not by the lead
 

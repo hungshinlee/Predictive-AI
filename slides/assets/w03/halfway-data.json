@@ -283,5 +283,28 @@
    "walk_formula": 1.0,
    "walk_simulated": 1.003
   }
+ },
+ "acf_lag1": {
+  "flat": {
+   "n": 8,
+   "mean": 20.0,
+   "numerator": -4.0,
+   "denominator": 80.0,
+   "r1": -0.05
+  },
+  "step": {
+   "n": 8,
+   "mean": 26.0,
+   "numerator": 44.0,
+   "denominator": 96.0,
+   "r1": 0.4583
+  },
+  "ramp": {
+   "n": 8,
+   "mean": 27.0,
+   "numerator": 105.0,
+   "denominator": 168.0,
+   "r1": 0.625
+  }
  }
 }
