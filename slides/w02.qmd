@@ -119,7 +119,7 @@ The pointer moves one mark every 0.5 s: four marks, 2 s a turn (made up) · dial
 :::
 
 ::: {.small}
-**Where the dial stops being like an arm:** a swinging joint has no "backwards", only slower or still (p21) · the arm moves fast and slow at once (p23) · a real motor is not always one mark behind, and may never arrive (p30) · a sensor does miscopy (p52) · a real arm has no light switch (p58)
+**Where the dial stops being like an arm:** a swinging joint has no "backwards", only slower or still (p21) · the arm moves fast and slow at once (p23) · a real motor is not always one mark behind, and may never arrive (p30) · a sensor does miscopy (p53) · a real arm has no light switch (p59)
 :::
 
 ::: {.footer}
@@ -137,7 +137,7 @@ Blue, numbered: the three whys you should be able to answer when you leave. Grey
 :::
 
 ::: {.footer}
-Why 1 p19–p27 · why 2 p28–p37 · half-time p38 · why 3 p39–p49 · votes p21, p33, p42, p49, p51
+Why 1 p19–p27 · why 2 p28–p38 · half-time p39 · why 3 p40–p50 · votes p21, p33, p43, p50, p52
 :::
 
 ## By the end of today: what to say, and what to hold
@@ -294,7 +294,7 @@ Notebook §3, `simulate` · lightly trimmed here
 ## Simulation hands you the truth
 
 ::: {.firstpic}
-**Think of it this way first:** the numbers a simulator gives you are the truth. p58 corrects this.
+**Think of it this way first:** the numbers a simulator gives you are the truth. p59 corrects this.
 :::
 
 | | a real arm | a simulated arm |
@@ -328,7 +328,7 @@ Stops 3 to 6 walk along this line · the sensor box does nothing until stop 6
 ## On the arm, a click is one line of code
 
 ::: {.firstpic}
-**Think of it this way first:** the more often you record, the closer the recording is to what happened. p51 corrects this.
+**Think of it this way first:** the more often you record, the closer the recording is to what happened. p52 corrects this.
 :::
 
 ```python
@@ -522,7 +522,7 @@ Notebook §4 · LeRobotDataset's column names: the same code reads a real arm's 
 ## Command and report, drawn together: slow, fast, random
 
 ::: {.firstpic}
-**Think of it this way first:** `action` is where the arm is about to be. p34 corrects this.
+**Think of it this way first:** `action` is where the arm is about to be. p35 corrects this.
 :::
 
 {{< include assets/w02/twocols.inline.qmd >}}
@@ -561,14 +561,28 @@ Notebook §4, `command_lead` · "lines up best" is the largest correlation [Adva
 Notebook §4 · lead measured on the first 40 episodes: 4 rows for all six joints
 :::
 
-## Vote: “at 133 ms, a sent command beats constant velocity”
+## Vote: “the real arm's gap is mostly the arm falling short”
 
 ::: {.ask}
-The real arm, base joint: where will it be 4 rows (133 ms) from now? Extend its last two readings, or just read the command you have sent? Decide first — **1** true · **2** false · **3** it depends
+Real arm, base joint. In the same row, command and report are **8.28** apart; the joint spans about ±90. Is most of that gap the arm not getting where it was told? — **1** true · **2** false · **3** it depends
 :::
 
-::: {.claim .ok .fragment}
-**True.** The command sent now is where the arm will be 4 rows later, to within 0.37. Extending the last two readings is off by 2.27; "the same as now" is off by 8.31.
+::: {.claim .warn .fragment}
+**False.** Slide the command 4 rows later and 0.365 is left: 4% of the gap. The rest was **time**. The report says what the command said, 133 ms later.
+:::
+
+::: {.fragment}
+{{< include assets/w02/real-shift.inline.qmd >}}
+:::
+
+::: {.footer}
+Why 2 · last 10 of 50 episodes · notebook §4, Predict first
+:::
+
+## A command already sent, read as a forecast: how close?
+
+::: {.ask}
+Where will the joint be 1 row, 4 rows, 9 rows from now? Extend its last two readings, or read the command already sent? Write a guess for each, then run the cell.
 :::
 
 ::: {.fragment}
@@ -580,8 +594,12 @@ The real arm, base joint: where will it be 4 rows (133 ms) from now? Extend its 
 
 :::
 
+::: {.claim .fragment}
+Inside its 4-row lead, the sent command is off by about 0.36 at every lead: at 133 ms, six times closer than extending the readings. Beyond the lead there is nothing left to read.
+:::
+
 ::: {.footer}
-Why 2 · last 10 of 50 episodes · beyond 4 rows, the latest command · §4, Predict first
+Week 1 p36's orange line, from your own run · beyond 4 rows: the latest command
 :::
 
 ## A naive forecast only robots have: the command already sent
@@ -663,7 +681,7 @@ So far: **a recording sees only its own instants, and command and report are two
 :::
 
 ::: {.footer}
-p6's picture · first half p10–p37 · second half p39–p56
+p6's picture · first half p10–p38 · second half p40–p57
 :::
 
 # Why 3: Why can the error curve $e(h)$ that you plot fool you? {.section-title}
@@ -703,41 +721,34 @@ Keep what you wrote. Look first at the **periodic** figure: find **seasonal naiv
 :::
 
 ::: {.footer}
-Notebook §5, Your turn 2 · the answers come back on p45
+Notebook §5, Your turn 2 · the answers come back on p46
 :::
 
-## Vote: “seasonal naive is better 1 s ahead than 20 ms ahead”
+## Vote: “scored from 1 s later, its 20 ms error at least halves”
 
 ::: {.ask}
-Your own figure, periodic stretch. Seasonal naive falls from 0.0209 rad at 20 ms to 0.0001 at 1 s. Do you believe it? — **1** true · **2** false · **3** it depends
+Periodic stretch: seasonal naive falls from 0.0209 rad at 20 ms to 0.0001 at 1 s. Now score the **same forecasts** from one second later in every stretch. — **1** true · **2** false · **3** it depends
 :::
 
 {{< include assets/w02/eh-default.inline.qmd >}}
 
-::: {.claim .warn .fragment}
-**False.** The forecaster is the same at every lead. **What was scored is not.** Run the next cell.
+::: {.claim .ok .fragment fragment-index=1}
+**True**, and by far more than half: 0.0209 becomes 0.0001. The forecaster is the same at every lead. **What was scored is not.**
 :::
 
 ::: {.footer}
-Why 3 · the figure of notebook §5, redrawn · Your turn 3
+Why 3 · the figure of notebook §5, redrawn · Your turn 3, Predict first
 :::
 
-## Your turn 3: score the same forecasts again, one second later
+## Your turn 3: which rows did the first scoring use?
 
-::: {.ask}
-Run the cell with `START`. The forecasts are exactly the same. Scoring simply begins one second later in every stretch.
-:::
-
-::: {.fragment}
 | seasonal naive, RMSE (rad) | 20 ms | 40 ms | 100 ms | 200 ms | 500 ms | 1 s |
 |:---|---:|---:|---:|---:|---:|---:|
 | scored from row 100 (the default) | 0.0209 | 0.0165 | 0.0081 | 0.0037 | 0.0002 | 0.0001 |
 | scored from row **150** | **0.0001** | **0.0001** | **0.0001** | **0.0001** | **0.0001** | **0.0001** |
 
-:::
-
-::: {.ask .fragment}
-Which rows did the first scoring use that the second did not? A hint: at lead $h$, seasonal naive copies row $t + h - m$.
+::: {.ask}
+Which rows did the first scoring use that the second did not? What is special about them? A hint: at lead $h$, seasonal naive copies row $t + h - m$.
 :::
 
 ::: {.footer}
@@ -833,7 +844,7 @@ $e(h)$ is an average over pairs, and **you choose the pairs**. When a curve look
 :::
 
 ::: {.footer}
-Today: a start-up in range (p44) · pairs across a boundary (p46) · re-runs as data (p47)
+Today: a start-up in range (p45) · pairs across a boundary (p47) · re-runs as data (p48)
 :::
 
 ## Vote: “recorded 4× as often, persistence is about 4× better”
@@ -910,7 +921,7 @@ Between two rows the arm must move **clearly more than the noise, about twice**.
 :::
 
 ::: {.footer}
-Step ÷ noise: 5.1 (40 ms) · 2.6 (20 ms) · 1.3 (10 ms) · 0.7 (5 ms) · why "twice": p54
+Step ÷ noise: 5.1 (40 ms) · 2.6 (20 ms) · 1.3 (10 ms) · 0.7 (5 ms) · why "twice": p55
 :::
 
 ## Your turn 4: change the noise, and look at every lead
@@ -1019,8 +1030,8 @@ Pick one. Tell the person next to you why, in your own words, without a formula.
 | why? | in one breath |
 |:----------------|:-------------------------|
 | **1** · Before recording anything, why must you decide how often to store a sample? | [A recording sees the world only at its own instants. More than half a cycle between two rows, and the table shows another motion without telling you (p21, p22, p23).]{.fragment fragment-index=1} |
-| **2** · Why does the table keep the command and the report in two separate columns? | [One is your decision, the other the world's answer, a motor and some time apart. Kept apart, the lag can be measured, and a command already sent is a forecast (p32, p33, p34).]{.fragment fragment-index=2} |
-| **3** · Why can the error curve $e(h)$ that you plot fool you? | [It averages over pairs, and you choose the pairs. Pairs across a boundary, pairs reaching into the start-up, and re-runs each reshape it without a trace (p42, p46, p48).]{.fragment fragment-index=3} |
+| **2** · Why does the table keep the command and the report in two separate columns? | [One is your decision, the other the world's answer, a motor and some time apart. Kept apart, the lag can be measured, and a command already sent is a forecast (p33, p34, p35).]{.fragment fragment-index=2} |
+| **3** · Why can the error curve $e(h)$ that you plot fool you? | [It averages over pairs, and you choose the pairs. Pairs across a boundary, pairs reaching into the start-up, and re-runs each reshape it without a trace (p43, p47, p49).]{.fragment fragment-index=3} |
 :::
 
 ::: {.footer}
@@ -1092,9 +1103,9 @@ All of these are free to read online
 ## Sources
 
 - Todorov, Erez & Tassa, *MuJoCo: A physics engine for model-based control*, IROS 2012 — the simulator (p15)
-- `robotstudio_so101` in the MuJoCo Menagerie, github.com/google-deepmind/mujoco_menagerie, Apache-2.0. A model file, not a paper (p12, p13, p58)
-- Cadene et al., *LeRobot: An Open-Source Library for End-to-End Robot Learning*, ICLR 2026, arXiv:2602.22818 — the dataset format (p29, p37)
-- `lerobot/svla_so101_pickplace`, a dataset on the Hugging Face Hub, Apache-2.0. A dataset card, not a paper (p32, p33)
+- `robotstudio_so101` in the MuJoCo Menagerie, github.com/google-deepmind/mujoco_menagerie, Apache-2.0. A model file, not a paper (p12, p13, p59)
+- Cadene et al., *LeRobot: An Open-Source Library for End-to-End Robot Learning*, ICLR 2026, arXiv:2602.22818 — the dataset format (p29, p38)
+- `lerobot/svla_so101_pickplace`, a dataset on the Hugging Face Hub, Apache-2.0. A dataset card, not a paper (p32–p34)
 - Shannon, *Communication in the Presence of Noise*, Proceedings of the IRE 37(1), 1949 — the sampling theorem (p25)
 - Lab milestone 1, `m1_record_and_naive.ipynb`, on the course website
 
@@ -1106,8 +1117,8 @@ Numbers on the slides: assets/w02/w02-data.json and dial-data.json
 
 | | |
 |:----|:----------------|
-| FPPPY | *Forecasting: Principles and Practice, the Pythonic Way*, Hyndman et al. (p63) |
-| RLT | *Robot Learning: A Tutorial*, Capuano et al. (p63) |
+| FPPPY | *Forecasting: Principles and Practice, the Pythonic Way*, Hyndman et al. (p64) |
+| RLT | *Robot Learning: A Tutorial*, Capuano et al. (p64) |
 | RMS | root mean square (week 1) |
 | RMSE | root-mean-square error (week 1) |
 | SO-101 | the course's robot arm: six joints, simulated in MuJoCo; the public recording is of a real one (week 1; p13) |
