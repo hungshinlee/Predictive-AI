@@ -4,7 +4,7 @@
 
 | Week | Topic | Paper |
 |:----|:---------------|:-------------------------------------------------|
-| W1 | Anatomy of a forecast | Makridakis, Spiliotis & Assimakopoulos, **Statistical and Machine Learning forecasting methods: Concerns and ways forward**, PLOS ONE 13(3), 2018 — where "beat naive first" comes from |
+| [W1](weeks/w01.qmd) | Anatomy of a forecast | Makridakis, Spiliotis & Assimakopoulos, **Statistical and Machine Learning forecasting methods: Concerns and ways forward**, PLOS ONE 13(3), 2018 — where "beat naive first" comes from |
 | W2 | Platform lab | No required reading. For what the simulator computes: Todorov, Erez & Tassa, **MuJoCo: A physics engine for model-based control**, IROS 2012 |
 | W3 | Classical models | Makridakis, Spiliotis & Assimakopoulos, **The M4 Competition: 100,000 time series and 61 forecasting methods**, International Journal of Forecasting 36(1), 2020 |
 | W4 | State space and the Kalman filter | Kalman, **A New Approach to Linear Filtering and Prediction Problems**, Journal of Basic Engineering 82(1), 1960 — "prediction" is in the title |

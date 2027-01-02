@@ -7,13 +7,16 @@ project:
     - resources.qmd
     - slides.qmd
     - labs.qmd
-    # 逐週開放（2026-12-23 起還沒有任何一週開放）。
+    # 逐週開放（2027-01-02 開放 W1）。
     # build_weeks.py 只產生 PUBLISHED_WEEKS 裡的 weeks/wNN.qmd（這門課與兩門舊課不同，
     # 未開放的週次連 .qmd 都不寫出去）。**要開放某一週：這裡加一行、下面 sidebar 加一行，
     # 並把週次加進 build_weeks.py 的 PUBLISHED_WEEKS。**
-    # - weeks/w01.qmd
-    # 有了投影片、補充教材之後再加：
-    # - slides/*.qmd
+    - weeks/w01.qmd
+    # 未開放週次的 deck 也在 slides/ 裡，會一起 render，但站上沒有連到它們的入口
+    # （Slides 頁與每週頁只對 PUBLISHED_WEEKS 給連結）。
+    - slides/*.qmd
+    - guides/*.qmd           # 中文導讀，一週一頁；build_weeks.py 產生，從那一週的頁面連過去，不列在側欄
+    # 有了補充教材之後再加：
     # - supplements.qmd
     # - supplements/*.qmd
   resources:
@@ -80,10 +83,10 @@ website:
         text: Slides
       - href: labs.qmd
         text: Lab Project
-      # 尚未開放的週次不列在側欄。開放時把對應的 section 與那一行加回來，例如：
-      # - section: "Part I — Foundations of Forecasting"
-      #   contents:
-      #     - href: weeks/w01.qmd
+      # 尚未開放的週次不列在側欄。開放時在對應的 section 加一行。
+      - section: "Part I — Foundations of Forecasting"
+        contents:
+          - href: weeks/w01.qmd
       # Part II — Learned Forecasters and Decisions（W7–W10）
       # Part III — The World, Others, and the Limits（W11–W14）
       - href: resources.qmd

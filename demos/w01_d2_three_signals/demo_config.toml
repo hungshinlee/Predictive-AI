@@ -1,0 +1,69 @@
+# 此檔由 bin/publish_demos.py 從 private repo 的 <course>/demos/ 複製而來，請勿在公開 repo 直接編輯。
+# W1 Demo 2: three signals, three shapes of e(h). Only the double pendulum runs live.
+# Change the demo here, not in the code.
+
+[pendulum]
+timestep = 0.001              # physics step, seconds (RK4)
+record_every = 0.01           # the gap is recorded this often
+frame_s = 0.02                # one screen update per this much simulated time
+start = [1.8, 2.6]            # the two joint angles at the start, rad from hanging straight down; at rest
+gap_exponents = [2, 3, 4, 5, 6]   # run B starts 10^-n rad further along the first joint; keys 2 to 6
+ladder_exponents = [2, 3, 4, 5, 6, 7, 8] # `rehearse` runs all of these
+start_gap_exponent = 4
+tolerances = [0.1, 0.3, 1.0]  # rad; keys [ and ]
+tolerance = 0.3
+stop_after_s = 2.5            # pause by itself this long after the gap passes the tolerance
+max_seconds = 14.0
+
+# The same experiment from other starts, in `rehearse` only: is the start above a typical one?
+[starts]
+n = 40
+seed = 1414
+lo = 1.8
+hi = 2.6
+gaps = [1e-2, 1e-3, 1e-4, 1e-6, 1e-8]
+seconds = 12.0
+low_energy = [0.2, 0.2]       # a start that barely swings: the gap should not grow there
+
+# A motor warming up. There is no recording of a real motor: this is a first-order thermal model
+# and every number below is invented.
+[motor]
+T_amb = 25.0                  # deg C
+dT_ss = 35.0                  # it settles this far above ambient
+tau_s = 240.0
+dt_s = 2.0                    # one reading every 2 s
+sensor_sigma = 0.15           # reading noise, deg C
+seen_s = 120.0                # the straight line is fitted to the first two minutes ...
+ahead_s = 480.0               # ... and drawn this far ahead
+seeds = 200                   # draws of the reading noise
+seed = 3
+
+# A joint repeating a task: the repeating half of the lab's episodes (simulated SO-101, all six joints).
+[joint]
+repo = "https://github.com/google-deepmind/mujoco_menagerie"
+commit = "0b8773ab17a2472e819ac366cd9f73d4df352435"
+scene = "robotstudio_so101/scene.xml"
+# Where to look for a checkout, in order. `./present.sh fetch` fills the first one.
+# The environment variable SO101_SCENE (a path to scene.xml) overrides all of these.
+search = ["../_models/mujoco_menagerie", "~/Repo/mujoco_menagerie"]
+T_C = 0.02                    # one row every 20 ms
+f0 = 0.5                      # the motion repeats every 2 s = 100 rows
+seconds = 6.0
+episodes = 12
+skip_after_first_period_s = 1.0    # forecasts start one second after seasonal naive first has a value
+max_lead_s = 2.0
+show_joint = 0                # the joint whose angle is drawn
+
+# The order of the keys in class.
+[walk]
+keys = ["space", "wait", ",", "space", "wait"]
+optional = [",", "space", "wait"]
+
+[view]
+azimuth = 90.0
+elevation = 0.0
+distance = 3.62              # orthographic view: the window shows 2 * distance * tan(fovy / 2) = 3.0 m top to bottom
+lookat = [0.0, 0.0, 1.7]      # the pivot is at height 2.0; the text sits below the pendulum
+figure_share = 0.44           # the plots take this much of the window, on the right
+log_floor = -7.0              # the gap plot shows 10^-7 to 10^3 rad (the top decades leave room for the legend)
+log_top = 3.0

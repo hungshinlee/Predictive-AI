@@ -31,7 +31,7 @@ The course is built around one question: **what does a robot have to predict in 
 
 ## What is published
 
-The site has its skeleton — home, syllabus, resources — and **no week is open yet**. The first notebook of the lab project is in `labs/` and opens directly in Google Colab from the [Lab Project](https://hungshinlee.github.io/Predictive-AI/labs.html) page. Week pages open one at a time once each week's English version is ready; until a week opens, its page does not exist in this repository at all.
+Week 1 is open: its page, slides, a reading guide in Chinese, and the two classroom demos under `demos/`. The other thirteen weeks are not open yet. The first notebook of the lab project is in `labs/` and opens directly in Google Colab from the [Lab Project](https://hungshinlee.github.io/Predictive-AI/labs.html) page. Week pages open one at a time once each week's English version is ready; until a week opens, its page does not exist in this repository at all.
 
 ## Repository layout
 

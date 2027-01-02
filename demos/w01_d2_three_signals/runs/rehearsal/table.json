@@ -1,0 +1,452 @@
+{
+ "env": {
+  "date": "2027-01-01T20:37:25",
+  "python": "3.12.14",
+  "platform": "macOS-27.3.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "mujoco": "4.2.0",
+  "numpy": "2.5.5",
+  "model_commit": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+  "model_scene": "robotstudio_so101/scene.xml"
+ },
+ "setup": {
+  "pendulum": "two 0.5 m links, no damping, RK4, physics step 1 ms, gap recorded every 10 ms",
+  "start_rad": [
+   1.8,
+   2.6
+  ],
+  "perturbation": "run B starts 10^-n rad further along the first joint",
+  "gap": "root of the summed squared differences of the two joint angles (wrapped)",
+  "fit": "log(gap) against time, up to the moment the gap first passes one third of the tolerance",
+  "tolerance_rad": 0.3,
+  "motor": {
+   "T_amb": 25.0,
+   "dT_ss": 35.0,
+   "tau_s": 240.0,
+   "dt_s": 2.0,
+   "sensor_sigma": 0.15,
+   "seen_s": 120.0,
+   "ahead_s": 480.0,
+   "seeds": 200,
+   "seed": 3
+  },
+  "joint": {
+   "commit": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+   "scene": "robotstudio_so101/scene.xml",
+   "T_C": 0.02,
+   "f0": 0.5,
+   "seconds": 6.0,
+   "episodes": 12,
+   "skip_after_first_period_s": 1.0,
+   "max_lead_s": 2.0,
+   "show_joint": 0
+  }
+ },
+ "curves": {
+  "joint": {
+   "unit": "rad",
+   "lead_s": [
+    0.02,
+    0.2,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "seasonal": [
+    0.0001062,
+    0.0001023,
+    8.096e-05,
+    5.933e-05,
+    2.478e-08
+   ],
+   "persistence": [
+    0.01282,
+    0.126,
+    0.2882,
+    0.4081,
+    2.478e-08
+   ],
+   "seasonal_max": 0.0001067,
+   "persistence_max": 0.4081,
+   "seasonal_from_first_period_at_0p2s": 0.003669,
+   "sd_of_series": 0.2031
+  },
+  "motor": {
+   "unit": "deg C",
+   "lead_s": [
+    10,
+    30,
+    60,
+    120,
+    240,
+    480
+   ],
+   "line": [
+    0.8194,
+    1.482,
+    2.718,
+    5.94,
+    14.64,
+    37.25
+   ],
+   "persistence": [
+    0.8811,
+    2.504,
+    4.706,
+    8.364,
+    13.43,
+    18.34
+   ],
+   "line_worse_than_persistence_from_s": 214.0,
+   "fitted_slope": 0.1147,
+   "true_slope_at_end_of_fit": 0.08827,
+   "true_slope_at_start": 0.1458,
+   "T_at_end_of_fit": 38.82,
+   "T_at_the_end": 57.16,
+   "T_settles_at": 60.0
+  }
+ },
+ "ladder": [
+  {
+   "gap_exponent": 2,
+   "by_tolerance": {
+    "0.1": {
+     "e0": 0.01,
+     "eps": 0.1,
+     "lam": 1.135,
+     "doubling_s": 0.6104,
+     "measured_s": 1.47,
+     "formula_s": 2.028,
+     "fit_until_s": 0.87,
+     "log_g0": -4.59
+    },
+    "0.3": {
+     "e0": 0.01,
+     "eps": 0.3,
+     "lam": 1.488,
+     "doubling_s": 0.466,
+     "measured_s": 2.1,
+     "formula_s": 2.286,
+     "fit_until_s": 1.47,
+     "log_g0": -4.697
+    },
+    "1": {
+     "e0": 0.01,
+     "eps": 1.0,
+     "lam": 1.453,
+     "doubling_s": 0.477,
+     "measured_s": 2.45,
+     "formula_s": 3.169,
+     "fit_until_s": 2.13,
+     "log_g0": -4.668
+    }
+   }
+  },
+  {
+   "gap_exponent": 3,
+   "by_tolerance": {
+    "0.1": {
+     "e0": 0.001,
+     "eps": 0.1,
+     "lam": 1.511,
+     "doubling_s": 0.4588,
+     "measured_s": 2.4,
+     "formula_s": 3.049,
+     "fit_until_s": 2.12,
+     "log_g0": -6.992
+    },
+    "0.3": {
+     "e0": 0.001,
+     "eps": 0.3,
+     "lam": 1.679,
+     "doubling_s": 0.4129,
+     "measured_s": 3.14,
+     "formula_s": 3.398,
+     "fit_until_s": 2.4,
+     "log_g0": -7.118
+    },
+    "1": {
+     "e0": 0.001,
+     "eps": 1.0,
+     "lam": 1.65,
+     "doubling_s": 0.42,
+     "measured_s": 3.62,
+     "formula_s": 4.186,
+     "fit_until_s": 3.16,
+     "log_g0": -7.088
+    }
+   }
+  },
+  {
+   "gap_exponent": 4,
+   "by_tolerance": {
+    "0.1": {
+     "e0": 0.0001,
+     "eps": 0.1,
+     "lam": 1.663,
+     "doubling_s": 0.4169,
+     "measured_s": 3.48,
+     "formula_s": 4.155,
+     "fit_until_s": 3.13,
+     "log_g0": -9.398
+    },
+    "0.3": {
+     "e0": 0.0001,
+     "eps": 0.3,
+     "lam": 1.849,
+     "doubling_s": 0.3749,
+     "measured_s": 4.06,
+     "formula_s": 4.33,
+     "fit_until_s": 3.48,
+     "log_g0": -9.602
+    },
+    "1": {
+     "e0": 0.0001,
+     "eps": 1.0,
+     "lam": 1.931,
+     "doubling_s": 0.3589,
+     "measured_s": 5.1,
+     "formula_s": 4.77,
+     "fit_until_s": 4.07,
+     "log_g0": -9.698
+    }
+   }
+  },
+  {
+   "gap_exponent": 5,
+   "by_tolerance": {
+    "0.1": {
+     "e0": 1e-05,
+     "eps": 0.1,
+     "lam": 1.943,
+     "doubling_s": 0.3568,
+     "measured_s": 5.06,
+     "formula_s": 4.741,
+     "fit_until_s": 4.06,
+     "log_g0": -12.01
+    },
+    "0.3": {
+     "e0": 1e-05,
+     "eps": 0.3,
+     "lam": 1.897,
+     "doubling_s": 0.3653,
+     "measured_s": 5.26,
+     "formula_s": 5.434,
+     "fit_until_s": 5.06,
+     "log_g0": -11.94
+    },
+    "1": {
+     "e0": 1e-05,
+     "eps": 1.0,
+     "lam": 1.921,
+     "doubling_s": 0.3609,
+     "measured_s": 5.61,
+     "formula_s": 5.994,
+     "fit_until_s": 5.29,
+     "log_g0": -11.98
+    }
+   }
+  },
+  {
+   "gap_exponent": 6,
+   "by_tolerance": {
+    "0.1": {
+     "e0": 1e-06,
+     "eps": 0.1,
+     "lam": 1.919,
+     "doubling_s": 0.3612,
+     "measured_s": 5.62,
+     "formula_s": 6.0,
+     "fit_until_s": 5.27,
+     "log_g0": -14.28
+    },
+    "0.3": {
+     "e0": 1e-06,
+     "eps": 0.3,
+     "lam": 1.982,
+     "doubling_s": 0.3498,
+     "measured_s": 6.31,
+     "formula_s": 6.364,
+     "fit_until_s": 5.62,
+     "log_g0": -14.39
+    },
+    "1": {
+     "e0": 1e-06,
+     "eps": 1.0,
+     "lam": 2.03,
+     "doubling_s": 0.3414,
+     "measured_s": 6.59,
+     "formula_s": 6.806,
+     "fit_until_s": 6.34,
+     "log_g0": -14.49
+    }
+   }
+  },
+  {
+   "gap_exponent": 7,
+   "by_tolerance": {
+    "0.1": {
+     "e0": 1e-07,
+     "eps": 0.1,
+     "lam": 2.026,
+     "doubling_s": 0.3422,
+     "measured_s": 6.59,
+     "formula_s": 6.821,
+     "fit_until_s": 6.33,
+     "log_g0": -16.78
+    },
+    "0.3": {
+     "e0": 1e-07,
+     "eps": 0.3,
+     "lam": 2.054,
+     "doubling_s": 0.3375,
+     "measured_s": 6.76,
+     "formula_s": 7.263,
+     "fit_until_s": 6.59,
+     "log_g0": -16.84
+    },
+    "1": {
+     "e0": 1e-07,
+     "eps": 1.0,
+     "lam": 2.087,
+     "doubling_s": 0.3321,
+     "measured_s": 7.45,
+     "formula_s": 7.724,
+     "fit_until_s": 6.78,
+     "log_g0": -16.91
+    }
+   }
+  },
+  {
+   "gap_exponent": 8,
+   "by_tolerance": {
+    "0.1": {
+     "e0": 1e-08,
+     "eps": 0.1,
+     "lam": 2.087,
+     "doubling_s": 0.3322,
+     "measured_s": 7.48,
+     "formula_s": 7.724,
+     "fit_until_s": 6.78,
+     "log_g0": -19.22
+    },
+    "0.3": {
+     "e0": 1e-08,
+     "eps": 0.3,
+     "lam": 2.147,
+     "doubling_s": 0.3228,
+     "measured_s": 7.84,
+     "formula_s": 8.017,
+     "fit_until_s": 7.48,
+     "log_g0": -19.36
+    },
+    "1": {
+     "e0": 1e-08,
+     "eps": 1.0,
+     "lam": 2.186,
+     "doubling_s": 0.317,
+     "measured_s": 8.34,
+     "formula_s": 8.425,
+     "fit_until_s": 7.86,
+     "log_g0": -19.46
+    }
+   }
+  }
+ ],
+ "walk": [
+  {
+   "part": "keys",
+   "starting_gap": 0.0001,
+   "tolerance": 0.3,
+   "paused_at_s": 6.56,
+   "lam": 1.849,
+   "doubling_s": 0.3749,
+   "measured_s": 4.06,
+   "formula_s": 4.33,
+   "fit_until_s": 3.48,
+   "log_g0": -9.602
+  },
+  {
+   "part": "keys",
+   "starting_gap": 1e-05,
+   "tolerance": 0.3,
+   "paused_at_s": 7.76,
+   "lam": 1.897,
+   "doubling_s": 0.3653,
+   "measured_s": 5.26,
+   "formula_s": 5.434,
+   "fit_until_s": 5.06,
+   "log_g0": -11.94
+  },
+  {
+   "part": "optional",
+   "starting_gap": 1e-06,
+   "tolerance": 0.3,
+   "paused_at_s": 8.82,
+   "lam": 1.982,
+   "doubling_s": 0.3498,
+   "measured_s": 6.31,
+   "formula_s": 6.364,
+   "fit_until_s": 5.62,
+   "log_g0": -14.39
+  }
+ ],
+ "other_starts": {
+  "n": 40,
+  "angles_between": [
+   1.8,
+   2.6
+  ],
+  "tolerance": 0.3,
+  "growth_rate": 1.884,
+  "doubling_s": 0.3679,
+  "seconds_per_tenfold": 1.222,
+  "fitted_between_s": [
+   2.04,
+   6.77
+  ],
+  "passed_tolerance_s": {
+   "0.01": {
+    "median": 1.365,
+    "p10": 0.788,
+    "p90": 1.834,
+    "never": 0
+   },
+   "0.001": {
+    "median": 2.385,
+    "p10": 1.797,
+    "p90": 3.397,
+    "never": 0
+   },
+   "0.0001": {
+    "median": 3.495,
+    "p10": 2.694,
+    "p90": 4.914,
+    "never": 0
+   },
+   "1e-06": {
+    "median": 6.05,
+    "p10": 4.875,
+    "p90": 7.893,
+    "never": 0
+   },
+   "1e-08": {
+    "median": 7.985,
+    "p10": 6.638,
+    "p90": 9.602,
+    "never": 2
+   }
+  },
+  "median_gain_per_tenfold_s": 1.103,
+  "low_energy_start": {
+   "angles": [
+    0.2,
+    0.2
+   ],
+   "starting_gap": 0.0001,
+   "largest_gap_in_run": 0.0001098,
+   "seconds": 12.0
+  }
+ },
+ "seconds": 15.6
+}

@@ -2,7 +2,7 @@
 
 | Week | Topic | Part | Slides |
 |:---|:-----------------------------|:------|:------|
-| **W1** | Anatomy of a Forecast: Why a Robot Must Predict<br>[預測問題的解剖：機器人為什麼必須預測]{.wk-zh} | Foundations of Forecasting | — |
+| **W1** | [Anatomy of a Forecast: Why a Robot Must Predict](weeks/w01.qmd)<br>[預測問題的解剖：機器人為什麼必須預測]{.wk-zh} | Foundations of Forecasting | [▶ Open](slides/w01.qmd){.nowrap} |
 | **W2** | Platform Lab: Recording Your First Time Series in Simulation<br>[平台上手 lab：在模擬裡錄下第一條時間序列]{.wk-zh} | Foundations of Forecasting | — |
 | **W3** | Structure and Classical Models: Autocorrelation, ETS, and ARIMA<br>[時間序列的結構與古典模型：自相關、ETS 與 ARIMA]{.wk-zh} | Foundations of Forecasting | — |
 | **W4** | State-Space Models and the Kalman Filter: Predict, Update, and Delay Compensation<br>[State-space 模型與 Kalman filter：預測、更新與延遲補償]{.wk-zh} | Foundations of Forecasting | — |

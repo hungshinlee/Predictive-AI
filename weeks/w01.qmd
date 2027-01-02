@@ -1,0 +1,63 @@
+---
+title: "W1｜Anatomy of a Forecast: Why a Robot Must Predict"
+subtitle: "Part I — Foundations of Forecasting · 預測問題的解剖：機器人為什麼必須預測"
+toc-depth: 2
+---
+
+<!-- 此檔由 scripts/build_weeks.py 從課程大綱過濾產生，請勿直接編輯。大綱正本在 private repo（$COURSE_OUTLINE），改完請重跑腳本。 -->
+
+::: {.callout-note appearance="minimal"}
+[**▶ Slides for this week**](../slides/w01.qmd)
+
+[**▶ 中文導讀**](../guides/w01.qmd)
+:::
+
+## Where This Fits
+The first week hands out the coordinate system for the whole course. It does one thing: it takes **a single forecast** apart. Which gap in time does the forecast fill? What is it made of? Against what do you judge whether it is any good? How far ahead can it be trusted? Each answer comes with a number from a robot arm, simulated or real. No model is trained this week. The only forecasters are a handful of *naive baselines*, because every method in the following weeks has to beat them first.
+
+The lecture opens with the whole class clapping along to a beat. Everything the week is about already happens in that minute; after three slides the words change and the arithmetic stays the same.
+
+Three *whys* carry the week, and you should be able to answer all three in your own words when you leave:
+
+1. A robot has sensors. Why does it still have to predict?
+2. Why does an error figure mean nothing until it is set beside a naive forecast, and which naive forecast?
+3. Why can no forecaster see arbitrarily far ahead?
+
+The other stops are things to know about and know where to find: the parts of a forecast and what it is conditioned on (including the commands the robot itself is about to send), the seven-cell **forecast ledger** with its two inequalities, the difference between a point, a distribution and a decision, how forecasting differs from regression and from generation, and five questions to ask of any forecasting paper. Slides tagged *Advanced* go one level deeper (derivations, edge cases); none of the three whys depends on them.
+
+Left for later, each with one sentence this week: classical models (W3), recursive estimation with uncertainty (W4), scoring probabilistic forecasts (W5) and intervals with guarantees (W6). No code is written this week. You start recording your own data in the W2 lab.
+
+## Learning Objectives
+1. Explain why a robot with sensors still has to predict: how the reading in the controller's hands differs from the moment its command takes effect, which two quantities set the error when it does not predict, and how far ahead it has to fill in.
+2. Explain why an error figure cannot be read until it is set beside a naive baseline, and which baseline to use. Say what each of persistence, constant velocity, seasonal naive, drift and the long-run mean assumes, and compute a skill score.
+3. Explain why no forecast sees arbitrarily far: where each way the error can grow with the lead $h$ comes from, and what sets the usable horizon $h^\ast$.
+4. Fill in the seven cells of the forecast ledger for any forecast, and check the two inequalities: *in time*, $T_f < T_c$, and *far enough*, $H \cdot \Delta t \ge T_d + T_c$.
+5. Explain what role the robot's own commands play in a forecast (known future inputs), and when feeding the `action` column to a forecaster is leakage.
+6. Explain how forecasting, regression and generation differ in what they hand over and in how it is scored, and read a forecasting result with the five questions.
+7. *Advanced.* Follow the derivations of the four shapes of $e(h)$ with a reason for every step, and obtain $h^\ast$ from the tolerance $\varepsilon$.
+
+## Demos
+This week has two live demos. Both are published so that you can read them, re-run them, and change them — **you are not required to run anything**, and the numbers the slides quote from them are the rehearsal records checked in with the code. Each folder's `README.md` gives requirements, commands, keys, and what you should see; the index at [`demos/`](https://github.com/hungshinlee/Predictive-AI/tree/main/demos) explains the shared environment.
+
+| | Slides | What it shows | Needs | Runs on |
+|----------------------|-------|----------------------------------------------|---------------|----------|
+| [**Demo 1**](https://github.com/hungshinlee/Predictive-AI/tree/main/demos/w01_d1_delay_tracking)<br>[tracking a moving target through a delay]{.demo-sub} | p14–p18 | **Why:** a robot that has sensors still has to predict, because what it reads is already old.<br>**What you see:** a simulated SO-101 arm turns its base joint to stay pointed at a swinging target that it sees a few control periods late. Three knobs (delay, target speed, reading noise) and one switch: use the late reading as it is, or push it forward with a constant-velocity forecast.<br>**Result:** with no prediction the arm lags by about the target's speed times the delay (at 100 ms: 0.063 rad slow, 0.126 rad fast). Pushing the reading forward cuts the fast case from 0.126 to 0.029 rad; with noisy readings it still helps, and the command itself becomes visibly noisier. | `mujoco`, `numpy`; the arm model from MuJoCo Menagerie | laptop CPU, no GPU |
+| [**Demo 2**](https://github.com/hungshinlee/Predictive-AI/tree/main/demos/w01_d2_three_signals)<br>[three signals, three shapes of $e(h)$]{.demo-sub} | p52–p55 | **Why:** how far ahead a forecast can be trusted depends on how its error grows, and that depends on the signal.<br>**What you see:** two curves computed before class — a joint repeating a task (seasonal naive stays near the floor) and a motor warming up (a straight-line forecast keeps climbing; the motor is a simulation with invented parameters) — and, computed live, two runs of the same double pendulum started 0.0001 rad apart, with the gap between them on a logarithmic axis.<br>**Result:** the gap doubles every 0.37 s and passes 0.3 rad after 4.06 s. Starting ten times closer buys 1.2 s more, not ten times as long. Nothing in it is random. | `mujoco`, `numpy`; the arm model only for `rehearse` | laptop CPU, no GPU |
+
+Tested on an Apple M5 Max (macOS 27, Python 3.12) and in a Linux container, both with `mujoco` 4.2.0 as pinned in `demos/versions.lock`. On macOS the live window needs `mjpython`, which ships with `mujoco`. Keys are typed in the terminal, not in the window.
+
+## References
+- **FPP3** (Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed.): §1.1 on what can be forecast, §5.2 on simple forecasting methods (mean, naive, seasonal naive, drift), §5.8 on evaluating point forecasts, §5.9 for the definition of a skill score, §5.10 on time series cross-validation. **FPPPY**, the Python edition, uses the same chapter numbers.
+- **RLT**: Capuano et al., *Robot Learning: A Tutorial*, arXiv:2510.12403. Chapters 1 and 2 cover the data format and the minimum of robotics this course needs; §4.4 on asynchronous inference is the advanced pointer for a forecaster that is slower than the control period. A tutorial, not a peer-reviewed paper.
+- Miall & Wolpert, **Forward Models for Physiological Motor Control**, Neural Networks 9(8), 1996. Defines a forward model: it uses the current state and the motor command to predict the next state.
+- Wolpert, Ghahramani & Jordan, **An Internal Model for Sensorimotor Integration**, Science 269(5232), 1995. People estimate where their own hand is after moving in the dark. The way their errors evolve over time is analysed as optimal state estimation, and the results support an internal model. A preview of W4.
+- Normey-Rico et al., **Control of dead-time process: From the Smith predictor to general multi-input multi-output dead-time compensators**, Frontiers in Control Engineering 3, 2022. A review of the Smith predictor, the control engineer's answer to pure delay.
+- Makridakis, Spiliotis & Assimakopoulos, **Statistical and Machine Learning forecasting methods: Concerns and ways forward**, PLOS ONE 13(3), 2018. The classic source for "beat the naive forecast first"; see Tables 5 and 7. If you read one paper this week, read this one.
+- Schöller et al., **What the Constant Velocity Model Can Teach Us About Pedestrian Motion Prediction**, RA-L / ICRA 2020 (arXiv:1903.07933). The same lesson on pedestrian paths; see Table I. Returns in W12.
+- Martinez, Black & Romero, **On human motion prediction using recurrent neural networks**, CVPR 2017 (arXiv:1705.02445). The zero-velocity baseline; see Table 1.
+- Lorenz, **Deterministic Nonperiodic Flow**, Journal of the Atmospheric Sciences 20(2), 1963. Where exponential error growth enters the story. Returns in W14.
+- Tang et al., **VLASH: Real-Time VLAs via Future-State-Aware Asynchronous Inference**, arXiv:2512.01031 (v2, July 2026). A preprint, not peer-reviewed. It rolls the robot's state forward with the actions already queued, to the moment the next actions will execute. Returns in W10.
+- Hewamalage, Ackermann & Bergmeir, **Forecast evaluation for data scientists: common pitfalls and best practices**, Data Mining and Knowledge Discovery 37, 2023 (arXiv:2203.10716). Further reading for the five questions; the main text of W5.
+- Cadene et al., **LeRobot: An Open-Source Library for End-to-End Robot Learning**, ICLR 2026 (arXiv:2602.22818). The source of the data format used throughout the course.
+- Repp, **Sensorimotor synchronization: A review of the tapping literature**, Psychonomic Bulletin & Review 12(6), 2005. Background for the opening example: a review of research on tapping along to a beat.
+- `lerobot/svla_so101_pickplace`, a dataset on the Hugging Face Hub (Apache-2.0). The public recording of a real arm shown in class this week and used in the W2 lab. A dataset card, not a paper.

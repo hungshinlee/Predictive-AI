@@ -7,7 +7,7 @@
 <div class="cm-grid">
 <div class="cm-col">
 <div class="cm-part">Part I — Foundations of Forecasting</div>
-<div class="cm-wk cm-soon"><span class="cm-n">W1</span><span class="cm-t">Anatomy of a forecast</span></div>
+<a class="cm-wk" href="weeks/w01.html"><span class="cm-n">W1</span><span class="cm-t">Anatomy of a forecast</span></a>
 <div class="cm-wk cm-soon"><span class="cm-n">W2</span><span class="cm-t">Platform lab</span></div>
 <div class="cm-wk cm-soon"><span class="cm-n">W3</span><span class="cm-t">Classical models</span></div>
 <div class="cm-wk cm-hinge cm-soon"><span class="cm-n">W4</span><span class="cm-t">State space &amp; Kalman</span></div>

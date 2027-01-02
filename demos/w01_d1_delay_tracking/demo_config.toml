@@ -1,0 +1,52 @@
+# 此檔由 bin/publish_demos.py 從 private repo 的 <course>/demos/ 複製而來，請勿在公開 repo 直接編輯。
+# W1 Demo 1: tracking a moving target through a delay.
+# Change the demo here, not in the code.
+
+[model]
+# MuJoCo Menagerie, folder robotstudio_so101 (Apache-2.0). The same file the lab notebooks use.
+repo = "https://github.com/google-deepmind/mujoco_menagerie"
+commit = "0b8773ab17a2472e819ac366cd9f73d4df352435"
+scene = "robotstudio_so101/scene.xml"
+# Where to look for a checkout, in order. `./present.sh fetch` fills the first one.
+# The environment variable SO101_SCENE (a path to scene.xml) overrides all of these.
+search = ["../_models/mujoco_menagerie", "~/Repo/mujoco_menagerie"]
+joint = "shoulder_pan"        # the only joint that moves
+tip_site = "gripperframe"     # where the arm "points"
+
+[loop]
+T_C = 0.02                    # control period, seconds (50 Hz)
+amplitude = 0.5               # the target swings by this much, rad
+seed = 0                      # for the reading noise
+
+[knobs]
+delays_ms = [0, 40, 100, 200, 300]    # keys 1 to 5
+max_delay_ms = 500
+noise_rad = 0.01                       # reading noise when it is switched on (standard deviation)
+start = { delay_ms = 0, speed = "slow", noise = false, predict = false }
+
+[knobs.speeds]                # how fast the target swings, in Hz. RMS speed = amplitude * 2 pi f / sqrt(2)
+slow = 0.25                   # 0.56 rad/s
+fast = 0.5                    # 1.11 rad/s
+
+[readout]
+settle_s = 1.0                # ignore this long after a knob turns
+min_window_s = 4.0            # then average over whole swings of the target, at least this long
+
+[rehearse]
+seconds = 20.0                # the grid: each setting from a fresh start ...
+skip_s = 2.0                  # ... scored from here on
+long_seconds = 200.0          # settings with reading noise: also a long run, to see how much a short reading wanders
+dwell_s = 8.0                 # the walk-through: hold each setting this long
+
+# The walk-through is the order of the keys in class. One list per half.
+[walk]
+first_half = ["2", "3", "4", "3", "s"]
+second_half = ["p", "s", "p", "n", "p"]
+optional = ["2", "p", "p"]    # 40 ms, slow, noisy: where pushing ahead makes the command worse
+
+[view]
+azimuth = 0.0
+elevation = -65.0
+distance = 1.1
+lookat = [0.2, -0.16, 0.1]
+history_s = 12.0              # the error-over-time plot shows this much

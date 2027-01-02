@@ -1,0 +1,541 @@
+{
+ "env": {
+  "date": "2027-01-01T17:08:52",
+  "python": "3.12.14",
+  "platform": "macOS-27.3.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "mujoco": "4.2.0",
+  "numpy": "2.5.5",
+  "model_commit": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+  "model_scene": "robotstudio_so101/scene.xml"
+ },
+ "setup": {
+  "joint": "shoulder_pan",
+  "T_C_ms": 20.0,
+  "amplitude_rad": 0.5,
+  "noise_rad": 0.01,
+  "physics_steps_per_period": 4,
+  "grid_seconds": 20.0,
+  "grid_skip_s": 2.0,
+  "walk_dwell_s": 8.0,
+  "readout": {
+   "settle_s": 1.0,
+   "min_window_s": 4.0
+  }
+ },
+ "grid": {
+  "slow": {
+   "freq_hz": 0.25,
+   "v_rms_rad_s": 0.5554,
+   "by_delay_ms": {
+    "0": {
+     "no_prediction": {
+      "track": 0.00733,
+      "command": 0.0,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "cv": {
+      "track": 0.00733,
+      "command": 0.0,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "no_prediction_noise": {
+      "track": 0.01615,
+      "command": 0.00979,
+      "arm_tremble": 0.0128,
+      "command_tremble": 0.0093,
+      "track_long": 0.016,
+      "live_window_min": 0.0135,
+      "live_window_max": 0.0189
+     },
+     "cv_noise": {
+      "track": 0.01615,
+      "command": 0.00979,
+      "arm_tremble": 0.0128,
+      "command_tremble": 0.0093,
+      "track_long": 0.016,
+      "live_window_min": 0.0135,
+      "live_window_max": 0.0189
+     },
+     "speed_times_delay": 0.0
+    },
+    "40": {
+     "no_prediction": {
+      "track": 0.02953,
+      "command": 0.02221,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "cv": {
+      "track": 0.00748,
+      "command": 0.00105,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "no_prediction_noise": {
+      "track": 0.03438,
+      "command": 0.02431,
+      "arm_tremble": 0.0125,
+      "command_tremble": 0.0093,
+      "track_long": 0.0341,
+      "live_window_min": 0.0319,
+      "live_window_max": 0.0373
+     },
+     "cv_noise": {
+      "track": 0.02971,
+      "command": 0.03539,
+      "arm_tremble": 0.0213,
+      "command_tremble": 0.0351,
+      "track_long": 0.0302,
+      "live_window_min": 0.0237,
+      "live_window_max": 0.0351
+     },
+     "speed_times_delay": 0.0222
+    },
+    "100": {
+     "no_prediction": {
+      "track": 0.06278,
+      "command": 0.05548,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "cv": {
+      "track": 0.00956,
+      "command": 0.00523,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "no_prediction_noise": {
+      "track": 0.06691,
+      "command": 0.05635,
+      "arm_tremble": 0.0132,
+      "command_tremble": 0.0093,
+      "track_long": 0.0661,
+      "live_window_min": 0.0642,
+      "live_window_max": 0.0689
+     },
+     "cv_noise": {
+      "track": 0.04347,
+      "command": 0.07682,
+      "arm_tremble": 0.0217,
+      "command_tremble": 0.0762,
+      "track_long": 0.0457,
+      "live_window_min": 0.0334,
+      "live_window_max": 0.0583
+     },
+     "speed_times_delay": 0.0555
+    },
+    "200": {
+     "no_prediction": {
+      "track": 0.11785,
+      "command": 0.11062,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "cv": {
+      "track": 0.02206,
+      "command": 0.01913,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "no_prediction_noise": {
+      "track": 0.12102,
+      "command": 0.11104,
+      "arm_tremble": 0.0129,
+      "command_tremble": 0.0093,
+      "track_long": 0.1206,
+      "live_window_min": 0.1182,
+      "live_window_max": 0.1232
+     },
+     "cv_noise": {
+      "track": 0.06886,
+      "command": 0.14715,
+      "arm_tremble": 0.0228,
+      "command_tremble": 0.1452,
+      "track_long": 0.0705,
+      "live_window_min": 0.0493,
+      "live_window_max": 0.0864
+     },
+     "speed_times_delay": 0.1111
+    },
+    "300": {
+     "no_prediction": {
+      "track": 0.1722,
+      "command": 0.16507,
+      "arm_tremble": 0.0012,
+      "command_tremble": 0.0012
+     },
+     "cv": {
+      "track": 0.04463,
+      "command": 0.0416,
+      "arm_tremble": 0.0013,
+      "command_tremble": 0.0013
+     },
+     "no_prediction_noise": {
+      "track": 0.1752,
+      "command": 0.16532,
+      "arm_tremble": 0.0129,
+      "command_tremble": 0.0093,
+      "track_long": 0.1748,
+      "live_window_min": 0.1728,
+      "live_window_max": 0.1776
+     },
+     "cv_noise": {
+      "track": 0.10372,
+      "command": 0.21924,
+      "arm_tremble": 0.0224,
+      "command_tremble": 0.2143,
+      "track_long": 0.0978,
+      "live_window_min": 0.07,
+      "live_window_max": 0.1248
+     },
+     "speed_times_delay": 0.1666
+    }
+   }
+  },
+  "fast": {
+   "freq_hz": 0.5,
+   "v_rms_rad_s": 1.1107,
+   "by_delay_ms": {
+    "0": {
+     "no_prediction": {
+      "track": 0.01542,
+      "command": 0.0,
+      "arm_tremble": 0.0047,
+      "command_tremble": 0.0047
+     },
+     "cv": {
+      "track": 0.01542,
+      "command": 0.0,
+      "arm_tremble": 0.0047,
+      "command_tremble": 0.0047
+     },
+     "no_prediction_noise": {
+      "track": 0.0242,
+      "command": 0.00979,
+      "arm_tremble": 0.0148,
+      "command_tremble": 0.0103,
+      "track_long": 0.0242,
+      "live_window_min": 0.0213,
+      "live_window_max": 0.0281
+     },
+     "cv_noise": {
+      "track": 0.0242,
+      "command": 0.00979,
+      "arm_tremble": 0.0148,
+      "command_tremble": 0.0103,
+      "track_long": 0.0242,
+      "live_window_min": 0.0213,
+      "live_window_max": 0.0281
+     },
+     "speed_times_delay": 0.0
+    },
+    "40": {
+     "no_prediction": {
+      "track": 0.0598,
+      "command": 0.0444,
+      "arm_tremble": 0.0047,
+      "command_tremble": 0.0046
+     },
+     "cv": {
+      "track": 0.01659,
+      "command": 0.00418,
+      "arm_tremble": 0.0047,
+      "command_tremble": 0.0047
+     },
+     "no_prediction_noise": {
+      "track": 0.06574,
+      "command": 0.0459,
+      "arm_tremble": 0.0149,
+      "command_tremble": 0.0103,
+      "track_long": 0.0655,
+      "live_window_min": 0.0623,
+      "live_window_max": 0.069
+     },
+     "cv_noise": {
+      "track": 0.03842,
+      "command": 0.03567,
+      "arm_tremble": 0.0203,
+      "command_tremble": 0.0354,
+      "track_long": 0.0405,
+      "live_window_min": 0.0336,
+      "live_window_max": 0.0483
+     },
+     "speed_times_delay": 0.0444
+    },
+    "100": {
+     "no_prediction": {
+      "track": 0.12587,
+      "command": 0.11062,
+      "arm_tremble": 0.0046,
+      "command_tremble": 0.0046
+     },
+     "cv": {
+      "track": 0.02919,
+      "command": 0.02087,
+      "arm_tremble": 0.0049,
+      "command_tremble": 0.0049
+     },
+     "no_prediction_noise": {
+      "track": 0.1315,
+      "command": 0.11145,
+      "arm_tremble": 0.015,
+      "command_tremble": 0.0103,
+      "track_long": 0.1309,
+      "live_window_min": 0.128,
+      "live_window_max": 0.1342
+     },
+     "cv_noise": {
+      "track": 0.06976,
+      "command": 0.07956,
+      "arm_tremble": 0.0228,
+      "command_tremble": 0.0764,
+      "track_long": 0.0696,
+      "live_window_min": 0.0565,
+      "live_window_max": 0.0849
+     },
+     "speed_times_delay": 0.1111
+    },
+    "200": {
+     "no_prediction": {
+      "track": 0.23323,
+      "command": 0.21851,
+      "arm_tremble": 0.0046,
+      "command_tremble": 0.0046
+     },
+     "cv": {
+      "track": 0.08435,
+      "command": 0.07584,
+      "arm_tremble": 0.0056,
+      "command_tremble": 0.0056
+     },
+     "no_prediction_noise": {
+      "track": 0.23918,
+      "command": 0.21906,
+      "arm_tremble": 0.016,
+      "command_tremble": 0.0103,
+      "track_long": 0.238,
+      "live_window_min": 0.2353,
+      "live_window_max": 0.242
+     },
+     "cv_noise": {
+      "track": 0.13975,
+      "command": 0.16468,
+      "arm_tremble": 0.0216,
+      "command_tremble": 0.1453,
+      "track_long": 0.1444,
+      "live_window_min": 0.1196,
+      "live_window_max": 0.1704
+     },
+     "speed_times_delay": 0.2221
+    },
+    "300": {
+     "no_prediction": {
+      "track": 0.33484,
+      "command": 0.32102,
+      "arm_tremble": 0.0046,
+      "command_tremble": 0.0046
+     },
+     "cv": {
+      "track": 0.17377,
+      "command": 0.16311,
+      "arm_tremble": 0.0065,
+      "command_tremble": 0.0065
+     },
+     "no_prediction_noise": {
+      "track": 0.33989,
+      "command": 0.32142,
+      "arm_tremble": 0.0149,
+      "command_tremble": 0.0103,
+      "track_long": 0.3392,
+      "live_window_min": 0.3363,
+      "live_window_max": 0.3428
+     },
+     "cv_noise": {
+      "track": 0.25374,
+      "command": 0.27035,
+      "arm_tremble": 0.0228,
+      "command_tremble": 0.2143,
+      "track_long": 0.2548,
+      "live_window_min": 0.2211,
+      "live_window_max": 0.2919
+     },
+     "speed_times_delay": 0.3332
+    }
+   }
+  }
+ },
+ "walk": [
+  {
+   "half": "first_half",
+   "key": "",
+   "t_end": 8.0,
+   "delay_ms": 0,
+   "speed": "slow",
+   "noise": false,
+   "predict": false,
+   "track": 0.00733,
+   "command": 0.0,
+   "speed_times_delay": 0.0
+  },
+  {
+   "half": "first_half",
+   "key": "2",
+   "t_end": 16.0,
+   "delay_ms": 40,
+   "speed": "slow",
+   "noise": false,
+   "predict": false,
+   "track": 0.02953,
+   "command": 0.02221,
+   "speed_times_delay": 0.0222
+  },
+  {
+   "half": "first_half",
+   "key": "3",
+   "t_end": 24.0,
+   "delay_ms": 100,
+   "speed": "slow",
+   "noise": false,
+   "predict": false,
+   "track": 0.06278,
+   "command": 0.05548,
+   "speed_times_delay": 0.0555
+  },
+  {
+   "half": "first_half",
+   "key": "4",
+   "t_end": 32.0,
+   "delay_ms": 200,
+   "speed": "slow",
+   "noise": false,
+   "predict": false,
+   "track": 0.11785,
+   "command": 0.11062,
+   "speed_times_delay": 0.1111
+  },
+  {
+   "half": "first_half",
+   "key": "3",
+   "t_end": 40.0,
+   "delay_ms": 100,
+   "speed": "slow",
+   "noise": false,
+   "predict": false,
+   "track": 0.06278,
+   "command": 0.05548,
+   "speed_times_delay": 0.0555
+  },
+  {
+   "half": "first_half",
+   "key": "s",
+   "t_end": 48.0,
+   "delay_ms": 100,
+   "speed": "fast",
+   "noise": false,
+   "predict": false,
+   "track": 0.12587,
+   "command": 0.11062,
+   "speed_times_delay": 0.1111
+  },
+  {
+   "half": "second_half",
+   "key": "p",
+   "t_end": 56.0,
+   "delay_ms": 100,
+   "speed": "fast",
+   "noise": false,
+   "predict": true,
+   "track": 0.02919,
+   "command": 0.02087,
+   "speed_times_delay": 0.1111
+  },
+  {
+   "half": "second_half",
+   "key": "s",
+   "t_end": 64.0,
+   "delay_ms": 100,
+   "speed": "slow",
+   "noise": false,
+   "predict": true,
+   "track": 0.00956,
+   "command": 0.00523,
+   "speed_times_delay": 0.0555
+  },
+  {
+   "half": "second_half",
+   "key": "p",
+   "t_end": 72.0,
+   "delay_ms": 100,
+   "speed": "slow",
+   "noise": false,
+   "predict": false,
+   "track": 0.06278,
+   "command": 0.05548,
+   "speed_times_delay": 0.0555
+  },
+  {
+   "half": "second_half",
+   "key": "n",
+   "t_end": 80.0,
+   "delay_ms": 100,
+   "speed": "slow",
+   "noise": true,
+   "predict": false,
+   "track": 0.06666,
+   "command": 0.0568,
+   "speed_times_delay": 0.0555
+  },
+  {
+   "half": "second_half",
+   "key": "p",
+   "t_end": 88.0,
+   "delay_ms": 100,
+   "speed": "slow",
+   "noise": true,
+   "predict": true,
+   "track": 0.05102,
+   "command": 0.07962,
+   "speed_times_delay": 0.0555
+  },
+  {
+   "half": "optional",
+   "key": "2",
+   "t_end": 96.0,
+   "delay_ms": 40,
+   "speed": "slow",
+   "noise": true,
+   "predict": true,
+   "track": 0.0314,
+   "command": 0.03362,
+   "speed_times_delay": 0.0222
+  },
+  {
+   "half": "optional",
+   "key": "p",
+   "t_end": 104.0,
+   "delay_ms": 40,
+   "speed": "slow",
+   "noise": true,
+   "predict": false,
+   "track": 0.03458,
+   "command": 0.02453,
+   "speed_times_delay": 0.0222
+  },
+  {
+   "half": "optional",
+   "key": "p",
+   "t_end": 112.0,
+   "delay_ms": 40,
+   "speed": "slow",
+   "noise": true,
+   "predict": true,
+   "track": 0.0301,
+   "command": 0.03599,
+   "speed_times_delay": 0.0222
+  }
+ ],
+ "seconds": 3.64
+}

@@ -1,0 +1,5 @@
+# Written by demos/setup.sh. To change a version, edit the numbers at the top of setup.sh and run it again.
+PYTHON=3.12.14
+MUJOCO=4.2.0
+NUMPY=2.5.5
+MATPLOTLIB=3.10.9
