@@ -1,0 +1,1110 @@
+---
+# 此檔由 bin/publish_slides.py 從投影片正本產生（中文講稿區塊已剝除），請勿直接編輯。正本在 private repo 的 <course>/slides/。
+title: "Platform Lab: Recording Your First Time Series in Simulation"
+subtitle: "Predictive AI · Week 2"
+author: "Hung-Shin Lee"
+lang: en
+format:
+  revealjs:
+    theme: [default, theme.scss]
+    slide-number: c/t
+    show-slide-number: all
+    # 目標顯示尺寸：1280×800（16:10），四門課相同。
+    width: 1280
+    height: 800
+    margin: 0.04
+    center: false
+    progress: true
+    transition: none
+    navigation-mode: linear
+    incremental: false
+    # inline SVG 的 fragment：?print-pdf 時整張印在一頁
+    pdf-separate-fragments: false
+    chalkboard:
+      buttons: true
+    html-math-method:
+      method: katex
+      url: "https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/"
+    # 講稿（notes 區塊）裡的數學只輸出 MathML（照 nlp_llm/slides/w01.qmd，2026-09-16 起）。
+    include-after-body:
+      - text: |
+          <script>
+          (function () {
+            var items = [];
+            document.querySelectorAll('aside.notes .math').forEach(function (el) {
+              items.push({ el: el, tex: el.textContent, display: el.classList.contains('display') });
+              el.classList.remove('math');
+              el.classList.add('notes-math');
+            });
+            document.addEventListener('DOMContentLoaded', function () {
+              items.forEach(function (it) {
+                katex.render(it.tex, it.el, { displayMode: it.display, output: 'mathml', throwOnError: false });
+              });
+            });
+          })();
+          </script>
+---
+
+## Be the data logger: at each click, write down what you see
+
+::: {.ask}
+The dial is dark. At every click it lights up for an instant. Write down the mark the pointer is on. Four clicks.
+:::
+
+{{< include assets/w02/dial-log.inline.qmd >}}
+
+::: {.fragment}
+::: {.ask}
+From your four numbers: **which way** is the pointer turning, and **how many seconds** does one turn take?
+:::
+:::
+
+::: {.footer}
+The dial and its clicks are made up for this example · the click is the one from week 1
+:::
+
+## Count it: how many marks between two clicks?
+
+::: {.columns}
+::: {.column width="35%"}
+{{< include assets/w02/dial-count.inline.qmd >}}
+:::
+::: {.column width="65%"}
+```{=html}
+<table>
+<thead><tr><th style="text-align:left">gap between clicks</th><th>marks moved</th><th>you write</th><th style="text-align:left">it looks like</th></tr></thead>
+<tbody>
+<tr><td>0.5 s</td><td style="text-align:center">1</td><td style="text-align:center">0 1 2 3</td><td>clockwise, 2 s a turn</td></tr>
+<tr><td>1 s</td><td style="text-align:center">2</td><td style="text-align:center">0 2 0 2</td><td>no direction at all</td></tr>
+<tr><td><strong>1.5 s</strong></td><td style="text-align:center">3</td><td style="text-align:center"><strong>0 3 2 1</strong></td><td>backwards, 6 s a turn</td></tr>
+<tr><td>2 s</td><td style="text-align:center">4</td><td style="text-align:center">0 0 0 0</td><td>standing still</td></tr>
+<tr><td><strong>2.5 s</strong></td><td style="text-align:center">5</td><td style="text-align:center"><span class="fragment" data-fragment-index="1"><strong>0 1 2 3</strong></span></td><td><span class="fragment" data-fragment-index="1">clockwise, 10 s a turn</span></td></tr>
+</tbody>
+</table>
+```
+
+::: {.ask}
+One click every **2.5 s**: what will you write down?
+:::
+:::
+:::
+
+::: {.claim .fragment fragment-index=2}
+The sheet keeps only **what is left after whole turns**. At 2.5 s you write the same list as at 0.5 s, and the sheet cannot tell you which. To see the direction: **less than half a turn between two clicks**.
+:::
+
+::: {.footer}
+The pointer moves one mark every 0.5 s: four marks, 2 s a turn (made up) · dial-data.json
+:::
+
+## Swap the words: the dial becomes a robot arm
+
+::: {.columns}
+::: {.column width="25%"}
+{{< include assets/w02/dial-names.inline.qmd >}}
+:::
+::: {.column width="75%"}
+| on the dial | on the arm | its name today |
+|:---|:---|:---|
+| pointer position | joint angle it reports | `observation.state` |
+| target dot | where it was told to go | `action` |
+| a click | a row is stored | a sample |
+| gap between clicks | time between rows | recording interval $\Delta t$ |
+| dot hops every 0.5 s | a new command | control period $T_c$ |
+| pointer turns smoothly | physics, in tiny steps | $\delta t_{\mathrm{sim}}$ |
+| your sheet of paper | one row per instant | the table, with time stamps |
+| lights on | what really happened | ground truth: simulation only |
+| backwards, or 5× too slow | a clean, wrong motion | **aliasing** |
+:::
+:::
+
+::: {.small}
+**Where the dial stops being like an arm:** a swinging joint has no "backwards", only slower or still (p21) · the arm moves fast and slow at once (p23) · a real motor is not always one mark behind, and may never arrive (p30) · a sensor does miscopy (p52) · a real arm has no light switch (p58)
+:::
+
+::: {.footer}
+Made up: the dot hops one mark every 0.5 s; the pointer arrives one mark late
+:::
+
+# Last week's numbers were someone else's. How does a series come to exist on your laptop? {.section-title}
+
+## Today's route: two halves, six stops, three whys
+
+{{< include assets/w02/route.inline.qmd >}}
+
+::: {.small}
+Blue, numbered: the three whys you should be able to answer when you leave. Grey: know that it exists, and where to find it. Anything tagged [Advanced]{.advtag} goes one level deeper; none of the three whys depends on it.
+:::
+
+::: {.footer}
+Why 1 p19–p27 · why 2 p28–p37 · half-time p38 · why 3 p39–p49 · votes p21, p33, p42, p49, p51
+:::
+
+## By the end of today: what to say, and what to hold
+
+**The three whys**
+
+1. Why you must decide how often to store a sample **before** you record: three time scales, and what a recording turns into when samples are too far apart
+2. Why the table keeps the command (`action`) and the report (`observation.state`) in two columns: how they differ, by how much, and which commands a forecast may use
+3. Why an error curve $e(h)$ can fool you: which pairs of a starting point and a target must not be scored
+
+**Things to know about, and where to find them**
+
+4. Load a model with pinned versions; step it at a fixed control period; store a table split into episodes
+5. Why no single naive forecaster wins everywhere on one recording
+6. Sensor noise and delay in simulation: why a reading $d$ steps late is a forecast $d$ steps ahead
+
+**In your hands when you leave:** a notebook that runs · a table you can explain column by column · a figure of $e(h)$ you can defend
+
+## Notation for today
+
+| symbol | what it is | in today's notebook |
+|:---|:-----------------|:---|
+| $\delta t_{\mathrm{sim}}$ | physics timestep: one small step of the simulator | 5 ms |
+| $T_c$ | control period: how often a new command is sent | 20 ms |
+| $\Delta t$ | recording interval: how often a row is stored | 20 ms, unless you change it |
+| $u_t,\ x_t,\ y_t$ | command, true state, reading at row $t$ | `action`, truth, `observation.state` |
+| $f_0$ | how many times a second a motion repeats (Hz) | 0.5 Hz; 2 Hz in one exercise |
+| $h$,  $e(h)$ | lead in rows; error at that lead (week 1) | $h\cdot\Delta t$ from 20 ms to 1 s |
+| $m$ | rows in one repeat of a periodic motion | 100 |
+| $\ell$ | how many rows the command runs ahead of the report | measured today |
+| $\sigma_n$,  $d$ | sensor noise (standard deviation); delay in rows | you inject both |
+
+::: {.footer}
+$\delta t_{\mathrm{sim}}$ is used this week only · every other symbol keeps its meaning all term
+:::
+
+## How a lab session runs: vote, then run the cell
+
+::: {.prose}
+| on the slide | in your notebook | what you do |
+|:------|:--------|:----------------|
+| **Vote** | **Predict first** | Decide before you run. The cell prints the evidence |
+| **Your turn** | **Your turn** | Change something, look, and write an answer. These are handed in |
+| [Advanced]{.advtag} | cells tagged *Advanced* | One level deeper. Skip freely |
+:::
+
+- The notebook is yours: **one copy each**, saved to your own Drive. If you have no laptop, share one
+- Stuck on a cell? Raise a hand. The projector runs the same notebook, so you can also watch and catch up after class
+- Every number on today's slides can be reproduced by your own run: the seeds are fixed
+
+::: {.footer}
+Lab milestone 1 · m1_record_and_naive.ipynb · runs on Colab, nothing to install, no GPU
+:::
+
+# Stop 1: Does the first cell run? What does the arm look like? {.section-title}
+
+## Open the notebook: four clicks and one cell
+
+1. Course website → **Labs** → milestone 1 → **Open in Colab**
+2. **File → Save a copy in Drive**. From now on you work in your own copy
+3. Run the first code cell (**§0 Setup**), then the next one (**§1 The robot model**)
+4. No error? You have a simulator and an arm. Put a hand up if a cell fails
+
+::: {.claim}
+Nothing is installed on your laptop and nothing needs a GPU: the notebook runs on Google's machine, and your laptop is only the screen.
+:::
+
+::: {.small}
+On our two trial runs the first cell took about 15 s. A whole class on one classroom network has not been tried: if Colab is slow, watch the projector and run it after class.
+:::
+
+::: {.footer}
+Notebook §0–§1 · a university Google account is enough
+:::
+
+## What the first cells fetch, and why versions are pinned
+
+| layer | what it is | who stands on it |
+|:--------|:----------------|:-----------|
+| `mujoco` + NumPy, pandas | the simulator's core: a model, a state, one step | **your code, all term** |
+| LeRobot | here, only a **file format** for recorded episodes | your table borrows its column names |
+| Playground, Isaac, … | fast-moving frameworks on top | the lecturer's demos only |
+
+- **Pinned:** `mujoco` 4.2.0 · the arm's model file at one commit · the public recording at one revision. **A result you cannot reproduce is not a result**
+
+::: {.claim}
+What you take away is not a framework. It is four verbs: **model, state, step, record.**
+:::
+
+::: {.footer}
+robotstudio_so101 @ 0b8773a (MuJoCo Menagerie) · svla_so101_pickplace @ f641879
+:::
+
+## Look at the arm: six joints; a command is a target angle
+
+| joint | what it does | command range (rad) |
+|:---|:---|---:|
+| `shoulder_pan` | turns the whole arm at its base | −1.92 to 1.92 |
+| `shoulder_lift` | lifts the upper arm | −1.75 to 1.75 |
+| `elbow_flex` | bends the elbow | −1.69 to 1.69 |
+| `wrist_flex` | bends the wrist | −1.66 to 1.66 |
+| `wrist_roll` | rolls the wrist | −2.74 to 2.84 |
+| `gripper` | opens and closes | −0.17 to 1.75 |
+
+::: {.claim}
+A command is **not** a force and **not** a speed. It is "go to this angle". A small controller inside each joint, the **servo**, pushes it there, and it can only push so hard.
+:::
+
+::: {.footer}
+SO-101 in MuJoCo · projector: the interactive viewer · today's examples move the base joint
+:::
+
+# Stop 2: The arm on the screen — what is it inside the program? {.section-title}
+
+## Model and state: what stays, and what changes
+
+::: {.prose}
+| | `MjModel` — the model | `MjData` — the state |
+|:---|:------------------|:------------------|
+| holds | what is not expected to change: masses, joints, actuators, options | everything that changes: positions `qpos`, velocities `qvel`, controls `ctrl`, `time` |
+| you | load it once, from a file | read it and write it at every step |
+| in week 1's words | the function $f$ | $x_t$ and $u_t$ |
+:::
+
+$$x_{t+1} = f(x_t,\ u_t) \qquad\text{is one call:}\qquad \texttt{mj\_step(model, data)}$$
+
+::: {.claim}
+Keep them apart and everything later is easy to say: **a forecast is a guess about the state; a learned model (week 9) is a guess about $f$.**
+:::
+
+::: {.footer}
+Notebook §2 · MuJoCo documentation, Overview: *Separation of model and data*
+:::
+
+## The smallest loop: a target, a command, some steps
+
+```python
+for k in range(K):                    # one pass = one control period
+    u[k] = u_fn(k)                    # the command for this period: target angles
+    q[k] = d.qpos[arm.qadr]           # record first ...
+    d.ctrl[:] = u[k]                  # ... then act
+    for _ in range(n_sub):            # several physics steps per control period
+        mujoco.mj_step(m, d)          # x_{t+1} = f(x_t, u_t)
+```
+
+- `u_fn(k)`: **you** decide the command. Today: a slow sine wave on the base joint
+- The command changes once per pass. The physics takes `n_sub` small steps inside it
+- **Record first, then act:** row $k$ holds the angle *before* command $k$ has had any effect
+
+::: {.footer}
+Notebook §3, `simulate` · lightly trimmed here
+:::
+
+## Simulation hands you the truth
+
+::: {.firstpic}
+**Think of it this way first:** the numbers a simulator gives you are the truth. p58 corrects this.
+:::
+
+| | a real arm | a simulated arm |
+|:---|:---|:------------------|
+| what you are given | sensor readings | the true state |
+| noise and delay | whatever the hardware has | none, until **you** add them |
+| can you check a forecast? | only against a later reading | against the truth |
+
+::: {.claim}
+To know whether a forecast was right you need the right answer. Simulation is the one place where you hold it. That is why this course starts here.
+:::
+
+::: {.footer}
+In the dial's words: simulation is where you can switch the lights on
+:::
+
+## Today's pipeline: from a command to an error curve
+
+{{< include assets/w02/pipeline.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=4}
+Three clocks live in three boxes: **physics** ($\delta t_{\mathrm{sim}}$), **control** ($T_c$), **recording** ($\Delta t$). The three whys sit at *record*, at *the table*, and at *score*.
+:::
+
+::: {.footer}
+Stops 3 to 6 walk along this line · the sensor box does nothing until stop 6
+:::
+
+# Why 1: Before recording anything, why must you decide how often to store a sample? {.section-title}
+
+## On the arm, a click is one line of code
+
+::: {.firstpic}
+**Think of it this way first:** the more often you record, the closer the recording is to what happened. p51 corrects this.
+:::
+
+```python
+RECORD_EVERY = 24
+t[::RECORD_EVERY], q[::RECORD_EVERY]      # keep one row in every 24 control periods
+```
+
+- The loop stores a row every control period: every **20 ms**. That is the dense recording
+- `RECORD_EVERY = 24` keeps one row in 24: one row every **480 ms**. That is the click
+- On the slow swing (0.5 Hz, one cycle in 2 s) the coarse recording is rough, but it tells the truth. **Run the cell and look**
+
+::: {.ask}
+Now make the swing four times faster: set `FREQ_HZ = 2.0` and re-run the swing. **Do not run the next cell yet.**
+:::
+
+::: {.footer}
+Notebook §3, Your turn 1 · the loop and its three time scales
+:::
+
+## Vote: “every 480 ms, the 2 Hz swing is a clean 12 s wave”
+
+::: {.ask}
+The base joint swings twice a second. You keep one row every 480 ms. Work it out with the dial's rule, then decide — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .ok .fragment}
+**True.** Between two rows the joint completes $2 \times 0.48 = 0.96$ of a cycle, so each row finds it 0.04 of a cycle *earlier*. It takes 25 rows to slip one whole cycle: $25 \times 0.48 = 12$ s.
+:::
+
+::: {.fragment}
+| one row every | cycles between two rows | what the recording shows |
+|:---|:---:|:------------------|
+| 20 ms | 0.04 | the swing itself: one cycle in 0.5 s, 0.72 rad from peak to peak |
+| **480 ms** | **0.96** | a smooth wave, one cycle in **12 s**, still 0.72 rad from peak to peak |
+
+:::
+
+::: {.footer}
+Why 1 · simulated SO-101, base joint · coarse recording fitted at 0.0833 Hz · w02-data.json
+:::
+
+## Your turn 1: 500 ms, then 520 ms — predict, then run
+
+::: {.ask}
+`RECORD_EVERY = 25`, then `26`. Before each run, tell your neighbour what the coarse recording will look like.
+:::
+
+{{< include assets/w02/alias.inline.qmd >}}
+
+::: {.footer}
+Notebook §3, Your turn 1 · from rest at 0 s, so the first row or two belong to the start-up
+:::
+
+## The dial's rule, on the arm: less than half a cycle between two rows
+
+- Between two rows a repeating motion completes $f_0\,\Delta t$ cycles. The table keeps only **what is left after whole cycles**
+- To record it as it is, that number must stay **below one half**: more than two rows per cycle. For the 2 Hz swing, $\Delta t$ below 250 ms
+- A swinging joint has no "backwards". Too coarse, it looks **slower**, or **still**
+- An arm does slow and fast things at once. The slow part is recorded correctly; only the fast part changes its face. **The table still looks fine**
+
+::: {.claim}
+So ask two things before you record: how fast is the fastest motion you care about, and how often will whoever uses the forecast act on it? Then choose $\Delta t$.
+:::
+
+::: {.footer}
+Too far apart is one way to get it wrong. Too close together is another: stop 6
+:::
+
+## Three clocks, and which knob to turn
+
+| clock | symbol | in the notebook | who sets it |
+|:-------|:----------|:----------|:------------------|
+| physics timestep | $\delta t_{\mathrm{sim}}$ | 5 ms | the model file. It is part of the physics |
+| control period | $T_c = n_{\mathrm{sub}}\cdot\delta t_{\mathrm{sim}}$ | 20 ms, so $n_{\mathrm{sub}} = 4$ | how often the controller acts |
+| recording interval | $\Delta t = k\cdot T_c$ | 20 ms, so $k = 1$ | **you**, before recording: `RECORD_EVERY` is $k$ |
+
+::: {.claim .warn}
+To record less often, change $k$. **Do not touch $\delta t_{\mathrm{sim}}$**: a different timestep gives a different motion, not a coarser recording of the same one.
+:::
+
+::: {.small}
+On the dial: the pointer turning smoothly is the physics · the target hopping every 0.5 s is $T_c$ · your click is $\Delta t$
+:::
+
+::: {.footer}
+Notebook §3 · the model file sets timestep 0.005 · evidence for the red box: p27 [Advanced]{.advtag}
+:::
+
+## Where the 12 s comes from: the folding formula {.advanced}
+
+::: {.fragment}
+**1.** Between two rows the motion completes $f_0\,\Delta t$ cycles. *Why: cycles per second, times seconds.*
+:::
+
+::: {.fragment}
+**2.** The rows cannot tell $f_0\,\Delta t$ from $f_0\,\Delta t - 1$, or $-2$: one whole cycle more lands on the same value. *On the dial: moving 5 marks and moving 1 mark write the same number.*
+:::
+
+::: {.fragment}
+**3.** So what a row shows is the distance to the nearest whole number of cycles: $f_0\,\Delta t - \operatorname{round}(f_0\,\Delta t)$. *Why the nearest: the smallest move that explains the rows is the one everyone reads.*
+:::
+
+::: {.fragment}
+**4.** Divide by $\Delta t$ to turn "cycles per row" into cycles per second:
+
+$$f_{\text{seen}} = \left\lvert\, f_0 - \frac{\operatorname{round}(f_0\,\Delta t)}{\Delta t} \,\right\rvert$$
+:::
+
+::: {.fragment}
+| | $f_0$ | $\Delta t$ | $f_0\,\Delta t$ | $f_{\text{seen}}$ | one cycle seems to take |
+|:---|---:|---:|---:|---:|---:|
+| the arm | 2 Hz | 0.48 s | 0.96 | 0.0833 Hz | 12 s |
+| the arm | 2 Hz | 0.50 s | 1.00 | 0 | it never moves |
+| the dial | 0.5 Hz | 1.5 s | 0.75 | 0.167 Hz | 6 s |
+| the dial | 0.5 Hz | 2.5 s | 1.25 | 0.1 Hz | 10 s |
+
+:::
+
+::: {.footer}
+The flip side of the sampling theorem (Shannon 1949)
+:::
+
+## Recording faster than the controller acts {.advanced}
+
+::: {.ask}
+The command changes every 20 ms. You record every 5 ms instead of every 20 ms. Does constant velocity's one-step error shrink?
+:::
+
+::: {.fragment}
+| control period $T_c$ | one row every | constant velocity, one row ahead (rad) |
+|:---|:---|---:|
+| 20 ms | 20 ms | 0.0011 |
+| 20 ms | **5 ms** | **0.0012** |
+| **5 ms** | 5 ms | 0.00007 |
+
+:::
+
+::: {.claim .fragment}
+No. Between two commands the target stands still, then jumps: the command is a **staircase**. Rows inside one stair show the arm reacting to the last jump. Make the controller itself four times faster and the error falls to a sixteenth.
+:::
+
+::: {.footer}
+Periodic stretch, no noise, six joints together · w02-data.json
+:::
+
+## The physics timestep is not a recording knob {.advanced}
+
+::: {.ask}
+The same random targets, sent to the same arm. Only $\delta t_{\mathrm{sim}}$ changes. Is it the same trajectory?
+:::
+
+::: {.fragment}
+| $\delta t_{\mathrm{sim}}$ | largest difference from a 0.5 ms reference (rad) | typical difference (RMS, rad) |
+|:---|---:|---:|
+| 1 ms | 0.0013 | 0.0002 |
+| 2.5 ms | 0.0091 | 0.0008 |
+| **5 ms** (the model file) | **0.0175** | 0.0021 |
+| 10 ms | 0.0416 | 0.0052 |
+| 20 ms | 0.135 | 0.0219 |
+
+:::
+
+::: {.claim .fragment}
+Nothing blows up, even at 20 ms. But it is **another trajectory**: the arm's moves here are about 0.21 rad, and at 20 ms the two runs are up to 0.135 rad apart.
+:::
+
+::: {.footer}
+Same commands, $T_c$ = 20 ms · MuJoCo docs: the right range depends on the model
+:::
+
+# Why 2: Why does the table keep the command and the report in two separate columns? {.section-title}
+
+## Record episodes into a table: one row is one instant
+
+| column | what it holds |
+|:---|:------------------|
+| `episode_index`, `frame_index` | which recording, and which row inside it |
+| `timestamp` | seconds since that episode began |
+| `observation.state` | six joint angles the arm **reports**, in radians |
+| `action` | six target angles the arm **was told**, in radians |
+| `segment` | `periodic` or `random`: two kinds of motion in every episode |
+
+- An **episode** is one recording from start to finish. Here: 12 s, a periodic swing for the first half, then a new random target every second
+- 12 episodes, 7,200 rows. Each episode has its own **seed**: start pose, amplitudes, phases and targets all differ
+- The unit is part of the table. Write it next to the column
+
+::: {.footer}
+Notebook §4 · LeRobotDataset's column names: the same code reads a real arm's recording
+:::
+
+## Command and report, drawn together: slow, fast, random
+
+::: {.firstpic}
+**Think of it this way first:** `action` is where the arm is about to be. p34 corrects this.
+:::
+
+{{< include assets/w02/twocols.inline.qmd >}}
+
+::: {.footer}
+Notebook §4, *Command and report are two columns* · no delay and no noise injected
+:::
+
+## How far ahead does the command run? Measure it
+
+- Slide the `action` column **later** by 1, 2, 3, … rows. Each time, ask how well it lines up with `observation.state`
+- The shift that lines up best is the lead, $\ell$: the command runs $\ell$ rows **ahead** of the report
+
+| your recording (rows of 20 ms) | lead $\ell$, joint by joint | what it is made of |
+|:---|:---|:------------------|
+| periodic stretch | 1, 1, 1, 1, 1, 1 | bookkeeping: the loop **records first, then acts** |
+| random-target stretch | 5, 5, 5, 4, 6, 3 | one row of bookkeeping, the rest is the motor catching up |
+
+::: {.claim}
+One row of the lead comes from how you wrote the table down. **Anything beyond one row is the arm.**
+:::
+
+::: {.footer}
+Notebook §4, `command_lead` · "lines up best" is the largest correlation [Advanced]{.advtag}
+:::
+
+## The same two columns on a real arm
+
+{{< include assets/w02/real.inline.qmd >}}
+
+::: {.small}
+`lerobot/svla_so101_pickplace`: 50 episodes from a real SO-101 picking and placing, 30 rows a second, the **same column names**. Its numbers run from about −100 to 100: **not radians**. Read them in the dataset's own units.
+:::
+
+::: {.footer}
+Notebook §4 · lead measured on the first 40 episodes: 4 rows for all six joints
+:::
+
+## Vote: “133 ms ahead, a sent command beats constant velocity”
+
+::: {.ask}
+The real arm, base joint: where will it be 4 rows (133 ms) from now? Extend its last two readings, or just read the command you have sent? Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .ok .fragment}
+**True.** The command sent now is where the arm will be 4 rows later, to within 0.37. Extending the last two readings is off by 2.27; "the same as now" is off by 8.31.
+:::
+
+::: {.fragment}
+| RMSE, real arm, base joint (dataset units) | 33 ms | 67 ms | 100 ms | **133 ms** | 300 ms |
+|:---|---:|---:|---:|---:|---:|
+| persistence | 2.09 | 4.17 | 6.24 | 8.31 | 18.5 |
+| constant velocity | **0.34** | 0.83 | 1.49 | 2.27 | **8.21** |
+| command already sent | 0.36 | **0.36** | **0.36** | **0.37** | 10.5 |
+
+:::
+
+::: {.footer}
+Why 2 · last 10 of 50 episodes · beyond 4 rows, the latest command · §4, Predict first
+:::
+
+## A naive forecast only robots have: the command already sent
+
+$$\hat{y}_{t+h\mid t} \;=\; u_{t+h-\ell}$$
+
+- $h \le \ell$: every command on the right-hand side **has already been sent**. Nothing is learned and nothing about the future is assumed
+- $h > \ell$: the right-hand side is a command **not yet sent**. A script's next command is known and may be used. A person's next move is not: using it is leakage (week 1)
+- With only sent commands in hand, beyond $\ell$ rows use the latest one, $u_t$
+
+::: {.claim}
+Two columns, because one is **your decision** and the other is **the world's answer**. Kept apart, you can measure the lag between them, and you can tell which column a forecast may lean on.
+:::
+
+::: {.small}
+p30 said: `action` is where the arm is about to be. Closer: it is where the arm will be **$\ell$ rows later**, if it can get there at all. On the real arm that is 133 ms; in simulation a 3 Hz swing only reaches 49% of what it was told.
+:::
+
+::: {.footer}
+Week 1's "known future inputs" at their cheapest · from today, a row in every naive table
+:::
+
+## When you record, and when you use it: two different pictures
+
+{{< include assets/w02/recuse.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=2}
+So today's table carries the real arm's column names, and today's scoring also works against later readings. **One piece of code has to serve both pictures.**
+:::
+
+::: {.footer}
+There is no model to train this week: this pair of pictures stands in for "training versus use"
+:::
+
+## Why the fast swing falls behind: the motor runs out of force {.advanced}
+
+::: {.ask}
+From 1 Hz to 2 Hz the report goes from 8 ms late to 125 ms late. What changed?
+:::
+
+| swing | the report reaches | the report is late by |
+|:---|---:|---:|
+| 0.25 Hz | 100% of the command | 4.4 ms |
+| 0.5 Hz | 100% | 5.5 ms |
+| 1 Hz | 101% | 7.7 ms |
+| **2 Hz** | **92%** | **125 ms** |
+| 3 Hz | 49% | 114 ms |
+
+::: {.claim .fragment}
+Raise the motor's force limit 100× and run it again: at 2 Hz and at 3 Hz the report is back to 100%, 3.4 ms late. The 125 ms was not a delay in the wiring. **The servo asked for more force than the motor may give.**
+:::
+
+::: {.footer}
+Simulated base joint, 0.38 rad swing, nothing injected · force limit ±2.94 · w02-data.json
+:::
+
+## Inside a LeRobotDataset: a table, videos, and a description {.advanced}
+
+| in the folder | what it is |
+|:---|:------------------|
+| `data/` | the table, as Parquet files: one row per frame. **Today's file is one of these** |
+| `videos/` | the camera streams, as MP4 files. Not used today |
+| `meta/info.json` | the description: frames per second, and the name of every dimension, `shoulder_pan.pos` to `gripper.pos` |
+
+- The public recording says of itself: format version 3.0 · 50 episodes · 11,939 frames · 30 frames per second
+- It does **not** say what unit the joint values are in. The first question to ask of any recording
+- Today you read one Parquet file with pandas. The `lerobot` package is not installed and not needed
+
+::: {.footer}
+Cadene et al., *LeRobot*, ICLR 2026 · meta/info.json of lerobot/svla_so101_pickplace
+:::
+
+## Half-time: four stops answered. Is the curve honest?
+
+![](assets/w02/half-time.svg){.nostretch width="100%"}
+
+::: {.claim}
+So far: **a recording sees only its own instants, and command and report are two things, a lag apart.** Next: can you trust the curve you draw on that table?
+:::
+
+::: {.footer}
+p6's picture · first half p10–p37 · second half p39–p56
+:::
+
+# Why 3: Why can the error curve $e(h)$ that you plot fool you? {.section-title}
+
+## Four naive forecasters, plus stop 4's: one bet each
+
+| forecaster | $\hat{y}_{t+h\mid t}$ | it bets that the joint … |
+|:--------|:---------------|:------------------|
+| persistence | $y_t$ | does not move |
+| constant velocity | $y_t + h\,(y_t - y_{t-1})$ | keeps the speed it has now |
+| seasonal naive | $y_{t+h-m}$ | repeats its last cycle ($m$ = 100 rows here) |
+| the mean so far | average of $y_1,\dots,y_t$ | goes back to its average |
+| command already sent | $u_{t+h-\ell}$, beyond $\ell$ rows $u_t$ | goes where it was told |
+
+::: {.claim}
+$e(h)$, as in week 1: the root-mean-square error of a forecaster at lead $h$, over **many pairs** of a starting row $t$ and a target row $t+h$.
+:::
+
+::: {.footer}
+Notebook §5 · on your dial sheet, extending the last two numbers is constant velocity
+:::
+
+## Your turn 2: write it down before you run
+
+::: {.ask}
+Five forecasters, two kinds of motion, leads from 20 ms to 1 s. **Before** you run §5, write down:
+:::
+
+1. On the **periodic** stretch, who has the smallest error?
+2. On the **random-target** stretch, who has the smallest error?
+3. Does the winner **change with the lead**? Where?
+
+Then run the two cells of §5. They draw $e(h)$ for the five forecasters, once for each kind of motion.
+
+::: {.claim}
+Keep what you wrote. Look first at the **periodic** figure: one line on it does something no forecaster should be able to do.
+:::
+
+::: {.footer}
+Notebook §5, Your turn 2 · the answers come back on p45
+:::
+
+## Vote: “seasonal naive is better 1 s ahead than 20 ms ahead”
+
+::: {.ask}
+Your own figure, periodic stretch. The red line falls from 0.0209 rad at 20 ms to 0.0001 at 1 s. Do you believe it? — **1** true · **2** false · **3** it depends
+:::
+
+{{< include assets/w02/eh-default.inline.qmd >}}
+
+::: {.claim .warn .fragment}
+**False.** The forecaster is the same at every lead. **What was scored is not.** Run the next cell.
+:::
+
+::: {.footer}
+Why 3 · the figure of notebook §5, redrawn · Your turn 3
+:::
+
+## Your turn 3: score the same forecasts again, one second later
+
+::: {.ask}
+Run the cell with `START`. The forecasts are exactly the same. Scoring simply begins one second later in every stretch.
+:::
+
+::: {.fragment}
+| seasonal naive, RMSE (rad) | 20 ms | 40 ms | 100 ms | 200 ms | 500 ms | 1 s |
+|:---|---:|---:|---:|---:|---:|---:|
+| scored from row 100 (the default) | 0.0209 | 0.0165 | 0.0081 | 0.0037 | 0.0002 | 0.0001 |
+| scored from row **150** | **0.0001** | **0.0001** | **0.0001** | **0.0001** | **0.0001** | **0.0001** |
+
+:::
+
+::: {.ask .fragment}
+Which rows did the first scoring use that the second did not? A hint: at lead $h$, seasonal naive copies row $t + h - m$.
+:::
+
+::: {.footer}
+Notebook §5, Your turn 3 · `START = M_SEASON + 50` · rows are 20 ms apart, $m$ = 100
+:::
+
+## Why the line went down: the first second of every episode
+
+{{< include assets/w02/start.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=3}
+At $h = 1$ the first scored forecast copies **row 1**: inside the start-up. At $h = 50$ it copies row 50 or later: the arm is on its swing. **Near leads were scored on worse rows than far leads.**
+:::
+
+::: {.footer}
+Across 12 episodes, rows 1–5 and the same rows one cycle later differ by 0.124 rad
+:::
+
+## Who wins where? Check what you wrote for Your turn 2
+
+::: {.small}
+**Periodic**, start-up left out: seasonal naive wins at **every** lead (0.0001 rad). **Random targets:** see the figure.
+:::
+
+{{< include assets/w02/eh-random.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=4}
+On one stretch of one recording the strongest naive forecaster changes hands **twice**. Read every error beside the strongest one **at that lead**.
+:::
+
+::: {.footer}
+Six joints together · the command row uses each joint's own lead, 3 to 6 rows
+:::
+
+## A second way to be fooled: pairs that cross a boundary
+
+::: {.ask}
+Glue the 12 episodes into one long series and score that. At $h = 1$ only **0.64%** of the pairs cross a boundary. How far can so few move $e(1)$?
+:::
+
+{{< include assets/w02/join.inline.qmd >}}
+
+::: {.fragment}
+| $e(1)$, rad | pairs inside one stretch | glued into one series | |
+|:---|---:|---:|---:|
+| constant velocity | 0.0080 | 0.0139 | **+73%** |
+| persistence | 0.0169 | 0.0186 | +11% |
+
+:::
+
+::: {.footer}
+At a join: a 0.20 rad "jump", 12× a real step · computed before class, not in the notebook
+:::
+
+## A third way: a re-run is not a new episode
+
+::: {.ask}
+Record an episode twice with the **same seed**. Then copy one episode 12 times and score the copies. What changes?
+:::
+
+::: {.fragment}
+| | |
+|:------------------|---:|
+| same seed, run twice: largest difference between the two recordings | **0.0 rad**, bit for bit |
+| a different seed: typical difference between two recordings | 0.26 rad |
+| persistence at 200 ms, scored on one episode | 0.1245 |
+| persistence at 200 ms, scored on twelve copies of it | **0.1245** |
+
+:::
+
+::: {.claim .fragment}
+A simulator is deterministic: same seed, same data. Twelve copies are **one** episode, and no curve will tell you so. What makes episodes count is what **differs** between them.
+:::
+
+::: {.footer}
+Dial: same gap, 100 more rows, still 0 3 2 1 · computed before class, not in the notebook
+:::
+
+## An $e(h)$ that does not fool you: which pairs count
+
+A pair — a starting row $t$ and a target row $t+h$ — is scored only if:
+
+1. $t$ and $t+h$ lie in the **same stretch of the same episode**. No error crosses a boundary
+2. every row the forecaster looks back at lies in that stretch too, and **after the start-up**: row $t-1$ for constant velocity, row $t+h-m$ for seasonal naive
+3. the mean uses only rows up to $t$
+4. the episodes really differ: different seeds, not re-runs
+
+::: {.claim}
+$e(h)$ is an average over pairs, and **you choose the pairs**. When a curve looks odd, check the scoring range first and the forecaster second.
+:::
+
+::: {.footer}
+Today: a start-up in range (p44) · pairs across a boundary (p46) · re-runs as data (p47)
+:::
+
+## Vote: “recorded 4× as often, persistence is about 4× better”
+
+::: {.ask}
+The same episodes, one row every 5 ms instead of every 20 ms. No noise. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .fragment}
+**It depends on what "ahead" means.** One row ahead: 3.8× better. 200 ms ahead: no better at all.
+:::
+
+::: {.fragment}
+| one row every | persistence, **one row** ahead (rad) | persistence, **200 ms** ahead (rad) |
+|:---|---:|---:|
+| 40 ms | 0.0256 | 0.1261 |
+| 20 ms | 0.0128 | 0.1261 |
+| 10 ms | 0.0066 | 0.1261 |
+| 5 ms | 0.0034 | 0.1260 |
+
+::: {.small}
+A lead counted in rows is a different question on every recording. Ask first how many **seconds** ahead the user of the forecast needs.
+:::
+:::
+
+::: {.footer}
+Why 1 and why 3: rows or seconds on the axis · periodic stretch · §5, *Steps are not seconds*
+:::
+
+# Stop 6: Real sensors are noisy and late. Does the same naive forecaster still win? {.section-title}
+
+## Vote: “with noise, 4× as many rows help constant velocity”
+
+::: {.ask}
+Readings now carry noise of 0.005 rad. Constant velocity, 200 ms ahead: is one row every 5 ms better than one every 20 ms? — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .warn .fragment}
+**False.** Every 20 ms, constant velocity beats persistence: 0.086 against 0.126. Every 5 ms it is 0.292.
+:::
+
+::: {.fragment}
+| one row every | persistence, 200 ms ahead (rad) | constant velocity, 200 ms ahead (rad) |
+|:---|---:|---:|
+| 40 ms | 0.1263 | **0.0618** |
+| 20 ms | 0.1263 | **0.0863** |
+| 10 ms | **0.1263** | 0.1532 |
+| 5 ms | **0.1262** | 0.2917 |
+
+::: {.small}
+p20 said: the more often you record, the closer to what happened. Not for a forecaster that takes **differences** of noisy readings.
+:::
+:::
+
+::: {.footer}
+Stop 6 · periodic stretch, noise $\sigma_n$ = 0.005 rad · notebook §6, Predict first
+:::
+
+## Why: one miscopied mark, pushed forward
+
+- Back to your sheet from the dial. Suppose the **last** number is off by one mark
+- Constant velocity extends the last two numbers: $y_t + h\,(y_t - y_{t-1})$. The slip in $y_t$ enters $1 + h$ times. Persistence repeats $y_t$: the slip enters once
+
+| lead $h$ | last entry off by 1 mark: constant velocity is off by | both entries noisy: the noise grows by |
+|:---|:---:|:---:|
+| 1 | 2 marks | 2.2× |
+| 2 | 3 marks | 3.6× |
+| 5 | 6 marks | 7.8× |
+
+- Recording more often does not shrink the noise. It shrinks **how far the arm moves between two rows**: 2.6 times the noise at 20 ms, only 0.7 times at 5 ms
+
+::: {.claim}
+Between two rows the arm must move **clearly more than the noise, about twice**. Otherwise constant velocity is extending the noise, not the motion.
+:::
+
+::: {.footer}
+Step ÷ noise: 5.1 (40 ms) · 2.6 (20 ms) · 1.3 (10 ms) · 0.7 (5 ms) · why "twice": p54
+:::
+
+## Your turn 4: change the noise, and look at every lead
+
+::: {.ask}
+One row every 20 ms. Start from `SIGMA = 0.005`: at which leads does constant velocity still win? Then try other values.
+:::
+
+{{< include assets/w02/noise.inline.qmd >}}
+
+::: {.footer}
+Notebook §6, Your turn 4 · scored against the noisy readings, as a real arm would force you to
+:::
+
+## Where "about twice the noise" comes from {.advanced}
+
+::: {.fragment}
+**1.** A reading is the truth plus noise: $y_t = x_t + \epsilon_t$, with standard deviation $\sigma_n$, independent from row to row.
+:::
+
+::: {.fragment}
+**2.** Inside the constant-velocity forecast the noise is $(1+h)\,\epsilon_t - h\,\epsilon_{t-1}$, with variance $\sigma_n^2\big((1+h)^2 + h^2\big)$. *Why: independent terms add their variances, each times its coefficient squared.*
+:::
+
+::: {.fragment}
+**3.** Let the arm move $v\,\Delta t$ per row at a steady speed. Persistence misses by $h\,v\,\Delta t$ and carries two noises, its own reading and the target's: $(h\,v\,\Delta t)^2 + 2\sigma_n^2$.
+:::
+
+::: {.fragment}
+**4.** Constant velocity does not miss at a steady speed. It carries its amplified noise and the target's: $\sigma_n^2\big((1+h)^2 + h^2\big) + \sigma_n^2$.
+:::
+
+::: {.fragment}
+**5.** Constant velocity wins when line 3 is larger than line 4. Subtract, divide by $h^2\sigma_n^2$:
+
+$$\left(\frac{v\,\Delta t}{\sigma_n}\right)^{2} \;>\; 2\left(1 + \frac{1}{h}\right)$$
+
+**The right side does not contain $\Delta t$. The left side shrinks with it.** At $h = 1$: a step of $2\sigma_n$. Far ahead: $\sqrt{2}\,\sigma_n$.
+:::
+
+::: {.footer}
+Checked: a steady ramp at $2\sigma_n$ ties (2.446, 2.439) · your recording ties at 0.0064 (0.0156, 0.0155)
+:::
+
+## Delay is a lead: a reading that arrives $d$ rows late
+
+{{< include assets/w02/delay.inline.qmd >}}
+
+$$y_t = x_{t-d} + \epsilon_t, \qquad T_d = d\cdot\Delta t$$
+
+| delay $d$ | "the old reading is where it is now": error (rad) | persistence at lead $h = d$ (rad) |
+|:---|---:|---:|
+| 1 row, 20 ms | 0.0135 | 0.0135 |
+| 5 rows, 100 ms | 0.0674 | 0.0674 |
+| 10 rows, 200 ms | 0.1331 | 0.1334 |
+
+::: {.footer}
+No new code: read your $e(h)$ table at $h = d$ · base joint · week 1: $H\cdot\Delta t \ge T_d + T_c$
+:::
+
+## No naive forecaster wins everywhere
+
+| forecaster | its bet | what breaks it first |
+|:---|:---|:------------------|
+| persistence | nothing moves | a longer lead, counted in **seconds** |
+| constant velocity | the same speed | noise, when rows are close together; a changing speed, far ahead |
+| seasonal naive | the same as one cycle ago | motion that does not repeat; a start-up inside the scoring range |
+| the mean so far | back to the average | anything near. It only wins far ahead |
+| command already sent | it goes where it was told | a lead beyond $\ell$ rows; a command the motor cannot reach |
+
+::: {.claim}
+The kind of motion, the lead, the noise and the recording interval each decide which bet pays. So compare **all** of them, **stretch by stretch**, and name the strongest **at each lead**.
+:::
+
+::: {.footer}
+Stop 6 · this is also the "beats whom" cell of your forecast ledger
+:::
+
+# Where this goes {.section-title}
+
+## "The truth" — of this model file, at this timestep
+
+| what was measured | in today's simulation | elsewhere |
+|:---|:---|:---|
+| how far the report trails the command, slow motion | 5.5 ms | **133 ms** on the real arm |
+| the same commands, a different physics timestep | this run, at 5 ms | up to **0.0175 rad** away, at 0.5 ms |
+
+- The model file says as much about itself: its servo gains are not a one-to-one copy of the real motor, and backlash (the play in the gears) is defined but not applied to any joint
+- Friction and damping are in the model. Their values were chosen by the model's authors
+
+::: {.claim}
+Simulation gives you the truth **of this model file at this timestep**. That is enough to check a forecast. How far it is from a real arm is a quantity to measure, and week 9 measures it.
+:::
+
+::: {.footer}
+Corrects p17 · model file: robotstudio_so101, its README and comments · w02-data.json
+:::
+
+## The three whys, asked again
+
+::: {.ask}
+Pick one. Tell the person next to you why, in your own words, without a formula. Then check.
+:::
+
+::: {.prose}
+| why? | in one breath |
+|:----------------|:-------------------------|
+| **1** · Before recording anything, why must you decide how often to store a sample? | [A recording sees the world only at its own instants. More than half a cycle between two rows, and the table shows another motion without telling you (p21, p22, p23).]{.fragment fragment-index=1} |
+| **2** · Why does the table keep the command and the report in two separate columns? | [One is your decision, the other the world's answer, a motor and some time apart. Kept apart, the lag can be measured, and a command already sent is a forecast (p32, p33, p34).]{.fragment fragment-index=2} |
+| **3** · Why can the error curve $e(h)$ that you plot fool you? | [It averages over pairs, and you choose the pairs. Pairs across a boundary, pairs reaching into the start-up, and re-runs each reshape it without a trace (p42, p46, p48).]{.fragment fragment-index=3} |
+:::
+
+::: {.footer}
+The same three questions as p6
+:::
+
+## The first row of your forecast ledger
+
+| cell | your row | the lecturer's row, random-target stretch |
+|:---|:------------------|:------------------|
+| forecast what | the joint angles of the SO-101 you recorded | the same |
+| given | the last $L$ rows; sent commands: used or not, and up to which | the last two rows; commands already sent |
+| time | your $\Delta t$ and $H$, with a reason tied to a $T_c$; injected $T_d = d\cdot\Delta t$ | $\Delta t$ = 20 ms; leads from 20 ms to 1 s |
+| output | a point | a point |
+| how the error grows | from your figure; periodic and random apart | see the row below |
+| beats whom | the strongest naive **at each lead** | 20–40 ms constant velocity (0.011, 0.027) · 100–500 ms command already sent (0.039, 0.079, 0.172) · 1 s the mean (0.24) |
+| used by | week 4's delay compensation | the same |
+
+::: {.footer}
+Notebook §7 · week 1's seven cells · no command used? Say you compared four, not five
+:::
+
+## Lab milestone 1: what you hand in
+
+- **A data file** you recorded: several episodes, every column described with its unit, the noise and delay settings written down
+- **A figure of $e(h)$**: four naive forecasters plus the command already sent · periodic and random apart · with and without noise
+- **One filled row** of the forecast ledger
+- **The notebook itself**, versions pinned, with your answers to the four *Your turn* cells
+
+::: {.claim}
+It will be read for five things: no error crosses a boundary · the scoring range leaves out the start-up, and you say why · $\Delta t$ and $H$ answer to a $T_c$ you can name · the episodes really differ · "beats whom" names the strongest at each lead.
+:::
+
+::: {.small}
+Optional, with a phone: record a repeated motion with its motion sensor and run the same code on it. Or film something that spins at two frame rates, and work back to its true speed.
+:::
+
+::: {.footer}
+Milestone 1 of 6 · every later milestone starts from this notebook
+:::
+
+## Next week: how much structure is left in a series?
+
+- Today's five forecasters each looked at very little: the last row, the last two rows, one cycle back, one average, one command
+- A series holds more than that: a trend, cycles, and how much one value tells you about the next
+- Week 3 turns that structure into models that are still simple, and still fitted in a fraction of a second
+
+::: {.claim}
+Today's question was whether your error curve is honest. Next week's: once it is, how much of the series can a model explain that no naive forecaster can?
+:::
+
+::: {.footer}
+W3 · The structure of a time series, and classical models · back to a lecture; keep today's notebook
+:::
+
+## Reading for this week
+
+There is no required reading this week. If you want to go further:
+
+- **MuJoCo documentation** (mujoco.readthedocs.io): *Separation of model and data* in the Overview · *Choosing timestep and integrator* in the Computation chapter · the Python chapter for the viewer. Documentation, not a paper; it changes with each version
+- **RLT**, Capuano et al., *Robot Learning: A Tutorial*, arXiv:2510.12403: chapter 1 for the dataset format and an example of recording data · chapter 2 for motion in joint space and feedback loops. A tutorial, not a peer-reviewed paper
+- **FPPPY**, Hyndman et al., *Forecasting: Principles and Practice, the Pythonic Way*, §5.2: where the naive baselines come from
+- Towers et al., *Gymnasium: A Standardized Interface for Reinforcement Learning Environments*, NeurIPS 2025 Datasets & Benchmarks: the `reset` / `step` convention you will meet in other code. This course does not depend on it
+
+::: {.footer}
+All of these are free to read online
+:::
+
+## Sources
+
+- Todorov, Erez & Tassa, *MuJoCo: A physics engine for model-based control*, IROS 2012 — the simulator (p15)
+- `robotstudio_so101` in the MuJoCo Menagerie, github.com/google-deepmind/mujoco_menagerie, Apache-2.0. A model file, not a paper (p12, p13, p58)
+- Cadene et al., *LeRobot: An Open-Source Library for End-to-End Robot Learning*, ICLR 2026, arXiv:2602.22818 — the dataset format (p29, p37)
+- `lerobot/svla_so101_pickplace`, a dataset on the Hugging Face Hub, Apache-2.0. A dataset card, not a paper (p32, p33)
+- Shannon, *Communication in the Presence of Noise*, Proceedings of the IRE 37(1), 1949 — the sampling theorem (p25)
+- Lab milestone 1, `m1_record_and_naive.ipynb`, on the course website
+
+::: {.footer}
+Numbers on the slides: assets/w02/w02-data.json and dial-data.json
+:::
+
+## Acronyms in this deck, F–S
+
+| | |
+|:----|:----------------|
+| FPPPY | *Forecasting: Principles and Practice, the Pythonic Way*, Hyndman et al. (p63) |
+| RLT | *Robot Learning: A Tutorial*, Capuano et al. (p63) |
+| RMS | root mean square (week 1) |
+| RMSE | root-mean-square error (week 1) |
+| SO-101 | the course's robot arm: six joints, simulated in MuJoCo; the public recording is of a real one (week 1; p13) |

@@ -1,0 +1,86 @@
+{
+ "note": "invented for W2: the dial's speed and the click intervals are made up; what gets copied is computed",
+ "params": {
+  "marks": 4,
+  "seconds_per_mark": 0.5,
+  "seconds_per_turn": 2.0,
+  "clicks_per_run": 4,
+  "flash_s": 0.26,
+  "target_hops_every_s": 0.5
+ },
+ "runs": {
+  "0.5": {
+   "copied": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "marks_per_click_seen": 1.0,
+   "seen_as": "clockwise",
+   "seen_seconds_per_turn": 2.0
+  },
+  "1.0": {
+   "copied": [
+    0,
+    2,
+    0,
+    2
+   ],
+   "marks_per_click_seen": 2.0,
+   "seen_as": "cannot tell direction",
+   "seen_seconds_per_turn": 2.0
+  },
+  "1.5": {
+   "copied": [
+    0,
+    3,
+    2,
+    1
+   ],
+   "marks_per_click_seen": -1.0,
+   "seen_as": "counter-clockwise",
+   "seen_seconds_per_turn": 6.0
+  },
+  "2.0": {
+   "copied": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "marks_per_click_seen": 0.0,
+   "seen_as": "stands still",
+   "seen_seconds_per_turn": null
+  },
+  "2.5": {
+   "copied": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "marks_per_click_seen": 1.0,
+   "seen_as": "clockwise",
+   "seen_seconds_per_turn": 10.0
+  }
+ },
+ "times_too_slow_2.5s": 5.0,
+ "one_misread_mark": {
+  "1": {
+   "last_entry_wrong": 2,
+   "previous_entry_wrong": -1,
+   "rms_gain_if_both_noisy": 2.24
+  },
+  "2": {
+   "last_entry_wrong": 3,
+   "previous_entry_wrong": -2,
+   "rms_gain_if_both_noisy": 3.61
+  },
+  "5": {
+   "last_entry_wrong": 6,
+   "previous_entry_wrong": -5,
+   "rms_gain_if_both_noisy": 7.81
+  }
+ }
+}

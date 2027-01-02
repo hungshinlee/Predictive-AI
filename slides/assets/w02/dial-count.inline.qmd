@@ -1,0 +1,105 @@
+<!-- 由 scripts/make_dial_w02.py 產生，勿手改；投影片用 {{< include assets/w02/dial-count.inline.qmd >}} 貼入 -->
+```{=html}
+<style>
+.w2dial { text-align: center; }
+.w2dial svg { display: block; margin: 0 auto; }
+.w2dial .w2d-face { fill: #0f172a; stroke: #334155; }
+.w2dial .w2d-mark { fill: #475569; }
+.w2dial .w2d-tick { stroke: #334155; }
+.w2dial .w2d-ptr { visibility: hidden; }
+.w2dial.w2d-on .w2d-face { fill: #fffbeb; stroke: #1f2328; }
+.w2dial.w2d-on .w2d-mark { fill: #1f2328; }
+.w2dial.w2d-on .w2d-tick { stroke: #1f2328; }
+.w2dial.w2d-on .w2d-ptr { visibility: visible; }
+.w2dial .w2d-btns { margin-top: 10px; }
+.w2dial button { font: inherit; font-size: 22px; padding: 6px 16px; margin: 0 4px 6px; border: 2px solid #0b5cad; border-radius: 8px; background: #fff; color: #0b5cad; cursor: pointer; }
+.w2dial button:hover { background: #eef2ff; }
+.w2dial .w2d-msg { font-size: 22px; color: #6b7280; min-height: 1.4em; }
+</style>
+<div class="w2dial" data-cx="180" data-r="150"><svg viewBox="0 0 360 360" width="300" height="300" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica Neue,sans-serif"><circle class="w2d-face" cx="180" cy="180" r="150" stroke-width="5"/><text class="w2d-mark" x="180" y="84" font-size="44" font-weight="700" text-anchor="middle">0</text><line class="w2d-tick" x1="180" y1="42" x2="180" y2="30" stroke-width="5"/><text class="w2d-mark" x="292" y="196" font-size="44" font-weight="700" text-anchor="middle">1</text><line class="w2d-tick" x1="318" y1="180" x2="330" y2="180" stroke-width="5"/><text class="w2d-mark" x="180" y="308" font-size="44" font-weight="700" text-anchor="middle">2</text><line class="w2d-tick" x1="180" y1="318" x2="180" y2="330" stroke-width="5"/><text class="w2d-mark" x="68" y="196" font-size="44" font-weight="700" text-anchor="middle">3</text><line class="w2d-tick" x1="42" y1="180" x2="30" y2="180" stroke-width="5"/><g class="w2d-ptr"><line x1="180" y1="180" x2="180" y2="108" stroke="#dc2626" stroke-width="9" stroke-linecap="round"/><circle cx="180" cy="180" r="11" fill="#dc2626"/></g></svg><div class="w2d-btns"><button type="button" data-mode="strobe" data-dt="0.5" data-n="4">0.5 s</button><button type="button" data-mode="strobe" data-dt="1.0" data-n="4">1 s</button><button type="button" data-mode="strobe" data-dt="1.5" data-n="4">1.5 s</button><button type="button" data-mode="strobe" data-dt="2.0" data-n="4">2 s</button><button type="button" data-mode="strobe" data-dt="2.5" data-n="4">2.5 s</button></div><div class="w2d-msg">&nbsp;</div></div>
+<script>
+(function () {
+  if (window.W2Dial) return;
+  var SPM = 0.5, MARKS = 4, FLASH = 0.26, all = [];
+  var AC = null;
+  function ctx() {
+    if (!AC) { var A = window.AudioContext || window.webkitAudioContext; if (A) { try { AC = new A(); } catch (e) { AC = null; } } }
+    if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+    return AC;
+  }
+  function clickBuf(ac) {                       // the same click as week 1: a 1 kHz sine times an exponential decay
+    var sr = ac.sampleRate, n = Math.floor(sr * 0.045), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = 0.8 * Math.sin(2 * Math.PI * 1000 * i / sr) * Math.exp(-i / (sr * 0.012));
+    return b;
+  }
+  function Dial(root) {
+    var self = this; all.push(this);
+    this.root = root; this.raf = 0; this.srcs = [];
+    this.ptr = root.querySelector('.w2d-ptr'); this.face = root.querySelector('.w2d-face');
+    this.tgt = root.querySelector('.w2d-tgt'); this.msg = root.querySelector('.w2d-msg');
+    this.cx = +root.getAttribute('data-cx'); this.rr = +root.getAttribute('data-r');
+    root.querySelectorAll('button').forEach(function (bt) {
+      bt.addEventListener('click', function (ev) {
+        ev.stopPropagation(); bt.blur();
+        var m = bt.getAttribute('data-mode');
+        if (m === 'strobe') self.strobe(+bt.getAttribute('data-dt'), +bt.getAttribute('data-n'));
+        else if (m === 'lights') self.lights(bt.getAttribute('data-target') === '1', +bt.getAttribute('data-secs'));
+        else self.stop(true);
+      });
+    });
+  }
+  Dial.prototype.lit = function (on) { this.root.classList.toggle('w2d-on', !!on); };
+  Dial.prototype.point = function (marks) { this.ptr.setAttribute('transform', 'rotate(' + (marks * 360 / MARKS) + ' ' + this.cx + ' ' + this.cx + ')'); };
+  Dial.prototype.target = function (mark) {
+    if (!this.tgt) return;
+    if (mark === null) { this.tgt.style.visibility = 'hidden'; return; }
+    var a = (mark % MARKS) * 2 * Math.PI / MARKS;
+    this.tgt.setAttribute('cx', this.cx + this.rr * Math.sin(a)); this.tgt.setAttribute('cy', this.cx - this.rr * Math.cos(a));
+    this.tgt.style.visibility = 'visible';
+  };
+  Dial.prototype.stop = function (dark) {
+    if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
+    this.srcs.forEach(function (s) { try { s.stop(); } catch (e) {} }); this.srcs = [];
+    if (dark) { this.lit(false); this.target(null); this.msg.textContent = '\u00a0'; }
+  };
+  Dial.prototype.clock = function () {
+    var ac = ctx(), t0;
+    if (ac) { t0 = ac.currentTime + 0.12; return { ac: ac, t0: t0, now: function () { return ac.currentTime - t0; } }; }
+    t0 = performance.now() / 1000 + 0.12; return { ac: null, t0: t0, now: function () { return performance.now() / 1000 - t0; } };
+  };
+  Dial.prototype.strobe = function (dt, n) {
+    all.forEach(function (d) { d.stop(true); });
+    var self = this, c = this.clock();
+    if (c.ac) { var buf = clickBuf(c.ac); for (var k = 0; k < n; k++) { var s = c.ac.createBufferSource(); s.buffer = buf; s.connect(c.ac.destination); s.start(c.t0 + k * dt); this.srcs.push(s); } }
+    this.msg.textContent = 'one click every ' + dt + ' s';
+    (function frame() {
+      var t = c.now(), k = Math.floor(t / dt);
+      if (t >= 0 && k < n && t - k * dt < FLASH) { self.point(k * dt / SPM); self.lit(true); self.msg.textContent = 'click ' + (k + 1) + ' of ' + n; }
+      else self.lit(false);
+      if (t > (n - 1) * dt + FLASH + 0.05) { self.msg.textContent = n + ' clicks, ' + dt + ' s apart: done'; self.raf = 0; return; }
+      self.raf = requestAnimationFrame(frame);
+    })();
+  };
+  Dial.prototype.lights = function (withTarget, secs) {
+    all.forEach(function (d) { d.stop(true); });
+    var self = this, c = this.clock();
+    this.lit(true);
+    (function frame() {
+      var t = Math.max(0, c.now());
+      self.point(t / SPM);
+      if (withTarget) self.target(Math.floor(t / SPM) + 1);
+      self.msg.textContent = 'lights on \u00b7 ' + t.toFixed(1) + ' s';
+      if (t > secs) { self.raf = 0; return; }
+      self.raf = requestAnimationFrame(frame);
+    })();
+  };
+  window.W2Dial = Dial;
+  function boot() {
+    document.querySelectorAll('.w2dial').forEach(function (el) { if (!el.w2d) el.w2d = new Dial(el); });
+    if (window.Reveal && Reveal.on) Reveal.on('slidechanged', function () { all.forEach(function (d) { d.stop(true); }); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('load', boot);
+})();
+</script>
+```
