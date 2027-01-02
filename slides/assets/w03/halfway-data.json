@@ -1,0 +1,287 @@
+{
+ "note": "W3 opening example (made up). Copied from check.A_half_correction in w03-data.json after the asserts in make_halfway_w03.py.",
+ "flat": {
+  "series": [
+   24,
+   18,
+   16,
+   22,
+   16,
+   18,
+   22,
+   24
+  ],
+  "true_level": 20,
+  "jia_never": {
+   "guesses": [
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "misses": [
+    4.0,
+    -2.0,
+    -4.0,
+    2.0,
+    -4.0,
+    -2.0,
+    2.0,
+    4.0
+   ],
+   "rms_miss": 3.162,
+   "mean_abs_miss": 3.0
+  },
+  "yi_half": {
+   "guesses": [
+    20.0,
+    22.0,
+    20.0,
+    18.0,
+    20.0,
+    18.0,
+    18.0,
+    20.0
+   ],
+   "misses": [
+    4.0,
+    -4.0,
+    -4.0,
+    4.0,
+    -4.0,
+    0.0,
+    4.0,
+    4.0
+   ],
+   "rms_miss": 3.742,
+   "mean_abs_miss": 3.5
+  },
+  "bing_all": {
+   "guesses": [
+    20.0,
+    24.0,
+    18.0,
+    16.0,
+    22.0,
+    16.0,
+    18.0,
+    22.0
+   ],
+   "misses": [
+    4.0,
+    -6.0,
+    -2.0,
+    6.0,
+    -6.0,
+    2.0,
+    4.0,
+    2.0
+   ],
+   "rms_miss": 4.359,
+   "mean_abs_miss": 4.0
+  }
+ },
+ "step": {
+  "series": [
+   20,
+   20,
+   28,
+   28,
+   28,
+   28,
+   28,
+   28
+  ],
+  "jia_never": {
+   "guesses": [
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "misses": [
+    0.0,
+    0.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0,
+    8.0
+   ]
+  },
+  "yi_half": {
+   "guesses": [
+    20.0,
+    20.0,
+    20.0,
+    24.0,
+    26.0,
+    27.0,
+    27.5,
+    27.75
+   ],
+   "misses": [
+    0.0,
+    0.0,
+    8.0,
+    4.0,
+    2.0,
+    1.0,
+    0.5,
+    0.25
+   ]
+  },
+  "bing_all": {
+   "guesses": [
+    20.0,
+    20.0,
+    20.0,
+    28.0,
+    28.0,
+    28.0,
+    28.0,
+    28.0
+   ],
+   "misses": [
+    0.0,
+    0.0,
+    8.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "ramp": {
+  "series": [
+   20,
+   22,
+   24,
+   26,
+   28,
+   30,
+   32,
+   34,
+   36,
+   38,
+   40,
+   42
+  ],
+  "slope": 2,
+  "jia_never": {
+   "guesses": [
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ],
+   "misses": [
+    0.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0
+   ],
+   "miss_last": 22.0
+  },
+  "yi_half": {
+   "guesses": [
+    20.0,
+    20.0,
+    21.0,
+    22.5,
+    24.25,
+    26.125,
+    28.0625,
+    30.03125
+   ],
+   "misses": [
+    0.0,
+    2.0,
+    3.0,
+    3.5,
+    3.75,
+    3.875,
+    3.9375,
+    3.96875
+   ],
+   "miss_last": 3.998046875
+  },
+  "bing_all": {
+   "guesses": [
+    20.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0
+   ],
+   "misses": [
+    0.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "miss_last": 2.0
+  },
+  "steady_miss_formula_slope_over_a": {
+   "yi_half": 4.0,
+   "bing_all": 2.0
+  },
+  "yi_misses_all_same_sign": true
+ },
+ "weights": {
+  "first_four": [
+   0.5,
+   0.25,
+   0.125,
+   0.0625
+  ],
+  "level_by_recursion": 22.0,
+  "level_by_weighted_average": 22.0
+ },
+ "long_run_mse": {
+  "jia_never": {
+   "flat_formula": 1.0,
+   "flat_simulated": 1.002,
+   "walk_formula": "grows without bound",
+   "walk_simulated": 33370.045
+  },
+  "yi_half": {
+   "flat_formula": 1.333,
+   "flat_simulated": 1.339,
+   "walk_formula": 1.333,
+   "walk_simulated": 1.337
+  },
+  "bing_all": {
+   "flat_formula": 2.0,
+   "flat_simulated": 2.012,
+   "walk_formula": 1.0,
+   "walk_simulated": 1.003
+  }
+ }
+}

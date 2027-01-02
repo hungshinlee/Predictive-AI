@@ -1,0 +1,1281 @@
+---
+# 此檔由 bin/publish_slides.py 從投影片正本產生（中文講稿區塊已剝除），請勿直接編輯。正本在 private repo 的 <course>/slides/。
+title: "Structure and Classical Models: Autocorrelation, ETS, and ARIMA"
+subtitle: "Predictive AI · Week 3"
+author: "Hung-Shin Lee"
+lang: en
+format:
+  revealjs:
+    theme: [default, theme.scss]
+    slide-number: c/t
+    show-slide-number: all
+    # 目標顯示尺寸：1280×800（16:10），四門課相同。
+    width: 1280
+    height: 800
+    margin: 0.04
+    center: false
+    progress: true
+    transition: none
+    navigation-mode: linear
+    incremental: false
+    # inline SVG 的 fragment：?print-pdf 時整張印在一頁
+    pdf-separate-fragments: false
+    chalkboard:
+      buttons: true
+    html-math-method:
+      method: katex
+      url: "https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/"
+    # 講稿（notes 區塊）裡的數學只輸出 MathML（照 nlp_llm/slides/w01.qmd，2026-09-16 起）。
+    include-after-body:
+      - text: |
+          <script>
+          (function () {
+            var items = [];
+            document.querySelectorAll('aside.notes .math').forEach(function (el) {
+              items.push({ el: el, tex: el.textContent, display: el.classList.contains('display') });
+              el.classList.remove('math');
+              el.classList.add('notes-math');
+            });
+            document.addEventListener('DOMContentLoaded', function () {
+              items.forEach(function (it) {
+                katex.render(it.tex, it.el, { displayMode: it.display, output: 'mathml', throwOnError: false });
+              });
+            });
+          })();
+          </script>
+---
+
+## Be the forecaster: each time, move your number halfway
+
+::: {.ask}
+Start with **20** in your head. Each time a number lights up, move your number **halfway** towards it. What you now hold is your guess for the next one.
+:::
+
+{{< include assets/w03/halfway-flat.inline.qmd >}}
+
+::: {.fragment fragment-index=11}
+::: {.ask}
+The half you moved each time: what were you betting on?
+:::
+:::
+
+::: {.footer}
+Made up · A and C are two volunteers: A never moves, C moves all the way
+:::
+
+## Count it: the numbers move house
+
+::: {.ask}
+A new run: 20, 20, then 28 from there on. Who gets there first? How does B's gap shrink?
+:::
+
+{{< include assets/w03/halfway-step.inline.qmd >}}
+
+::: {.fragment fragment-index=2}
+**What B's number is made of:** ½ of the newest number, ¼ of the one before, ⅛ of the one before that, and so on. After the first run, both ways of computing it give 22.
+:::
+
+::: {.fragment fragment-index=3}
+| mean squared miss, in the long run | A · never | B · halfway | C · all the way |
+|:---|---:|---:|---:|
+| the numbers jump around one fixed level | **1** | 1.33 | 2 |
+| each number starts from the last one, then wanders | grows without end | 1.33 | **1** |
+
+:::
+
+::: {.footer}
+Made up · the last table: one formula per row, checked by simulation · halfway-data.json
+:::
+
+## Count it again: now the numbers climb by 2 each time
+
+::: {.ask}
+20, 22, 24, 26 … B still moves halfway. How far off is B each time: more and more, less and less, or settling at some number?
+:::
+
+{{< include assets/w03/halfway-ramp.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=3}
+B settles **4** short: the 2 it climbs each time, divided by the half B moves. And **every miss is on the same side**: B always guesses too low.
+:::
+
+::: {.footer}
+Made up · halfway-data.json
+:::
+
+## Swap the words: the numbers become a robot's readings
+
+| in the room | in a forecaster | its name today |
+|:---|:---|:---|
+| the number on the screen | a reading | $y_t$ |
+| the number in your head | where the series is now: never seen, only estimated | the level $\ell_t$ |
+| how much you missed by | the forecast error one step ahead | residual (*innovation* in W4) |
+| how far you move | a weight between 0 and 1 | smoothing weight $a$; here ½ |
+| “move part of the way”: ½, ¼, ⅛ … | $\ell_t = \ell_{t-1} + a\,(y_t - \ell_{t-1})$ | simple **exponential** smoothing |
+| A never moves; C moves all the way | $a \to 0$; $a = 1$ | the mean; persistence |
+| what C misses by | $y_t - y_{t-1}$ | a difference |
+| “4 short, and always too low” | misses with a pattern; a lag of (change per row) ÷ $a$ | autocorrelated residuals; a trend |
+
+::: {.fragment}
+::: {.firstpic}
+**Think of it this way first:** when you miss, correct half of the miss. p29 corrects this.
+:::
+
+::: {.small}
+**Where the room stops being like a robot:** a real series does not say whether it is jumping or moving house (p29) · only the level is corrected (p31) · one row ahead only (p55) · no beat (p16, p68) · no command (p70)
+:::
+:::
+
+::: {.footer}
+One number lighting up is one row: one recording interval $\Delta t$
+:::
+
+# Naive forecasters look at the last point or two. What else does a series hold? {.section-title}
+
+## Where we are: week 3 of 14
+
+![](assets/w03/course-map.svg){.nostretch width="100%"}
+
+## Last week, in one picture: the strongest naive forecaster changed hands twice
+
+{{< include assets/w03/last-week.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=4}
+Each naive forecaster bets on one thing, and looks at one or two rows to do it. **What could a forecaster gain by looking at more of the series?**
+:::
+
+::: {.footer}
+Week 2 p45 · your own notebook, random-target stretch · w02-data.json
+:::
+
+## Today's route: two halves, six stops, three whys
+
+{{< include assets/w03/route.inline.qmd >}}
+
+::: {.small}
+Blue, numbered: the three whys you should be able to answer when you leave. Grey: know that it exists, and where to find it. A slide tagged [Advanced]{.advtag} goes one level deeper; none of the three whys depends on it.
+:::
+
+::: {.footer}
+Whys p13, p21, p46 · half-time p45 · votes p17, p24, p48, p51, p62, p67
+:::
+
+## What you should be able to say by the end of today
+
+**The three whys**
+
+1. Why a high autocorrelation does not mean there is something left to learn: what the autocorrelation of the **differenced** series looks at
+2. Why “correct part of the miss” is a model: what the smoothing weight trades off, and which naive forecaster sits at each end of it
+3. Why a small error is not enough: what the residuals and a test on them can tell you, and what they cannot
+
+**Things to know about, and where to find them**
+
+4. Reading the trend, the cycle length $m$ and the number of differences off a time plot and an ACF
+5. Where each naive forecaster sits in the ARIMA notation; an AR($p$) written in state-space form
+6. How much a hand-written model adds over the strongest naive forecaster; what an information criterion can compare
+7. When a plain average of two forecasts beats both; why classical models fall short on robot data
+8. Three derivations, step by step [Advanced]{.advtag}
+
+## Notation for today
+
+| symbol | reads as |
+|:---|:-----------------|
+| $y_t$, $\hat{y}_{t+h\mid t}$ | the reading at row $t$; the forecast of row $t+h$ made at row $t$ (W1) |
+| $e(h)$ | the error curve: RMSE at lead $h$ (W1) |
+| $m$ | rows in one cycle (W2) |
+| $r_k$ | autocorrelation at lag $k$, computed from the data |
+| $\ell_t$, $a$ | the level; the smoothing weight (FPP3 writes $\alpha$) |
+| $e_t$ | the miss one step ahead, $y_t - \hat{y}_{t\mid t-1}$. Not the curve $e(h)$ |
+| $\epsilon_t$ | the part nobody can forecast: white noise |
+| $\phi_i$, $p$ | the weights on past values in an AR model; how many of them |
+| $n$, $J$ | rows in the series; lags a test looks at |
+
+::: {.footer}
+$\ell_t$ has nothing to do with week 2's $\ell$ (rows by which the command leads)
+:::
+
+## Today's method is a workflow: six boxes and one loop
+
+{{< include assets/w03/pipeline.inline.qmd >}}
+
+::: {.footer}
+The three blue boxes are the three whys · FPP3 ch. 8 and ch. 9 follow the same order
+:::
+
+# Why 1: A series looks almost like its last value. Why is that no sign of more to learn? {.section-title}
+
+## A series in three layers: a trend, a cycle, and what is left
+
+{{< include assets/w03/layers.inline.qmd >}}
+
+::: {.fragment fragment-index=4}
+::: {.firstpic}
+**Think of it this way first:** a series is trend + cycle + remainder, and each layer minds its own business. p68 and p70 correct this.
+:::
+:::
+
+::: {.footer}
+Why 1 · a made-up series · decomposition; the standard tool is STL (FPP3 §3.6)
+:::
+
+## Autocorrelation: slide a copy of the series by $k$ rows, and compare
+
+- Take the series and a copy of it moved $k$ rows later. **$r_k$** is how alike the two are: near 1, row $t$ looks like row $t-k$; near 0, one tells you nothing about the other; near −1, they are opposite
+
+$$r_k = \frac{\sum_{t=k+1}^{n}(y_t - \bar{y})(y_{t-k} - \bar{y})}{\sum_{t=1}^{n}(y_t - \bar{y})^2}$$
+
+- $r_k$ drawn against the lag $k$ is the **autocorrelation function (ACF)**
+- For white noise, about 95% of the $r_k$ fall within $\pm 1.96/\sqrt{n}$: the pale blue band in today's plots
+- For “next row = 0.9 × this row + noise”, $r_k = 0.9^k$. Measured: $r_5$ = 0.592, $r_{10}$ = 0.351. The formula: 0.590, 0.349
+
+::: {.footer}
+Why 1 · FPP3 §2.8–§2.9 · $\bar{y}$: the mean · last line: a simulated series
+:::
+
+## A repeating task: where does the autocorrelation peak?
+
+::: {.ask}
+The base joint swings once every 2 s; one row every 20 ms. At which lag $k$ is the first peak of $r_k$?
+:::
+
+{{< include assets/w03/acf-periodic.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=2}
+The peak sits one cycle back: **$m$ = 100 rows**. A repeating task gives a robot a season of its own; no calendar is needed.
+:::
+
+::: {.footer}
+Why 1 · Chart A, computed before class · simulated SO-101 · w03-data.json
+:::
+
+## Vote: “autocorrelation 0.99 at lag 1: plenty left to learn”
+
+::: {.ask}
+Every row looks almost exactly like the one before it. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .fragment}
+**It depends.** 0.99 says “like the last row”, and copying the last row already uses that up. What counts is whether anything is left **after** the copy.
+:::
+
+::: {.fragment}
+| | $r_1$ of the series | after subtracting the row before | what is left to take |
+|:---|---:|:---|:---|
+| a random walk (made up) | 0.987 | white noise: 4.6% of $r_k$ outside the band | nothing: persistence is the best there is |
+| a real arm, joint 0 | 0.9991 | $r_1$ = 0.981 | a lot: constant velocity cuts 2.25 to 0.36 at 33 ms |
+
+:::
+
+::: {.footer}
+Why 1 · random walk: 600 rows × 200 runs · real SO-101, dataset units · w03-data.json
+:::
+
+## Differencing: what a naive forecaster leaves behind
+
+| subtract … | you are looking at the misses of | it is called |
+|:---|:---|:---|
+| the row before: $y_t - y_{t-1}$ | persistence (C, in the room) | a first difference |
+| and do it twice: $y_t - 2y_{t-1} + y_{t-2}$ | constant velocity | a second difference |
+| the row one cycle back: $y_t - y_{t-m}$ | seasonal naive | a seasonal difference |
+
+::: {.claim}
+The ACF of the **differenced** series asks one question: after this naive forecaster, is any pattern left?
+:::
+
+- A series that has to be differenced before its statistics settle is called **non-stationary**. That is no obstacle to modelling it: every forecaster in this table is a model of such a series (p37)
+
+::: {.footer}
+Why 1 · FPP3 §9.1
+:::
+
+## The real arm, peeled twice: 45.4 → 1.83 → 0.35
+
+{{< include assets/w03/acf-real.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=4}
+Copying the last row removes 96% of the spread. Constant velocity removes four fifths of what is left. And $r_1$ = 0.26 says a little is still there: **that last part is what a model is for.**
+:::
+
+::: {.footer}
+Why 1 · Chart A · the three numbers are standard deviations (sd), in the dataset's own units
+:::
+
+## Two things a sample ACF hides {.advanced}
+
+- **It shrinks with the lag.** With $n$ rows, $r_k$ can reach at most about $(n-k)/n$. The 30 s recording gave $r_{100}$ = 0.93. Last week's stretches, 250 rows each, give 0.60, with the peak moved to lag 98. To see a cycle, record several of them
+- **It says “difference me”.** A series is *stationary* when its statistics do not change if you shift it in time. An ACF that starts near 1 and dies slowly is the usual sign that it is not: the random walk still has $r_{50}$ = 0.51
+- **With a long series the band is very narrow.** Small values fall outside it and may still matter little. Read how large $r_k$ is, not only which side of the band it is on (p57)
+
+::: {.footer}
+Why 1 · $(n-k)/n$: worked out for this course and checked by simulation · w03-data.json
+:::
+
+# Why 2: “Move part of the way” is one simple rule. Why is it a proper model? {.section-title}
+
+## At a glance: correct part of every miss (exponential smoothing, ETS)
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **The question** | A new reading disagrees with your estimate. How much of the gap do you believe? |
+| **The idea** | Keep one number, the level. After each reading, move it a fixed fraction of the miss. For a trend keep a second number, for a cycle a few more, all corrected by that same miss. |
+| **What it adds** | Written with a noise term, the rule becomes a statistical model: the fraction can be fitted to data, and the model says how wide its own uncertainty is. |
+| **What it leaves open** | What the fraction should be (p24–p30); what happens on a slope (p31); whether the model has taken everything (p46 on) |
+| **Its name** | *Exponential smoothing*: older readings count exponentially less. The model family is **ETS**, for error, trend, seasonal (FPP3 chapter 8; Hyndman, Koehler, Snyder & Grose 2002). |
+:::
+
+::: {.footer}
+Why 2 · FPP3: Hyndman & Athanasopoulos, *Forecasting: Principles and Practice*, 3rd ed.
+:::
+
+## Back to the numbers on the screen: one rule, written three ways
+
+::: {.fragment fragment-index=1}
+**Correct the miss** — what you did. After 24 lit up: 20 + ½ × (24 − 20) = 22
+
+$$\ell_t = \ell_{t-1} + a\,(y_t - \ell_{t-1}),\qquad \hat{y}_{t+1\mid t} = \ell_t$$
+:::
+
+::: {.fragment fragment-index=2}
+**A weighted average** — the same number. ½ × the newest + ¼ × the one before + ⅛ × …
+
+$$\hat{y}_{t+1\mid t} = \sum_{j \ge 0} a\,(1-a)^j\, y_{t-j}$$
+:::
+
+::: {.fragment fragment-index=3}
+**A model** — say where the readings come from: a level, plus a part nobody can forecast
+
+$$y_t = \ell_{t-1} + \epsilon_t,\qquad \ell_t = \ell_{t-1} + a\,\epsilon_t$$
+:::
+
+::: {.claim .fragment fragment-index=4}
+All three are **simple exponential smoothing (SES)**. The third is what makes it a model: it states which kind of series the rule is right for.
+:::
+
+::: {.footer}
+Why 2 · FPP3 §8.1, §8.5 · in the third line the miss $e_t$ has become the noise $\epsilon_t$
+:::
+
+## Vote: “arm at rest, noisy sensor: never updating beats persistence”
+
+::: {.ask}
+The arm does not move. Every reading carries a little noise. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .ok .fragment}
+**True.** Nothing real changed between two readings, so the whole gap is noise. Copying the last reading copies its noise as well.
+:::
+
+::: {.fragment}
+| arm at rest, reading noise 0.005 rad | miss, one step ahead (rad) |
+|:---|---:|
+| never update: the mean so far | 0.0051 |
+| copy the last reading: persistence | 0.0073 |
+| constant velocity | 0.0128 |
+| the best fraction to move: $a$ = 0.05 | 0.0051 |
+
+:::
+
+::: {.footer}
+Why 2 · simulated SO-101, base joint, computed before class · w03-data.json
+:::
+
+## What $a$ trades off: how much of a miss is real?
+
+{{< include assets/w03/tradeoff.inline.qmd >}}
+
+[Level fixed, readings with noise $\sigma_n$: $\;\sigma_n^2 \cdot \dfrac{2}{2-a}$]{.fragment fragment-index=1} [$\qquad$ Level wanders by $\sigma_w$ a row, no noise: $\;\dfrac{\sigma_w^2}{a\,(2-a)}$]{.fragment fragment-index=2}
+
+::: {.claim .fragment fragment-index=3}
+Moving far trusts the reading; moving little trusts your estimate. Halfway is a third worse than the best in **both** worlds.
+:::
+
+::: {.footer}
+Why 2 · both formulas checked by simulation: 1.339 and 1.337 at $a$ = ½ · halfway-data.json
+:::
+
+## Before Demo 1: on an arm, how far should you move?
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **Why** | In the room, “half” was handed to you. On an arm nobody says how much of a gap is motion and how much is noise. |
+| **What runs** | One joint of the arm, two screens. Screen 1, now: a simulated joint with a fixed reading noise; for each motion, from rest to a fast swing, the best $a$. Screen 2, after the break: a real arm, with models beside the naive forecasters. |
+| **Watch for** | Screen 1: which way the best $a$ goes as the arm moves faster, and whether it stops at 1. |
+:::
+
+::: {.footer}
+Demo 1 · code: `demos/w03_d1_ses_and_ar` · NumPy on a laptop CPU
+:::
+
+## Demo 1: how it runs
+
+{{< include assets/w03/demo1-flow.inline.qmd >}}
+
+::: {.footer}
+Demo 1 · `demos/w03_d1_ses_and_ar`
+:::
+
+## Live: sweep $a$, from an arm at rest to a fast swing
+
+::: {.ask}
+The sensor noise is the same every time. The arm moves faster and faster. Does the best $a$ go up or down? Can it go past 1?
+:::
+
+::: {.fragment}
+| motion | at rest | 0.02 Hz | 0.05 Hz | 0.1 Hz | 0.2 Hz | 0.5 Hz |
+|:---|---:|---:|---:|---:|---:|---:|
+| the best $a$ | | | | | | |
+| SES, one step ahead (rad) | | | | | | |
+| persistence | | | | | | |
+
+:::
+
+::: {.footer}
+Demo 1, screen 1 · simulated SO-101, base joint, reading noise 0.005 rad · fill in from the screen
+:::
+
+## What the sweep says: $a$ is a ratio, not a matter of taste
+
+| motion | at rest | 0.02 Hz | 0.05 Hz | 0.1 Hz | 0.2 Hz | 0.5 Hz |
+|:---|---:|---:|---:|---:|---:|---:|
+| one row's motion ÷ the noise | 0 | 0.10 | 0.26 | 0.51 | 1.02 | 2.56 |
+| the best $a$ | 0.05 | 0.3 | **0.5** | 0.75 | 1.0 | 1.4 |
+| SES, one step ahead (rad) | 0.0051 | 0.0057 | 0.0064 | 0.0074 | 0.0089 | 0.0132 |
+| persistence | 0.0073 | 0.0073 | 0.0074 | 0.0078 | 0.0089 | 0.0147 |
+| constant velocity | 0.0128 | 0.0128 | 0.0128 | 0.0128 | 0.0128 | 0.0128 |
+
+- **“Correct half of the miss”, corrected:** half is the best choice only when one row's motion is about a quarter of the noise
+- “Somewhere around 0.5” is not a rule. The same arm with the same sensor wants anything from 0.05 to 1.4
+
+::: {.claim}
+$a$ answers “how much of this miss is real?”. The answer comes from the data: the motion in one row, against the noise in one reading.
+:::
+
+::: {.footer}
+Why 2 · simulated SO-101, reading noise 0.005 rad, computed before class · w03-data.json
+:::
+
+## Both ends of $a$ are naive — and the data can push past 1
+
+{{< include assets/w03/aline.inline.qmd >}}
+
+::: {.fragment fragment-index=3}
+::: {.claim}
+$a$ above 1 says “what it moved last time, it will move again”. The model has no term for that, so the data bends the only knob there is. **The missing term is a trend.**
+:::
+
+::: {.small}
+Real arm: held between 0 and 1, $a$ comes out at 1.0 and SES *is* persistence. Set free it goes to 1.85, and still misses by 1.28 where constant velocity misses by 0.36. [Advanced]{.advtag} $a$ may lie between 0 and 2 (FPP3 §8.6).
+:::
+:::
+
+::: {.footer}
+Why 2 · simulated sweep, and the public recording of a real SO-101 · w03-data.json
+:::
+
+## On a slope, a level alone is always behind
+
+{{< include assets/w03/ramp.inline.qmd >}}
+
+- The room's third run: B settles 2 ÷ ½ = 4 short. In general the lag is (change per row) ÷ $a$, on one side; and beyond one step the forecast is flat
+
+::: {.fragment fragment-index=2}
+- **Holt's method** keeps a second number, the trend $b_t$, corrected by the same miss: the forecast is $\ell_t + h\,b_t$, a straight line
+:::
+
+::: {.fragment fragment-index=3}
+- A **damped trend** shrinks $b_t$ by a factor $\phi_{\mathrm{d}} < 1$ for every step ahead: the forecast bends and levels off
+:::
+
+::: {.footer}
+Why 2 · the room's numbers, made up; trend weights chosen by hand · FPP3 chapter 8
+:::
+
+## The family's name: ETS, for error, trend, seasonal
+
+| ETS( · , · , · ) | what it keeps track of | also known as |
+|:---|:---|:---|
+| (A, N, N) | a level | simple exponential smoothing |
+| (A, A, N) | a level and a trend | Holt's linear method |
+| (A, A$_{\mathrm{d}}$, N) | a level and a trend that fades | damped trend |
+| (A, · , A) | … and one number for each position in a cycle of $m$ rows | a seasonal model |
+
+- Every part is corrected by the **same** one-step miss, each with a weight of its own
+- “Only a way to blur a curve”? No. It is a model: it has a *likelihood*, a score for how probable the data are under given weights. Fitting picks the weights that make the one-step misses small, and the model supplies its own prediction interval (is the interval right? W5)
+
+::: {.small}
+A: additive · N: none · A$_{\mathrm{d}}$: additive, damped. [Advanced]{.advtag} Multiplicative forms (M) also exist. Every linear ETS model has an ARIMA twin (p38); the multiplicative ones do not (FPP3 §9.10).
+:::
+
+::: {.footer}
+Why 2 · FPP3 §8.5–§8.6
+:::
+
+## Why “half” is the best choice in exactly one world {.advanced}
+
+- Put the two worlds together: a level that wanders by $\sigma_w$ each row, read through noise $\sigma_n$. Let $s = \sigma_w^2 / \sigma_n^2$. The best weight is
+
+$$a^\ast = \frac{-s + \sqrt{s^2 + 4s}}{2}$$
+
+| $s$ | 0.01 | 0.1 | 0.5 | 2 | 10 |
+|:---|---:|---:|---:|---:|---:|
+| $a^\ast$ from the formula | 0.10 | 0.27 | **0.50** | 0.73 | 0.92 |
+| the best on a grid, simulated | 0.10 | 0.25 | 0.50 | 0.75 | 0.90 |
+
+- Halfway is the best when the level's variance per row is half the noise's
+- For this kind of series, and this weight, exponential smoothing is the best forecast there is (Muth 1960). Next week the same $a^\ast$ appears as the steady-state Kalman gain
+
+::: {.footer}
+Why 2 · the formula is worked out for this course and checked by simulation · Muth, JASA 55, 1960
+:::
+
+# Stop 3: A second family says “the next value is a mix of the last few”. How are the two related? {.section-title}
+
+## At a glance: the next value from the last few (ARIMA)
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **The question** | After the naive forecaster, a pattern is still there in the differences. How do you take it with a handful of numbers? |
+| **The idea** | Difference the series until it stops drifting. Then write the next value as a weighted mix of the last few values, and of the last few misses. |
+| **What it adds** | One notation, with three counts, that holds every naive forecaster and simple exponential smoothing as special cases. |
+| **What it leaves open** | How many past values to use (p59); whether anything is left afterwards (p46 on); what to do about causes outside the series (p70) |
+| **Its name** | **ARIMA**: autoregressive integrated moving average. The reference text is Box, Jenkins, Reinsel & Ljung, *Time Series Analysis*, 5th ed., 2015. |
+:::
+
+::: {.footer}
+Stop 3 · FPP3 chapter 9
+:::
+
+## Three parts, one notation: AR, I, MA
+
+| part | in words | written out |
+|:---|:---|:---|
+| **AR($p$)**, autoregressive | the next value is a weighted mix of the last $p$ values | $y_t = c + \phi_1 y_{t-1} + \dots + \phi_p y_{t-p} + \epsilon_t$ |
+| **I($d$)**, integrated | difference the series $d$ times first | $d$ = 1: model $y_t - y_{t-1}$ instead of $y_t$ |
+| **MA($q$)**, moving average | … plus a mix of the last $q$ misses | $\dots + \theta_1 \epsilon_{t-1} + \dots + \theta_q \epsilon_{t-q}$ |
+
+- Together: **ARIMA($p$, $d$, $q$)**. Three counts name a model
+- On the arm today: AR($p$), fitted by least squares. Regress every row on the $p$ rows before it; about ten lines of NumPy
+
+::: {.footer}
+Stop 3 · FPP3 §9.1–§9.5 · $c$: a constant · $\theta_j$: the weights on past misses
+:::
+
+## Every naive forecaster is an ARIMA with nothing to estimate
+
+| forecaster | as an ARIMA | in words |
+|:---|:---|:---|
+| the mean | (0, 0, 0) plus a constant | noise around one fixed level |
+| persistence | (0, 1, 0) | the differences are pure noise |
+| drift | (0, 1, 0) plus a constant | the differences are noise around one fixed step |
+| seasonal naive | (0, 0, 0)(0, 1, 0)$_m$ | the differences from one cycle back are pure noise |
+| constant velocity | (0, 2, 0) | the differences of the differences are pure noise |
+| simple exponential smoothing | (0, 1, 1) | as persistence, with one number fitted: $\theta_1 = a - 1$ |
+
+- All but the first are models of a **non-stationary** series. And a fitted ARIMA has the naive forecasters inside it: what it adds on top can be measured
+- Not in this table: the command already sent. It uses something from outside the series
+
+::: {.small}
+Constant velocity pays for its second difference: its error variance grows like $h^3/3$, the noise amplification of week 1.
+:::
+
+::: {.footer}
+Stop 3 · FPP3 §9.1, §9.9; table 9.4 for the last row
+:::
+
+## Why simple exponential smoothing is ARIMA(0, 1, 1) {.advanced}
+
+::: {.fragment fragment-index=1}
+1. Start from the model (p23): $\;y_t = \ell_{t-1} + \epsilon_t,\quad \ell_t = \ell_{t-1} + a\,\epsilon_t$
+:::
+
+::: {.fragment fragment-index=2}
+2. Difference it — subtract the same line one row earlier:
+
+$$y_t - y_{t-1} = (\ell_{t-1} - \ell_{t-2}) + \epsilon_t - \epsilon_{t-1}$$
+:::
+
+::: {.fragment fragment-index=3}
+3. The level moved by $a\,\epsilon_{t-1}$ — the model's second line:
+
+$$y_t - y_{t-1} = \epsilon_t - (1-a)\,\epsilon_{t-1}$$
+:::
+
+::: {.fragment fragment-index=4}
+4. The differences are this row's noise plus a multiple of the last row's: an MA(1) with $\theta_1 = a - 1$. Check with $a$ = 0.4: $r_1$ of the differences is −0.442 measured, $\theta_1/(1+\theta_1^2)$ = −0.441
+5. Beyond one step the forecast is flat, and its error variance is $\sigma^2\big(1 + (h-1)\,a^2\big)$: measured 1.001, 1.638, 4.042 at $h$ = 1, 5, 20
+:::
+
+::: {.small}
+Shorthand you will meet in books: $B\,y_t = y_{t-1}$, so $d$ differences are $(1-B)^d y_t$; a seasonal model is written ARIMA$(p,d,q)(P,D,Q)_m$.
+:::
+
+::: {.footer}
+Stop 3 · FPP3 tables 8.7 and 9.4 · simulated series, 400,000 rows · w03-data.json
+:::
+
+## An AR($p$) model is a state-space model
+
+- Stack the last $p$ values into one vector, the **state**: everything the model needs in order to go on
+
+$$\mathbf{x}_t = (y_t,\; y_{t-1},\; \dots,\; y_{t-p+1})^\top,\qquad \mathbf{x}_{t+1} = \mathbf{A}\,\mathbf{x}_t + \mathbf{w}_t,\qquad y_t = \mathbf{C}\,\mathbf{x}_t$$
+
+$$\mathbf{A} = \begin{pmatrix}\phi_1 & \phi_2 & \cdots & \phi_p\\ 1 & 0 & \cdots & 0\\ & \ddots & & \vdots\\ 0 & \cdots & 1 & 0\end{pmatrix},\qquad \mathbf{C} = (1,\; 0,\; \dots,\; 0)$$
+
+- A forecast $h$ steps ahead is $h$ multiplications by the same matrix: $\;\hat{y}_{t+h\mid t} = \mathbf{C}\,\mathbf{A}^h\,\mathbf{x}_t$
+- Multiply by one matrix again and again, and what happens is decided by the sizes of its **eigenvalues**
+
+::: {.footer}
+Stop 3 · the mean is subtracted first · $\mathbf{w}_t$: the noise · week 4 starts here
+:::
+
+## The eigenvalues of $\mathbf{A}$ choose the shape of $e(h)$
+
+{{< include assets/w03/shapes.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=5}
+All below 1: the error levels off. One of them at 1: it keeps growing. Above 1: it explodes. **Week 1's four shapes of $e(h)$ are one picture of eigenvalues.**
+:::
+
+::: {.footer}
+Stop 3 · four AR(2) models written by hand · $(\phi_1, \phi_2) = (2, -1)$ is constant velocity
+:::
+
+## A pair of complex eigenvalues is a cycle {.advanced}
+
+- Fit an AR(2) to the arm's repeating motion: $(\phi_1, \phi_2) = (1.9958,\, -0.9997)$. Its eigenvalues are a complex pair on the unit circle. Their angle $\omega$ means one turn every $2\pi/\omega$ = 99.95 rows: **$m$ is hidden in the angle**
+- On the real arm the fit is $(1.978,\, -0.980)$: almost constant velocity's $(2, -1)$, and almost the same error, 0.360 against 0.361 at 33 ms
+- “Stationary”, said two ways: every eigenvalue of $\mathbf{A}$ lies inside the unit circle; or every root of $1 - \phi_1 z - \dots - \phi_p z^p$ lies outside it
+
+::: {.footer}
+Stop 3 · simulated SO-101 without reading noise, and the public recording · w03-data.json
+:::
+
+## Live, screen 2: smoothing and AR beside the naive forecasters
+
+::: {.ask}
+Fitted on 40 episodes of a real arm, scored on 10 others. How much does the best model add over the strongest naive forecaster: at 33 ms, and at one second?
+:::
+
+::: {.fragment}
+| RMSE, joint 0 | 33 ms | 133 ms | 300 ms | 1 s |
+|:---|---:|---:|---:|---:|
+| persistence | | | | |
+| constant velocity | | | | |
+| simple exponential smoothing | | | | |
+| AR(2) | | | | |
+| AR(8) | | | | |
+
+:::
+
+::: {.footer}
+Demo 1, screen 2 (p26, p27) · a real SO-101, public recording · fill in from the screen
+:::
+
+## On the real arm: what a model adds over the strongest naive forecaster
+
+| RMSE, joint 0 | 33 ms | 133 ms | 300 ms | 500 ms | 1 s |
+|:---|---:|---:|---:|---:|---:|
+| persistence (and SES: it picks $a$ = 1.0) | 2.25 | 8.90 | 19.5 | 31.4 | 55.8 |
+| constant velocity | 0.361 | 2.40 | 8.61 | 18.9 | 53.3 |
+| AR(2) | 0.360 | 2.36 | 8.20 | 17.3 | 42.5 |
+| AR(8) | 0.330 | 2.16 | 7.74 | 16.6 | 39.5 |
+| AR(8) against constant velocity | 9% better | 10% | 10% | 12% | 26% |
+
+::: {.claim}
+Two rounds of differencing took the spread from 45 to 0.35. A fitted model takes **about a tenth** more, and a quarter at one second. Small, measurable, and cheap: it fits in milliseconds.
+:::
+
+::: {.footer}
+Stop 3 · a real SO-101: fitted on 40 episodes, scored on 10 others · computed before class
+:::
+
+## The same tools on speech: an AR model, refitted every frame
+
+{{< include assets/w03/lpc.inline.qmd >}}
+
+- Linear prediction of speech (LPC) is today's AR($p$), fitted afresh on every 20 to 30 ms. Only the misses need sending: predictive coding
+
+::: {.fragment fragment-index=1}
+- The misses pass a test on their first 10 lags, and carry a spike at lag 80, the pitch period. **A test sees only the lags you give it.** CELP coders add seasonal naive on the misses, with the pitch period as $m$
+:::
+
+::: {.footer}
+Stop 3 · a synthetic vowel, made-up parameters · LPC: linear predictive coding
+:::
+
+## Half-time: three stops answered. Next: the misses
+
+![](assets/w03/half-time.svg){.nostretch width="100%"}
+
+::: {.claim}
+So far: **copy first, then look at what is left; and “move part of the way” and “mix the last few” are one family with every naive forecaster inside it.** From here: you have a fitted model. Has it taken everything?
+:::
+
+::: {.footer}
+p9's picture · first half p13–p44 · second half p46–p72
+:::
+
+# Why 3: The error is already small. Why still look at what the misses look like? {.section-title}
+
+## A motor warming up: you have seen 120 seconds
+
+{{< include assets/w03/warm.inline.qmd >}}
+
+- A servo under load heats up. The task planner asks: will it reach the 55 °C limit, and when? A warning too early stops the job for nothing; too late, and the overheat protection cuts in mid-task
+- Fit simple exponential smoothing to these 61 readings. Its miss, one step ahead, is **0.3 °C**
+
+::: {.footer}
+Why 3 · **simulated, with made-up parameters**: the course has no real servo log yet
+:::
+
+## Vote: “SES is off by 0.3 °C a step: it has captured the warming”
+
+::: {.ask}
+One step is 2 s. In the 120 s you saw, the motor warmed by 14 °C. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .warn .fragment}
+**False.** Small on average, and nearly always on the same side.
+:::
+
+::: {.fragment}
+| simple exponential smoothing, fitted on the first 120 s | |
+|:---|---:|
+| miss, one step ahead | 0.32 °C |
+| misses that are “too low” | 85% |
+| the $a$ it picked | 1.0: it **is** persistence |
+| what it says for 600 s | 38.8 °C |
+| what happens at 600 s | 57.2 °C |
+
+:::
+
+::: {.footer}
+Why 3 · simulated, made-up parameters; median of 200 noise draws · w03-data.json
+:::
+
+## Residuals: the misses, one step at a time
+
+{{< include assets/w03/resid.inline.qmd >}}
+
+- A **residual** is the one-step miss on the rows the model was fitted to: $e_t = y_t - \hat{y}_{t\mid t-1}$
+- If the model has taken all the structure, the residuals look like white noise: no side they prefer, no lag at which they repeat
+- In the room, B was 4 short every single time on the climbing run, and you saw it at once. You were reading residuals
+
+::: {.footer}
+Why 3 · the same simulated readings, one noise draw · FPP3 §5.4
+:::
+
+## One number for many lags: the Ljung–Box test
+
+- Compute the autocorrelation of the residuals, $r_1, \dots, r_J$, and ask whether, taken together, they are larger than white noise would give
+
+$$Q^\ast = n\,(n+2) \sum_{k=1}^{J} \frac{r_k^2}{n-k}$$
+
+- If the residuals are white noise, $Q^\ast$ is roughly $\chi^2$ with $J$ degrees of freedom (for an ARIMA, $J$ minus its number of AR and MA weights). A small $p$-value says: a pattern is left
+- How many lags? FPP3 suggests $J$ = 10 for a series with no cycle, and $2m$ for one with a cycle of $m$ rows
+
+::: {.fragment}
+::: {.firstpic}
+**Think of it this way first:** if the residuals show no pattern, the model can be trusted. p57 corrects this.
+:::
+:::
+
+::: {.footer}
+Why 3 · Ljung & Box, Biometrika 65, 1978 · FPP3 §5.4, §9.7
+:::
+
+## Vote: “residuals pass the white-noise test: trust the extrapolation”
+
+::: {.ask}
+The same motor, the same 120 s. A model with a trend term passes the test nearly every time. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .warn .fragment}
+**False.** The test looks one step ahead. One step ahead, a straight line and a curve that flattens are almost the same thing.
+:::
+
+::: {.fragment}
+| fitted on the first 120 s, 200 noise draws | the test rejects | it says for 600 s |
+|:---|---:|---:|
+| level + trend (Holt) | 3 of 200 | 82.8 °C |
+| AR(1) with a mean | 179 of 200 | 54.5 °C |
+| what happens | | 57.2 °C |
+
+:::
+
+::: {.footer}
+Why 3 · simulated, made-up parameters · Ljung–Box on 10 lags, 5% level · w03-data.json
+:::
+
+## Before Demo 2: where does each forecaster take the warming?
+
+::: {.prose}
+| | |
+|:---|:-----------------|
+| **Why** | Two numbers on the last slide came from 200 runs computed before class. Here the lines are drawn in front of you, one forecaster at a time. |
+| **What runs** | The simulated motor: 25 °C, warming under a constant load, one noisy reading every 2 s. Five forecasters each see the first 120 s, then extrapolate to 600 s. |
+| **Watch for** | Where each line ends, and when it crosses 55 °C. Then, for each one, whether its residuals pass the test. |
+:::
+
+::: {.footer}
+Demo 2 · `demos/w03_d2_motor_temperature` · **simulated data, made-up parameters**
+:::
+
+## Demo 2: how it runs
+
+{{< include assets/w03/demo2-flow.inline.qmd >}}
+
+::: {.footer}
+Demo 2 · `demos/w03_d2_motor_temperature` · simulated data, made-up parameters
+:::
+
+## Live: five forecasters, 120 seconds each
+
+::: {.ask}
+Before each line is drawn: will it end above or below what really happens at 600 s? And which of the five will say “it never reaches 55 °C”?
+:::
+
+::: {.fragment}
+| seen: the first 120 s | at 600 s (°C) | reaches 55 °C at (s) | the test rejects |
+|:---|---:|---:|---:|
+| level only: persistence | | | |
+| drift | | | |
+| level + trend | | | |
+| damped trend | | | |
+| AR(1) with a mean | | | |
+
+:::
+
+::: {.footer}
+Demo 2 · simulated data, made-up parameters · fill in from the screen
+:::
+
+## What the five say for 600 seconds
+
+{{< include assets/w03/extrap.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=7}
+A trend is not a straight line that goes on. This motor closes in on an equilibrium, fast at first and then slowly. **The shape of an extrapolation comes from the model you chose, not from the data you saw.**
+:::
+
+::: {.footer}
+Why 3 · simulated, made up: 25 °C towards 60 °C, time constant 240 s · before class
+:::
+
+## When does it reach 55 °C? Two ways to be wrong
+
+| seen: the first 120 s | at 600 s (°C) | reaches 55 °C at (s) | says “never” | the test rejects |
+|:---|---:|---:|---:|---:|
+| level only: persistence | 38.8 | — | 200 of 200 | 145 |
+| drift | 94.1 | 262 | 0 | 145 |
+| level + trend | 82.8 | 298 | 1 | 3 |
+| damped trend | 53.0 | 367 | 110 | 2 |
+| AR(1) with a mean | 54.5 | 467 | 106 | 179 |
+| what happens | 57.2 | 466 | | |
+
+- **Too early**, by about three minutes (drift, level + trend): the job stops for nothing. **“Never”**, 106 times in 200 for the AR(1): the protection trips mid-task
+- Seeing 240 s instead: the AR(1) says 494 s (453 to 548) and “never” only 6 times. The right shape still needs enough data
+- The two cleanest sets of residuals (2 and 3 rejections) belong to forecasts that are 4 and 26 °C off
+
+::: {.footer}
+Why 3 · simulated, made up · medians of 200 noise draws, among the runs that cross
+:::
+
+## What passing the test means — and what it does not
+
+**Passing means:** the kind of linear structure you put in the model has been used up, in the first $J$ lags, one step ahead.
+
+**It does not mean:**
+
+- the extrapolation has the right shape — level + trend: 3 rejections, 26 °C too high
+- nothing repeats beyond lag $J$ — speech: fine on 10 lags, a spike at lag 80
+- the inputs will stay as they were — load × 1.5 at 300 s: the forecast for 600 s is 13 °C too low, and nothing in the earlier residuals points to it
+
+**And failing does not always mean “useless”:**
+
+- the AR(1) fails because the readings are noisy, a matter for week 4; its shape was right
+- with 2,569 residuals on the real arm, $r_1$ = −0.09 is rejected at $p \approx 10^{-11}$. Read how large $r_k$ is, not only the $p$-value
+
+::: {.footer}
+Why 3 · load change: simulated · real arm: AR(8) on the test episodes · w03-data.json
+:::
+
+## Fitting, then using: two different pictures
+
+{{< include assets/w03/trainuse.inline.qmd >}}
+
+::: {.claim .fragment fragment-index=2}
+A model is fitted, selected and tested on its one-step misses, then used at leads that none of those steps ever checked.
+:::
+
+::: {.footer}
+Why 3 · weights, $m$ and means come only from rows before the forecast starts
+:::
+
+## Choosing by a criterion: what AICc can and cannot compare
+
+- How many past values should the AR use? A **criterion** gives every candidate a score: how well it fits one step ahead, plus a penalty for each number it had to estimate. The lowest score wins. The usual one is **AICc**
+- It can compare models of **one family**, on **the same differenced data** and **the same rows**. It cannot compare ETS with ARIMA, or one difference with two. For those, compare errors on held-out rows (week 5)
+
+::: {.fragment}
+- Automatic selection (one run), given 240 s of the warming motor, picks ETS(A, A, N) and ARIMA(2, 2, 2): two trends that never level off. For 600 s they say 66.7 and 66.8 °C (it is 57.2), and put the 55 °C limit about 80 s early
+:::
+
+::: {.claim .fragment}
+A criterion picks the cheapest good fit **one step ahead**. It does not pick the shape of the extrapolation.
+:::
+
+::: {.footer}
+Why 3 · AICc: corrected Akaike information criterion · `statsforecast` 1.7.6
+:::
+
+## AICc, written out — and read on the arm {.advanced}
+
+$$\mathrm{AICc} = -2\log\hat{L} \;+\; 2k \;+\; \frac{2k\,(k+1)}{n-k-1}$$
+
+| simulated arm, random targets, $n$ = 1,872 | $p$ = 1 | 2 | 4 | 8 | 16 |
+|:---|---:|---:|---:|---:|---:|
+| AICc | −15228 | −17737 | −18502 | **−18531** | −18529 |
+| one-step miss on the fitted rows (rad) | 0.0171 | 0.00874 | 0.00712 | 0.00705 | 0.00702 |
+
+- The fit always improves with $p$; the penalty is what stops it. From 8 to 16 the fit gains 14.2 and the penalty costs 16.3
+- Every $p$ must be scored on the same rows: start them all where the largest $p$ can start
+- With many rows it hardly penalises. On the real arm ($n$ = 8,460) it takes 8 out of 1 to 8, and 16 out of 1 to 16, for a fit that is 0.1% better. On held-out rows AR(6) and AR(8) are the same
+
+::: {.footer}
+Why 3 · $\hat{L}$: the likelihood · $k$: numbers estimated, residual variance included
+:::
+
+# Stop 5: Every choice was right somewhere and wrong somewhere. What if you do not choose? {.section-title}
+
+## Vote: “at 300 ms, averaging the two best forecasters beats both”
+
+::: {.ask}
+Real arm, joint 0. Take constant velocity's forecast and AR(8)'s, and average the two numbers. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .ok .fragment}
+**True.** The two are about equally good, and they are not wrong in the same places.
+:::
+
+::: {.fragment}
+| real arm, joint 0 (RMSE) | 300 ms | 33 ms |
+|:---|---:|---:|
+| constant velocity | 8.61 | 0.361 |
+| AR(8) | 7.74 | 0.3297 |
+| the average of the two | **7.39** | 0.3307 |
+| how alike their errors are (correlation) | 0.66 | 0.84 |
+
+:::
+
+::: {.footer}
+Stop 5 · a real SO-101, public recording, test episodes · w03-data.json
+:::
+
+## Why an average can beat both — and when it cannot
+
+- Two forecasts with errors of size $\sigma_1 \le \sigma_2$ and correlation $\rho$. Their plain average has error variance
+
+$$\tfrac{1}{4}\left(\sigma_1^2 + \sigma_2^2 + 2\rho\,\sigma_1\sigma_2\right)$$
+
+- Equally good and unrelated ($\rho$ = 0): half the variance. Equally good and wrong in exactly the same way ($\rho$ = 1): no gain at all
+
+::: {.fragment fragment-index=1}
+| real arm, joint 0 (RMSE) | 33 ms | 133 ms | 300 ms | 500 ms | 1 s |
+|:---|---:|---:|---:|---:|---:|
+| the better of the two: AR(8) | 0.330 | 2.16 | 7.74 | 16.6 | 39.5 |
+| average of constant velocity and AR(8) | 0.331 | 2.13 | 7.39 | 15.3 | 36.7 |
+| average of four, two of them poor | 0.92 | 4.59 | 11.4 | 20.1 | 40.7 |
+
+:::
+
+::: {.claim .fragment fragment-index=2}
+An average wins when its members are **about equally good** and **wrong in different places**. Add members that are clearly worse, and it loses.
+:::
+
+::: {.footer}
+Stop 5 · Chart B, before class · the four: persistence, SES, constant velocity, AR(8)
+:::
+
+## Decades of forecasting competitions, in four lines
+
+- **M3**: won by Theta, a simple method that can be written as simple exponential smoothing with drift
+- **M4**: five of the top six were combinations. Machine-learning methods trained on one series at a time lost to the statistical benchmarks; the top two were hybrids that learned across series
+- **M5** (retail sales, in a hierarchy): the first clear win for machine learning, mostly LightGBM. The winner was an equal-weight average of 6 models, the runner-up of 5, and third place of 43 neural networks
+- **M6**: across all the teams, no link was found between forecasting scores and investment scores
+
+::: {.claim}
+Over the years, what changed is **what gets averaged**, not averaging. And M6 is a first sign of week 10: a good forecast is not yet a good decision.
+:::
+
+::: {.footer}
+Stop 5 · M3, M4: via Petropoulos et al. 2022 · M5: the 2020 preprint · M6: arXiv version
+:::
+
+## When does the plain average beat the better forecaster? {.advanced}
+
+- Ask for the average's variance to be below $\sigma_1^2$, the better one's:
+
+$$\frac{\sigma_2}{\sigma_1} \;<\; -\rho + \sqrt{\rho^2 + 3}$$
+
+| how alike the errors are, $\rho$ | 0 | 0.5 | 0.9 | 1 |
+|:---|---:|---:|---:|---:|
+| the worse one may be worse by at most | 1.73× | 1.30× | 1.05× | 1× |
+
+- On the real arm: at 33 ms the ratio is 1.10 and the bound 1.09, a narrow loss; at 300 ms, 1.16 against 1.19, a win
+- Why not the **best** weights? They need $\sigma_1$, $\sigma_2$ and $\rho$, and estimating those can cost more than it gains. With $\sigma$ = 1 and 1.2, $\rho$ = 0.5: equal weights give 0.910, the true best 0.871, and weights estimated from 10 past errors 0.977. This is the *forecast combination puzzle*
+
+::: {.footer}
+Stop 5 · the bound: worked out for this course, no bias term · puzzle: Wang et al. 2023
+:::
+
+# Stop 6: Models, checks, averages. Back on the arm, where do they still fall short? {.section-title}
+
+## Vote: “cycle 2% longer: seasonal naive still wins at 100 ms”
+
+::: {.ask}
+Last week, on the repeating task, seasonal naive was almost exact. Now every cycle takes 2% longer, and you still copy from 100 rows back. Decide first — **1** true · **2** false · **3** it depends
+:::
+
+::: {.claim .warn .fragment}
+**False.** You copy the right motion from the wrong moment. The gap between the two is the same at every lead.
+:::
+
+::: {.fragment}
+| simulated arm, 100 ms ahead (rad) | cycle of exactly 100 rows | cycle 2% longer |
+|:---|---:|---:|
+| seasonal naive, $m$ = 100 | 0.0000 | 0.0254 |
+| constant velocity | 0.0121 | **0.0117** |
+| persistence | 0.0638 | 0.0621 |
+
+At 1 s it is still the best of the three: 0.0255, against 0.41 and 0.75.
+:::
+
+::: {.footer}
+Stop 6 · simulated SO-101, base joint, no reading noise · w03-data.json
+:::
+
+## A cycle that drifts: the miss is a gap in phase
+
+| cycle longer than 100 rows by | 0% | 1% | 2% | 4% | 11% | 25% |
+|:---|---:|---:|---:|---:|---:|---:|
+| seasonal naive, $m$ = 100, at 100 ms | 0.0000 | 0.0127 | 0.0254 | 0.0507 | 0.1281 | 0.2400 |
+| constant velocity, at 100 ms | 0.0121 | 0.0119 | 0.0117 | 0.0111 | 0.0098 | 0.0080 |
+| seasonal naive, $m$ = 100, at 1 s | 0.0000 | 0.0127 | 0.0255 | 0.0515 | 0.1256 | 0.2329 |
+
+- The miss is $2A\,\lvert \sin(\pi\delta) \rvert$ for a swing of size $A$ and a cycle that is off by the fraction $\delta$: set by the gap in phase, not by the lead
+
+::: {.ask}
+The cycle has drifted. How would you find the new $m$ from the data?
+:::
+
+::: {.fragment}
+| | 0% | 1% | 2% | 4% | 11% | 25% |
+|:---|---:|---:|---:|---:|---:|---:|
+| $m$ read off the peak of the ACF | 100 | 101 | 102 | 104 | 111 | 124 |
+| seasonal naive with that $m$, at 1 s | 0.0000 | 0.0001 | 0.0005 | 0.0021 | 0.0013 | 0.0102 |
+
+- **The three layers, corrected:** a robot's cycle is set by its task, not by a calendar. It can drift, and then the “cycle” layer has to be estimated again
+:::
+
+::: {.footer}
+Stop 6 · Chart A, second half · rad; the signal's spread is 0.204 · formula: this course
+:::
+
+## With a person at the controls, there is no $m$ at all
+
+{{< include assets/w03/eplen.inline.qmd >}}
+
+- A real arm, operated by hand: 50 episodes of the same pick-and-place, from 183 to 306 rows long (6.1 to 10.2 s)
+- Join them, take the median length as $m$, and run seasonal naive: at 1 s it misses by 44.1. The series' own spread is 44.5. That is no forecast at all
+- A scripted motion has a season. A task done by hand has what FPP3 calls a *cycle*: it repeats, with no fixed length
+
+::: {.footer}
+Stop 6 · a real SO-101 · joining the episodes is the misuse being shown · w03-data.json
+:::
+
+## This week's best model loses to a naive forecaster
+
+::: {.ask}
+On p43, AR(8) beat every naive forecaster in the table. One naive forecaster was not in that table. Which one?
+:::
+
+::: {.fragment fragment-index=1}
+| real arm, joint 0 (RMSE) | 33 ms | 67 ms | 100 ms | 133 ms | 300 ms |
+|:---|---:|---:|---:|---:|---:|
+| AR(8) | 0.330 | 0.794 | 1.43 | 2.16 | 7.74 |
+| the command already sent, moved 4 rows | 0.379 | **0.378** | **0.378** | **0.377** | 11.1 |
+
+- From 67 to 133 ms the command wins by 2 to 6 times. That is the stretch in which a command has been sent and has not yet taken effect (week 2: it runs 4 rows ahead)
+- Put the 6 latest sent commands into the regression, and the one-step miss falls from 0.318 to 0.146. That model is an ARX, and it is week 9
+:::
+
+::: {.claim .fragment fragment-index=2}
+“It beat the naive forecasters”: check what they were allowed to see. A joint is pushed by a command, and the command is not in a model of one series. **The three layers, corrected a second time.**
+:::
+
+::: {.footer}
+Stop 6 · past 4 rows only the newest command is in hand · ARX: AR with an outside input
+:::
+
+## Noisy readings pull the fitted weights {.advanced}
+
+| AR(2) fitted to the repeating motion | $(\phi_1, \phi_2)$ | what the eigenvalues say | miss at 1 s (rad) |
+|:---|:---|:---|---:|
+| clean readings | (1.9958, −0.9997) | a complex pair on the unit circle: a swing that keeps going | 0.0017 |
+| readings with 0.005 rad of noise | (1.685, −0.689) | two real numbers below 1: the swing dies away | 0.33 |
+
+- Least squares was handed noisy readings as if they were the state, and it fitted a different system
+- This is not a fault of AR. The fault is calling a noisy reading the state. Telling the two apart is next week's subject
+
+::: {.footer}
+Stop 6 · simulated SO-101, repeating motion · w03-data.json
+:::
+
+## Where else a linear model of one series runs out
+
+| what happens | what the model does | picked up in |
+|:---|:---|:---|
+| the task changes, or the payload | the old level and cycle are void; it forgets them only as fast as its weights allow | week 14 |
+| an outside input changes: load × 1.5 (simulated) | 13 °C too low at 600 s, with no warning in the earlier residuals | weeks 9, 14 |
+| six joints move one another | fitted one series at a time, it never sees the coupling | week 7 |
+| contact: a sudden jump | a linear model cannot describe it | week 9 |
+| the readings are noisy | the fitted weights are pulled (p71) | week 4 |
+
+::: {.claim}
+Every row is the same gap: not all of the structure is **inside the one series**.
+:::
+
+::: {.footer}
+Stop 6 · the classical models stay in the course as the baseline every later model must beat
+:::
+
+# Where this goes {.section-title}
+
+## The three whys, asked again
+
+::: {.ask}
+Pick one. Tell the person next to you why, in your own words, without a formula. Then check.
+:::
+
+::: {.prose}
+| why? | in one breath |
+|:----------------|:-------------------------|
+| **1** · A series looks almost like its last value. Why is that no sign of more to learn? | [Copying the last value already takes the “like last time” part. Look at what is left after the copy, the differences: a pattern there can still be taken; no pattern, and you are done (p17, p18, p19).]{.fragment fragment-index=1} |
+| **2** · “Move part of the way” is one simple rule. Why is it a proper model? | [How far you move answers “how much of this miss is real, how much is noise?”. Believe all of it: persistence. None: the mean. Written with a noise term it is a model with a weight you can fit (p23, p29, p30).]{.fragment fragment-index=2} |
+| **3** · The error is already small. Why still look at what the misses look like? | [A small error says how far off you are on average, not whether the misses have a pattern. Always on one side, or repeating: structure is left. And no pattern only means the structure you modelled is used up one step ahead (p48, p51, p57).]{.fragment fragment-index=3} |
+:::
+
+::: {.footer}
+The same three questions as p9
+:::
+
+## The ledger, this week's row: when will the motor overheat?
+
+::: {.prose}
+| cell | this week's row |
+|:---|:-----------------|
+| **forecast what** | the temperature of one servo (simulated today) |
+| **given** | its own last $L$ readings. The load is an outside input, and it is left out |
+| **timing** | one reading every 2 s; the horizon is minutes; fitting and forecasting take milliseconds |
+| **output** | one number per lead, plus the model's own interval (is the interval right? week 5) |
+| **how the error grows** | it levels off, if the model levels off; a straight-line model keeps growing |
+| **beats whom** | persistence and drift |
+| **used by** | the task scheduler: a forecast too early stops the job for nothing; too late, and the protection trips mid-task |
+:::
+
+::: {.small}
+Seen 120 s; it really crosses 55 °C at 466 s. Drift says 262 s, level + trend 298 s. The AR(1) says 467 s, and “never” in 106 runs of 200.
+:::
+
+::: {.footer}
+The forecast ledger: week 1 p59 · numbers: the simulated motor, p56
+:::
+
+## This week's exercise: the classical workflow on your own recording
+
+Take the table you recorded in milestone 1. Pick one joint. Do the repeating stretch and the random-target stretch separately.
+
+1. Plot the series, its ACF, and the ACF after one and two differences. Write down $m$ and how many differences, and why
+2. Write simple exponential smoothing by hand. Choose $a$ on the first episodes. What did you get, and what is it telling you?
+3. Write AR($p$) by hand, by least squares. Choose $p$ with AICc; start every $p$ from the same row
+4. On held-out episodes, put $e(h)$ of both beside the four naive forecasters and the command already sent. At each lead, how much does the model add over the strongest of them?
+5. Plot the ACF of the AR's residuals and run Ljung–Box. One sentence: what does passing, or failing, tell you here?
+6. Average the best two, and add the row. Then switch on 0.005 rad of reading noise, redo steps 2 to 4, and say which numbers moved and why
+
+::: {.footer}
+NumPy only; `statsforecast` as an optional cross-check · not a lab milestone
+:::
+
+## Next week: what if how far you move is not fixed?
+
+- Three threads were left hanging today: the smoothing weight is a ratio of signal to noise (p29); an AR model is a state-space model (p39); and noisy readings pull the weights you fit (p71)
+- In the room you moved halfway every single time, whatever had just happened
+- What if you also kept track of **how unsure you are** — and moved further when unsure, less when sure?
+
+::: {.claim}
+Week 4: the number in your head is a state you never see, read through noise. How far to move is worked out afresh at every step. That is the Kalman filter.
+:::
+
+::: {.footer}
+W4 · State-space models and the Kalman filter · a hinge week: everything after it leans on it
+:::
+
+## Reading for this week
+
+- **FPPPY**, Hyndman et al., *Forecasting: Principles and Practice, the Pythonic Way* (otexts.com/fpppy): chapter 8, exponential smoothing; chapter 9, ARIMA; then §5.4, residual diagnostics. The main reading. **FPP3**, the R edition, has the same section numbers
+- In the same books: §2.3 trend, seasonal and cyclic · §2.8–§2.9 autocorrelation and white noise · §3.6 STL · §13.4 forecast combinations
+- **If you read one paper:** Makridakis, Spiliotis & Assimakopoulos, *The M4 Competition: 100,000 time series and 61 forecasting methods*, International Journal of Forecasting 36(1), 2020
+- Petropoulos et al., *Forecasting: theory and practice*, International Journal of Forecasting 38(3), 2022 (arXiv:2012.03854): an encyclopedic review; §2.12.7 sums up the competitions
+- Wang, Hyndman, Li & Kang, *Forecast combinations: An over 50-year review*, International Journal of Forecasting 39(4), 2023 (arXiv:2205.04216)
+- For the speech slide: Makhoul, *Linear prediction: A tutorial review*, Proceedings of the IEEE 63(4), 1975
+
+::: {.footer}
+Both books are free to read online; the two reviews have arXiv versions
+:::
+
+## Sources
+
+- Hyndman, Koehler, Snyder & Grose, *A state space framework for automatic forecasting using exponential smoothing methods*, IJF 18(3), 2002 (p22)
+- Muth, *Optimal Properties of Exponentially Weighted Forecasts*, J. American Statistical Association 55(290), 1960 (p33)
+- Box, Jenkins, Reinsel & Ljung, *Time Series Analysis: Forecasting and Control*, 5th ed., Wiley, 2015 (p35)
+- Ljung & Box, *On a measure of lack of fit in time series models*, Biometrika 65(2), 1978 (p50)
+- Hyndman & Khandakar, *Automatic Time Series Forecasting: The forecast Package for R*, J. Statistical Software 27(3), 2008 (p59)
+- Bates & Granger, *The Combination of Forecasts*, Operational Research Quarterly 20(4), 1969 (p63)
+- Makridakis et al., the M4, M5 and M6 competitions: IJF 36(1), 2020; 38(4), 2022; 41(4), 2025 (p64)
+- Theta: Assimakopoulos & Nikolopoulos, IJF 16(4), 2000; Hyndman & Billah, IJF 19(2), 2003 (p64)
+- Schroeder & Atal, *Code-excited linear prediction (CELP)*, ICASSP 1985 (p44)
+- `lerobot/svla_so101_pickplace` (Hugging Face Hub, Apache-2.0): a dataset card, not a paper. `statsforecast`: software
+
+::: {.footer}
+IJF: International Journal of Forecasting · numbers: assets/w03/*.json
+:::
+
+## Acronyms in this deck, A–E
+
+| | |
+|:----|:----------------|
+| ACF | autocorrelation function: $r_k$ drawn against the lag $k$ (p15) |
+| AICc | corrected Akaike information criterion (p59) |
+| AR($p$) | autoregressive model of order $p$ (p36; AR(1) in week 1) |
+| ARIMA | autoregressive integrated moving average (p35) |
+| ARX | autoregressive with an exogenous input (p70) |
+| CELP | code-excited linear prediction, a family of speech coders (p44) |
+| ETS | error, trend, seasonal: the exponential-smoothing model family (p22) |
+
+## Acronyms in this deck, F–S
+
+| | |
+|:----|:----------------|
+| FPP3, FPPPY | *Forecasting: Principles and Practice*, 3rd edition, and its Python edition (week 1) |
+| I($d$) | integrated: differenced $d$ times (p36) |
+| LPC | linear predictive coding: linear prediction of speech (p44) |
+| MA($q$) | moving average of order $q$: a mix of the last $q$ misses (p36) |
+| RMSE | root-mean-square error (week 1) |
+| sd | standard deviation (p19) |
+| SES | simple exponential smoothing (p23) |
+| SO-101 | the course's robot arm: six joints, simulated in MuJoCo; the public recording is of a real one (week 1) |
+| STL | seasonal and trend decomposition using Loess (p14) |

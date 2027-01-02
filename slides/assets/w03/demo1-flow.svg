@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1240 496" width="100%" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica Neue,PingFang TC,Noto Sans TC,sans-serif"><defs><marker id="ah-demo1-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs><text x="20" y="32" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="700">The data: one joint of the arm, as a column of readings</text><rect x="20" y="46" width="377.333" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="36" y="78" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Screen 1: simulated</text><text x="36" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">base joint, reading noise</text><text x="36" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">0.005 rad; rest to 0.5 Hz</text><line x1="400.333" y1="99" x2="428.333" y2="99" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="431.333" y="46" width="377.333" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="447.333" y="78" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Screen 2: a real arm</text><text x="447.333" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">public recording, joint 0;</text><text x="447.333" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">40 episodes fit, 10 scored</text><line x1="811.667" y1="99" x2="839.667" y2="99" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="842.667" y="46" width="377.333" height="106" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/><text x="858.667" y="78" font-size="23" fill="#15803d" text-anchor="start" font-weight="700">On screen</text><text x="858.667" y="108" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">a table that fills in,</text><text x="858.667" y="137" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">one row per forecaster</text><g class="fragment" data-fragment-index="1"><text x="20" y="196" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="700">Screen 1: sweep how far to move</text><rect x="20" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="36" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">One slider: the motion</text><text x="36" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">from an arm at rest</text><text x="36" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">to a fast swing</text><line x1="297.5" y1="263" x2="325.5" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="328.5" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="344.5" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">For each motion</text><text x="344.5" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400" textLength="93.5" lengthAdjust="spacing">try every</text><svg x="444.183" y="251.028" width="14.628" height="26.7116" viewBox="0 0 14.628 26.711625"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t178-figure_1">
+  <g id="t178-patch_1">
+   <path d="M 0 26.711625 
+L 14.628 26.711625 
+L 14.628 0 
+L 0 0 
+L 0 26.711625 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t178-text_1">
+   <!-- $a$ -->
+   <g style="fill: #1f2328" transform="translate(0 20.971687) scale(0.276 -0.276)">
+    <defs>
+     <path id="t178-Cmmi10-61" d="M 1113 -72 
+Q 709 -72 476 233 
+Q 244 538 244 953 
+Q 244 1363 456 1803 
+Q 669 2244 1030 2536 
+Q 1391 2828 1806 2828 
+Q 1997 2828 2147 2725 
+Q 2297 2622 2381 2444 
+Q 2453 2700 2663 2700 
+Q 2744 2700 2798 2651 
+Q 2853 2603 2853 2522 
+Q 2853 2503 2851 2493 
+Q 2850 2484 2847 2472 
+L 2400 684 
+Q 2356 494 2356 372 
+Q 2356 97 2541 97 
+Q 2741 97 2845 351 
+Q 2950 606 3022 941 
+Q 3034 978 3072 978 
+L 3150 978 
+Q 3175 978 3190 956 
+Q 3206 934 3206 916 
+Q 3094 469 2961 198 
+Q 2828 -72 2528 -72 
+Q 2313 -72 2147 54 
+Q 1981 181 1941 391 
+Q 1528 -72 1113 -72 
+z
+M 1119 97 
+Q 1350 97 1567 270 
+Q 1784 444 1941 678 
+Q 1947 684 1947 697 
+L 2291 2088 
+L 2297 2106 
+Q 2259 2334 2132 2498 
+Q 2006 2663 1791 2663 
+Q 1575 2663 1389 2486 
+Q 1203 2309 1075 2069 
+Q 950 1813 836 1366 
+Q 722 919 722 672 
+Q 722 450 817 273 
+Q 913 97 1119 97 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t178-Cmmi10-61" transform="translate(0 0.8125)"/>
+   </g>
+  </g>
+ </g>
+</svg><text x="465.021" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400" textLength="103.0" lengthAdjust="spacing">from 0.05</text><text x="344.5" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">to 1.95 on the first half</text><line x1="606" y1="263" x2="634" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="637" y="210" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="653" y="242" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Score</text><text x="653" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">the one-step miss,</text><text x="653" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">on the second half</text><line x1="914.5" y1="263" x2="942.5" y2="263" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="945.5" y="210" width="274.5" height="106" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="7 5"/><text x="961.5" y="242" font-size="23" fill="#dc2626" text-anchor="start" font-weight="700" textLength="167.5" lengthAdjust="spacing">Watch the best</text><svg x="1135.2" y="221.028" width="14.628" height="26.7116" viewBox="0 0 14.628 26.711625"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t179-figure_1">
+  <g id="t179-patch_1">
+   <path d="M 0 26.711625 
+L 14.628 26.711625 
+L 14.628 0 
+L 0 0 
+L 0 26.711625 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t179-text_1">
+   <!-- $a$ -->
+   <g style="fill: #dc2626" transform="translate(0 20.971687) scale(0.276 -0.276)">
+    <defs>
+     <path id="t179-Cmmi10-61" d="M 1113 -72 
+Q 709 -72 476 233 
+Q 244 538 244 953 
+Q 244 1363 456 1803 
+Q 669 2244 1030 2536 
+Q 1391 2828 1806 2828 
+Q 1997 2828 2147 2725 
+Q 2297 2622 2381 2444 
+Q 2453 2700 2663 2700 
+Q 2744 2700 2798 2651 
+Q 2853 2603 2853 2522 
+Q 2853 2503 2851 2493 
+Q 2850 2484 2847 2472 
+L 2400 684 
+Q 2356 494 2356 372 
+Q 2356 97 2541 97 
+Q 2741 97 2845 351 
+Q 2950 606 3022 941 
+Q 3034 978 3072 978 
+L 3150 978 
+Q 3175 978 3190 956 
+Q 3206 934 3206 916 
+Q 3094 469 2961 198 
+Q 2828 -72 2528 -72 
+Q 2313 -72 2147 54 
+Q 1981 181 1941 391 
+Q 1528 -72 1113 -72 
+z
+M 1119 97 
+Q 1350 97 1567 270 
+Q 1784 444 1941 678 
+Q 1947 684 1947 697 
+L 2291 2088 
+L 2297 2106 
+Q 2259 2334 2132 2498 
+Q 2006 2663 1791 2663 
+Q 1575 2663 1389 2486 
+Q 1203 2309 1075 2069 
+Q 950 1813 836 1366 
+Q 722 919 722 672 
+Q 722 450 817 273 
+Q 913 97 1119 97 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t179-Cmmi10-61" transform="translate(0 0.8125)"/>
+   </g>
+  </g>
+ </g>
+</svg><text x="961.5" y="272" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">does it go up or down</text><text x="961.5" y="301" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">with a faster arm?</text></g><g class="fragment" data-fragment-index="2"><text x="20" y="360" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="700">Screen 2: models beside the naive forecasters</text><rect x="20" y="374" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="36" y="406" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Fit on 40 episodes</text><text x="36" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400" textLength="215.4" lengthAdjust="spacing">smoothing, and AR(</text><svg x="251.446" y="415.028" width="14.076" height="26.7116" viewBox="0 0 14.076 26.711625"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t180-figure_1">
+  <g id="t180-patch_1">
+   <path d="M 0 26.711625 
+L 14.076 26.711625 
+L 14.076 0 
+L 0 0 
+L 0 26.711625 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t180-text_1">
+   <!-- $p$ -->
+   <g style="fill: #1f2328" transform="translate(0 20.971687) scale(0.276 -0.276)">
+    <defs>
+     <path id="t180-Cmmi10-70" d="M -159 -1241 
+Q -219 -1241 -219 -1159 
+Q -197 -1019 -134 -1019 
+Q 66 -1019 145 -983 
+Q 225 -947 269 -800 
+L 991 2081 
+Q 1038 2200 1038 2388 
+Q 1038 2663 850 2663 
+Q 650 2663 553 2423 
+Q 456 2184 366 1819 
+Q 366 1778 313 1778 
+L 238 1778 
+Q 222 1778 203 1801 
+Q 184 1825 184 1844 
+Q 253 2122 317 2315 
+Q 381 2509 517 2668 
+Q 653 2828 856 2828 
+Q 1075 2828 1240 2704 
+Q 1406 2581 1453 2369 
+Q 1628 2572 1840 2700 
+Q 2053 2828 2278 2828 
+Q 2547 2828 2745 2684 
+Q 2944 2541 3044 2308 
+Q 3144 2075 3144 1806 
+Q 3144 1394 2933 953 
+Q 2722 513 2361 220 
+Q 2000 -72 1588 -72 
+Q 1400 -72 1248 34 
+Q 1097 141 1013 313 
+L 722 -825 
+Q 706 -919 703 -934 
+Q 703 -1019 1125 -1019 
+Q 1191 -1019 1191 -1100 
+Q 1169 -1184 1155 -1212 
+Q 1141 -1241 1081 -1241 
+L -159 -1241 
+z
+M 1594 97 
+Q 1816 97 2006 280 
+Q 2197 463 2316 691 
+Q 2403 863 2479 1111 
+Q 2556 1359 2612 1640 
+Q 2669 1922 2669 2088 
+Q 2669 2234 2630 2362 
+Q 2591 2491 2502 2577 
+Q 2413 2663 2266 2663 
+Q 2031 2663 1823 2495 
+Q 1616 2328 1447 2081 
+L 1447 2059 
+L 1094 647 
+Q 1138 419 1263 258 
+Q 1388 97 1594 97 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t180-Cmmi10-70" transform="translate(0 0.8125)"/>
+   </g>
+  </g>
+ </g>
+</svg><text x="265.522" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400" textLength="8.1" lengthAdjust="spacing">)</text><text x="36" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">by least squares</text><line x1="297.5" y1="427" x2="325.5" y2="427" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="328.5" y="374" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="344.5" y="406" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">Forecast 10 episodes</text><text x="344.5" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">from every row, out to</text><text x="344.5" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">one second ahead</text><line x1="606" y1="427" x2="634" y2="427" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="637" y="374" width="274.5" height="106" rx="7" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.8"/><text x="653" y="406" font-size="23" fill="#1f2328" text-anchor="start" font-weight="700">One row each</text><text x="653" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">persistence, constant</text><text x="653" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">velocity, AR(2), AR(8)</text><line x1="914.5" y1="427" x2="942.5" y2="427" stroke="#6b7280" stroke-width="2" marker-end="url(#ah-demo1-flow)"/><rect x="945.5" y="374" width="274.5" height="106" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="7 5"/><text x="961.5" y="406" font-size="23" fill="#dc2626" text-anchor="start" font-weight="700">How much is added?</text><text x="961.5" y="436" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">over the best naive,</text><text x="961.5" y="465" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400">near and far</text></g></svg>

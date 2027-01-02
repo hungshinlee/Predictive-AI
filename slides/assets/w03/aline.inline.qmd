@@ -1,0 +1,447 @@
+<!-- 由 scripts/make_figs_w03.py 產生，勿手改；投影片用 {{< include assets/w03/aline.inline.qmd >}} 貼入 -->
+```{=html}
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1240 330" width="100%" style="display:block;height:auto" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica Neue,PingFang TC,Noto Sans TC,sans-serif"><defs><marker id="ah-aline" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs><line x1="60" y1="176" x2="1180" y2="176" stroke="#1f2328" stroke-width="2.4"/><g class="fragment" data-fragment-index="2"><rect x="620" y="52" width="560" height="112" rx="0" fill="#fef2f2" fill-opacity="0.7"/></g><line x1="60" y1="168" x2="60" y2="184" stroke="#1f2328" stroke-width="1.6"/><svg x="54.3" y="196.676" width="11.4" height="22.0661" viewBox="0 0 11.4 22.066125"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t83-figure_1">
+  <g id="t83-patch_1">
+   <path d="M 0 22.066125 
+L 11.4 22.066125 
+L 11.4 0 
+L 0 0 
+L 0 22.066125 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t83-text_1">
+   <!-- $0$ -->
+   <g style="fill: #6b7280" transform="translate(0 17.324437) scale(0.228 -0.228)">
+    <defs>
+     <path id="t83-Cmr10-30" d="M 1600 -141 
+Q 816 -141 533 504 
+Q 250 1150 250 2041 
+Q 250 2597 351 3087 
+Q 453 3578 754 3920 
+Q 1056 4263 1600 4263 
+Q 2022 4263 2290 4056 
+Q 2559 3850 2700 3523 
+Q 2841 3197 2892 2823 
+Q 2944 2450 2944 2041 
+Q 2944 1491 2842 1011 
+Q 2741 531 2444 195 
+Q 2147 -141 1600 -141 
+z
+M 1600 25 
+Q 1956 25 2131 390 
+Q 2306 756 2347 1200 
+Q 2388 1644 2388 2144 
+Q 2388 2625 2347 3031 
+Q 2306 3438 2132 3767 
+Q 1959 4097 1600 4097 
+Q 1238 4097 1063 3765 
+Q 888 3434 847 3029 
+Q 806 2625 806 2144 
+Q 806 1788 823 1472 
+Q 841 1156 916 820 
+Q 991 484 1158 254 
+Q 1325 25 1600 25 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t83-Cmr10-30" transform="translate(0 0.390625)"/>
+   </g>
+  </g>
+ </g>
+</svg><line x1="340" y1="168" x2="340" y2="184" stroke="#1f2328" stroke-width="1.6"/><svg x="325.408" y="196.676" width="29.184" height="22.0661" viewBox="0 0 29.184 22.066125"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t84-figure_1">
+  <g id="t84-patch_1">
+   <path d="M 0 22.066125 
+L 29.184 22.066125 
+L 29.184 0 
+L 0 0 
+L 0 22.066125 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t84-text_1">
+   <!-- $0.5$ -->
+   <g style="fill: #6b7280" transform="translate(0 17.324437) scale(0.228 -0.228)">
+    <defs>
+     <path id="t84-Cmr10-30" d="M 1600 -141 
+Q 816 -141 533 504 
+Q 250 1150 250 2041 
+Q 250 2597 351 3087 
+Q 453 3578 754 3920 
+Q 1056 4263 1600 4263 
+Q 2022 4263 2290 4056 
+Q 2559 3850 2700 3523 
+Q 2841 3197 2892 2823 
+Q 2944 2450 2944 2041 
+Q 2944 1491 2842 1011 
+Q 2741 531 2444 195 
+Q 2147 -141 1600 -141 
+z
+M 1600 25 
+Q 1956 25 2131 390 
+Q 2306 756 2347 1200 
+Q 2388 1644 2388 2144 
+Q 2388 2625 2347 3031 
+Q 2306 3438 2132 3767 
+Q 1959 4097 1600 4097 
+Q 1238 4097 1063 3765 
+Q 888 3434 847 3029 
+Q 806 2625 806 2144 
+Q 806 1788 823 1472 
+Q 841 1156 916 820 
+Q 991 484 1158 254 
+Q 1325 25 1600 25 
+z
+" transform="scale(0.015625)"/>
+     <path id="t84-Cmmi10-3a" d="M 538 353 
+Q 538 497 644 600 
+Q 750 703 891 703 
+Q 978 703 1062 656 
+Q 1147 609 1194 525 
+Q 1241 441 1241 353 
+Q 1241 213 1137 106 
+Q 1034 0 891 0 
+Q 750 0 644 106 
+Q 538 213 538 353 
+z
+" transform="scale(0.015625)"/>
+     <path id="t84-Cmr10-35" d="M 556 728 
+Q 622 541 758 387 
+Q 894 234 1080 148 
+Q 1266 63 1466 63 
+Q 1928 63 2103 422 
+Q 2278 781 2278 1294 
+Q 2278 1516 2270 1667 
+Q 2263 1819 2228 1959 
+Q 2169 2184 2020 2353 
+Q 1872 2522 1656 2522 
+Q 1441 2522 1286 2456 
+Q 1131 2391 1034 2303 
+Q 938 2216 863 2119 
+Q 788 2022 769 2016 
+L 697 2016 
+Q 681 2016 657 2036 
+Q 634 2056 634 2075 
+L 634 4213 
+Q 634 4228 654 4245 
+Q 675 4263 697 4263 
+L 716 4263 
+Q 1147 4056 1631 4056 
+Q 2106 4056 2547 4263 
+L 2566 4263 
+Q 2588 4263 2606 4247 
+Q 2625 4231 2625 4213 
+L 2625 4153 
+Q 2625 4122 2613 4122 
+Q 2394 3831 2064 3668 
+Q 1734 3506 1381 3506 
+Q 1125 3506 856 3578 
+L 856 2369 
+Q 1069 2541 1236 2614 
+Q 1403 2688 1663 2688 
+Q 2016 2688 2295 2484 
+Q 2575 2281 2725 1954 
+Q 2875 1628 2875 1288 
+Q 2875 903 2686 575 
+Q 2497 247 2172 53 
+Q 1847 -141 1466 -141 
+Q 1150 -141 886 21 
+Q 622 184 470 459 
+Q 319 734 319 1044 
+Q 319 1188 412 1278 
+Q 506 1369 647 1369 
+Q 788 1369 883 1276 
+Q 978 1184 978 1044 
+Q 978 906 883 811 
+Q 788 716 647 716 
+Q 625 716 597 720 
+Q 569 725 556 728 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t84-Cmr10-30" transform="translate(0 0.390625)"/>
+    <use xlink:href="#t84-Cmmi10-3a" transform="translate(50 0.390625)"/>
+    <use xlink:href="#t84-Cmr10-35" transform="translate(77.685547 0.390625)"/>
+   </g>
+  </g>
+ </g>
+</svg><line x1="620" y1="168" x2="620" y2="184" stroke="#1f2328" stroke-width="1.6"/><svg x="614.3" y="196.676" width="11.4" height="22.0661" viewBox="0 0 11.4 22.066125"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t85-figure_1">
+  <g id="t85-patch_1">
+   <path d="M 0 22.066125 
+L 11.4 22.066125 
+L 11.4 0 
+L 0 0 
+L 0 22.066125 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t85-text_1">
+   <!-- $1$ -->
+   <g style="fill: #6b7280" transform="translate(0 17.324437) scale(0.228 -0.228)">
+    <defs>
+     <path id="t85-Cmr10-31" d="M 594 0 
+L 594 225 
+Q 1394 225 1394 428 
+L 1394 3788 
+Q 1063 3628 556 3628 
+L 556 3853 
+Q 1341 3853 1741 4263 
+L 1831 4263 
+Q 1853 4263 1873 4245 
+Q 1894 4228 1894 4206 
+L 1894 428 
+Q 1894 225 2694 225 
+L 2694 0 
+L 594 0 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t85-Cmr10-31" transform="translate(0 0.390625)"/>
+   </g>
+  </g>
+ </g>
+</svg><line x1="900" y1="168" x2="900" y2="184" stroke="#1f2328" stroke-width="1.6"/><svg x="885.408" y="196.676" width="29.184" height="22.0661" viewBox="0 0 29.184 22.066125"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t86-figure_1">
+  <g id="t86-patch_1">
+   <path d="M 0 22.066125 
+L 29.184 22.066125 
+L 29.184 0 
+L 0 0 
+L 0 22.066125 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t86-text_1">
+   <!-- $1.5$ -->
+   <g style="fill: #6b7280" transform="translate(0 17.324437) scale(0.228 -0.228)">
+    <defs>
+     <path id="t86-Cmr10-31" d="M 594 0 
+L 594 225 
+Q 1394 225 1394 428 
+L 1394 3788 
+Q 1063 3628 556 3628 
+L 556 3853 
+Q 1341 3853 1741 4263 
+L 1831 4263 
+Q 1853 4263 1873 4245 
+Q 1894 4228 1894 4206 
+L 1894 428 
+Q 1894 225 2694 225 
+L 2694 0 
+L 594 0 
+z
+" transform="scale(0.015625)"/>
+     <path id="t86-Cmmi10-3a" d="M 538 353 
+Q 538 497 644 600 
+Q 750 703 891 703 
+Q 978 703 1062 656 
+Q 1147 609 1194 525 
+Q 1241 441 1241 353 
+Q 1241 213 1137 106 
+Q 1034 0 891 0 
+Q 750 0 644 106 
+Q 538 213 538 353 
+z
+" transform="scale(0.015625)"/>
+     <path id="t86-Cmr10-35" d="M 556 728 
+Q 622 541 758 387 
+Q 894 234 1080 148 
+Q 1266 63 1466 63 
+Q 1928 63 2103 422 
+Q 2278 781 2278 1294 
+Q 2278 1516 2270 1667 
+Q 2263 1819 2228 1959 
+Q 2169 2184 2020 2353 
+Q 1872 2522 1656 2522 
+Q 1441 2522 1286 2456 
+Q 1131 2391 1034 2303 
+Q 938 2216 863 2119 
+Q 788 2022 769 2016 
+L 697 2016 
+Q 681 2016 657 2036 
+Q 634 2056 634 2075 
+L 634 4213 
+Q 634 4228 654 4245 
+Q 675 4263 697 4263 
+L 716 4263 
+Q 1147 4056 1631 4056 
+Q 2106 4056 2547 4263 
+L 2566 4263 
+Q 2588 4263 2606 4247 
+Q 2625 4231 2625 4213 
+L 2625 4153 
+Q 2625 4122 2613 4122 
+Q 2394 3831 2064 3668 
+Q 1734 3506 1381 3506 
+Q 1125 3506 856 3578 
+L 856 2369 
+Q 1069 2541 1236 2614 
+Q 1403 2688 1663 2688 
+Q 2016 2688 2295 2484 
+Q 2575 2281 2725 1954 
+Q 2875 1628 2875 1288 
+Q 2875 903 2686 575 
+Q 2497 247 2172 53 
+Q 1847 -141 1466 -141 
+Q 1150 -141 886 21 
+Q 622 184 470 459 
+Q 319 734 319 1044 
+Q 319 1188 412 1278 
+Q 506 1369 647 1369 
+Q 788 1369 883 1276 
+Q 978 1184 978 1044 
+Q 978 906 883 811 
+Q 788 716 647 716 
+Q 625 716 597 720 
+Q 569 725 556 728 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t86-Cmr10-31" transform="translate(0 0.390625)"/>
+    <use xlink:href="#t86-Cmmi10-3a" transform="translate(50 0.390625)"/>
+    <use xlink:href="#t86-Cmr10-35" transform="translate(77.685547 0.390625)"/>
+   </g>
+  </g>
+ </g>
+</svg><line x1="1180" y1="168" x2="1180" y2="184" stroke="#1f2328" stroke-width="1.6"/><svg x="1174.3" y="196.676" width="11.4" height="22.0661" viewBox="0 0 11.4 22.066125"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t87-figure_1">
+  <g id="t87-patch_1">
+   <path d="M 0 22.066125 
+L 11.4 22.066125 
+L 11.4 0 
+L 0 0 
+L 0 22.066125 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t87-text_1">
+   <!-- $2$ -->
+   <g style="fill: #6b7280" transform="translate(0 17.324437) scale(0.228 -0.228)">
+    <defs>
+     <path id="t87-Cmr10-32" d="M 319 0 
+L 319 172 
+Q 319 188 331 206 
+L 1325 1306 
+Q 1550 1550 1690 1715 
+Q 1831 1881 1968 2097 
+Q 2106 2313 2186 2536 
+Q 2266 2759 2266 3009 
+Q 2266 3272 2169 3511 
+Q 2072 3750 1880 3894 
+Q 1688 4038 1416 4038 
+Q 1138 4038 916 3870 
+Q 694 3703 603 3438 
+Q 628 3444 672 3444 
+Q 816 3444 917 3347 
+Q 1019 3250 1019 3097 
+Q 1019 2950 917 2848 
+Q 816 2747 672 2747 
+Q 522 2747 420 2851 
+Q 319 2956 319 3097 
+Q 319 3338 409 3548 
+Q 500 3759 670 3923 
+Q 841 4088 1055 4175 
+Q 1269 4263 1509 4263 
+Q 1875 4263 2190 4108 
+Q 2506 3953 2690 3670 
+Q 2875 3388 2875 3009 
+Q 2875 2731 2753 2481 
+Q 2631 2231 2440 2026 
+Q 2250 1822 1953 1562 
+Q 1656 1303 1563 1216 
+L 838 519 
+L 1453 519 
+Q 1906 519 2211 526 
+Q 2516 534 2534 550 
+Q 2609 631 2688 1141 
+L 2875 1141 
+L 2694 0 
+L 319 0 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t87-Cmr10-32" transform="translate(0 0.390625)"/>
+   </g>
+  </g>
+ </g>
+</svg><text x="229.989" y="252" font-size="23" fill="#1f2328" text-anchor="start" font-weight="400" textLength="199.2" lengthAdjust="spacing">how far you move,</text><svg x="435.383" y="231.028" width="14.628" height="26.7116" viewBox="0 0 14.628 26.711625"><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="t88-figure_1">
+  <g id="t88-patch_1">
+   <path d="M 0 26.711625 
+L 14.628 26.711625 
+L 14.628 0 
+L 0 0 
+L 0 26.711625 
+z
+" style="fill: none"/>
+  </g>
+  <g id="t88-text_1">
+   <!-- $a$ -->
+   <g style="fill: #1f2328" transform="translate(0 20.971687) scale(0.276 -0.276)">
+    <defs>
+     <path id="t88-Cmmi10-61" d="M 1113 -72 
+Q 709 -72 476 233 
+Q 244 538 244 953 
+Q 244 1363 456 1803 
+Q 669 2244 1030 2536 
+Q 1391 2828 1806 2828 
+Q 1997 2828 2147 2725 
+Q 2297 2622 2381 2444 
+Q 2453 2700 2663 2700 
+Q 2744 2700 2798 2651 
+Q 2853 2603 2853 2522 
+Q 2853 2503 2851 2493 
+Q 2850 2484 2847 2472 
+L 2400 684 
+Q 2356 494 2356 372 
+Q 2356 97 2541 97 
+Q 2741 97 2845 351 
+Q 2950 606 3022 941 
+Q 3034 978 3072 978 
+L 3150 978 
+Q 3175 978 3190 956 
+Q 3206 934 3206 916 
+Q 3094 469 2961 198 
+Q 2828 -72 2528 -72 
+Q 2313 -72 2147 54 
+Q 1981 181 1941 391 
+Q 1528 -72 1113 -72 
+z
+M 1119 97 
+Q 1350 97 1567 270 
+Q 1784 444 1941 678 
+Q 1947 684 1947 697 
+L 2291 2088 
+L 2297 2106 
+Q 2259 2334 2132 2498 
+Q 2006 2663 1791 2663 
+Q 1575 2663 1389 2486 
+Q 1203 2309 1075 2069 
+Q 950 1813 836 1366 
+Q 722 919 722 672 
+Q 722 450 817 273 
+Q 913 97 1119 97 
+z
+" transform="scale(0.015625)"/>
+    </defs>
+    <use xlink:href="#t88-Cmmi10-61" transform="translate(0 0.8125)"/>
+   </g>
+  </g>
+ </g>
+</svg><circle cx="60" cy="176" r="9" fill="#6d28d9" stroke="#6d28d9" stroke-width="2"/><text x="50" y="252" font-size="23" fill="#6d28d9" text-anchor="start" font-weight="700">never move:</text><text x="50" y="282" font-size="23" fill="#6d28d9" text-anchor="start" font-weight="400">the mean so far</text><circle cx="620" cy="176" r="9" fill="#b45309" stroke="#b45309" stroke-width="2"/><text x="620" y="252" font-size="23" fill="#b45309" text-anchor="middle" font-weight="700">all the way:</text><text x="620" y="282" font-size="23" fill="#b45309" text-anchor="middle" font-weight="400">persistence</text><g class="fragment" data-fragment-index="1"><line x1="88" y1="164" x2="88" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="88" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="88" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">at rest</text><line x1="228" y1="164" x2="228" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="228" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="228" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.02 Hz</text><line x1="340" y1="164" x2="340" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="340" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="340" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.05 Hz</text><line x1="480" y1="164" x2="480" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="480" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="480" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.1 Hz</text><line x1="620" y1="164" x2="620" y2="140" stroke="#0b5cad" stroke-width="1.4"/><circle cx="620" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="620" y="132" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.2 Hz</text><line x1="844" y1="164" x2="844" y2="100" stroke="#0b5cad" stroke-width="1.4"/><circle cx="844" cy="176" r="6" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="844" y="92" font-size="23" fill="#0b5cad" text-anchor="middle" font-weight="700">0.5 Hz</text><text x="60" y="28" font-size="23" fill="#0b5cad" text-anchor="start" font-weight="400">the best a for the simulated arm, reading noise 0.005 rad, as the swing gets faster</text></g><g class="fragment" data-fragment-index="2"><line x1="1096" y1="164" x2="1096" y2="140" stroke="#dc2626" stroke-width="1.4"/><circle cx="1096" cy="176" r="6" fill="#fff" stroke="#dc2626" stroke-width="2"/><text x="1096" y="132" font-size="23" fill="#dc2626" text-anchor="middle" font-weight="700">the real arm: 1.85</text><text x="1180" y="252" font-size="23" fill="#dc2626" text-anchor="end" font-weight="700">past 1: the data is asking</text><text x="1180" y="282" font-size="23" fill="#dc2626" text-anchor="end" font-weight="400">for a trend term</text></g><text x="1220" y="322" font-size="19" fill="#6b7280" text-anchor="end" font-weight="400">w03-data.json</text></svg>
+```
